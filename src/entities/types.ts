@@ -35,6 +35,8 @@ export interface EntityMeta {
   key: { name: string; kind: 'number' | 'string' };
   fields: FieldMeta[];
   navigations: NavigationMeta[];
+  /** Roles que pueden crear, modificar, borrar y cambiar relaciones (x-simaveh-roles del contrato). */
+  writeRoles: string[];
 }
 
 export interface ODataListParams {

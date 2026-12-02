@@ -3,6 +3,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { Link, useNavigate } from 'react-router-dom';
 import type { EntitySet } from '../../api/generated/entities';
+import { usePermisos } from '../../auth/AuthContext';
 import { NotFound } from '../../components/NotFound';
 import { ApiErrorAlert, PageLoader } from '../../components/QueryState';
 import {
@@ -28,6 +29,7 @@ export function EntityDetailPage() {
 
 function EntityDetail({ definition, entityKey }: { definition: EntityDefinition; entityKey: EntityKey }) {
   const navigate = useNavigate();
+  const { puedeEscribir } = usePermisos();
   const [confirmOpened, confirm] = useDisclosure(false);
   const singleNavs = definition.navigations.filter((n) => !n.collection);
   const collections = definition.navigations.filter((n) => n.collection);
@@ -67,12 +69,16 @@ function EntityDetail({ definition, entityKey }: { definition: EntityDefinition;
           <Button variant="default" component={Link} to={entityPath(definition.set)}>
             Volver
           </Button>
-          <Button component={Link} to={`${entityPath(definition.set, entityKey)}/editar`}>
-            Editar
-          </Button>
-          <Button color="red" variant="light" onClick={confirm.open}>
-            Eliminar
-          </Button>
+          {puedeEscribir(definition.set) && (
+            <>
+              <Button component={Link} to={`${entityPath(definition.set, entityKey)}/editar`}>
+                Editar
+              </Button>
+              <Button color="red" variant="light" onClick={confirm.open}>
+                Eliminar
+              </Button>
+            </>
+          )}
         </Group>
       </Group>
 

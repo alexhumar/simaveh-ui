@@ -2,6 +2,7 @@ import { Button, Group, Pagination, Select, Stack, Table, Text, TextInput, Title
 import { useDebouncedValue } from '@mantine/hooks';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { usePermisos } from '../../auth/AuthContext';
 import { NotFound } from '../../components/NotFound';
 import { ApiErrorAlert, PageLoader } from '../../components/QueryState';
 import {
@@ -58,6 +59,7 @@ export function EntityListPage() {
 
 function EntityList({ definition }: { definition: EntityDefinition }) {
   const navigate = useNavigate();
+  const { puedeEscribir } = usePermisos();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Number(searchParams.get('pagina') ?? 1);
   const search = searchParams.get('q') ?? '';
@@ -98,9 +100,11 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
     <Stack>
       <Group justify="space-between">
         <Title order={2}>{definition.plural}</Title>
-        <Button component={Link} to={`${entityPath(definition.set)}/nueva`}>
-          {definition.femenino ? 'Nueva' : 'Nuevo'} {definition.singular.toLowerCase()}
-        </Button>
+        {puedeEscribir(definition.set) && (
+          <Button component={Link} to={`${entityPath(definition.set)}/nueva`}>
+            {definition.femenino ? 'Nueva' : 'Nuevo'} {definition.singular.toLowerCase()}
+          </Button>
+        )}
       </Group>
 
       <Group>

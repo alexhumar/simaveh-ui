@@ -1,4 +1,5 @@
 import axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
+import { invalidarSesion, leerSesion } from '../auth/session';
 
 /**
  * Instancia HTTP compartida por todo el cliente generado con orval
@@ -12,6 +13,19 @@ export const axiosInstance = axios.create({
   headers: { Accept: 'application/json' },
   // OData espera las listas separadas por coma: $select=Id,Nombre&$orderby=Nombre desc
   paramsSerializer: { serialize: serializeODataParams },
+});
+
+// Token de la sesion en cada pedido.
+axiosInstance.interceptors.request.use((config) => {
+  const sesion = leerSesion();
+  if (sesion) config.headers.Authorization = `Bearer ${sesion.token}`;
+  return config;
+});
+
+// 401 con token = sesion vencida o invalida (el login responde 401 sin token y lo maneja su pantalla).
+axiosInstance.interceptors.response.use(undefined, (error: AxiosError) => {
+  if (error.response?.status === 401 && error.config?.headers?.Authorization) invalidarSesion();
+  return Promise.reject(error);
 });
 
 function serializeODataParams(params: Record<string, unknown>): string {

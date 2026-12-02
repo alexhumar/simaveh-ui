@@ -9,7 +9,8 @@
  * - Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.
  * - Las operaciones `$ref` reciben en el cuerpo `{"@odata.id": "<url de la entidad relacionada>"}` y responden 501 si la navegacion no admite referencias en ese recurso.
  * - Los errores de validacion se devuelven con 400 y una lista de mensajes.
- * OpenAPI spec version: 0.8.1
+ * - Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).
+ * OpenAPI spec version: 0.9.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -84,7 +85,7 @@ export const getListUsuarioQueryKey = (params?: ListUsuarioParams) => {
 
 export const getListUsuarioQueryOptions = <
   TData = Awaited<ReturnType<typeof listUsuario>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListUsuarioParams,
   options?: {
@@ -107,10 +108,13 @@ export const getListUsuarioQueryOptions = <
 };
 
 export type ListUsuarioQueryResult = NonNullable<Awaited<ReturnType<typeof listUsuario>>>;
-export type ListUsuarioQueryError = ErrorType<ErrorResponse>;
+export type ListUsuarioQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from Usuarios */
-export function useListUsuario<TData = Awaited<ReturnType<typeof listUsuario>>, TError = ErrorType<ErrorResponse>>(
+export function useListUsuario<
+  TData = Awaited<ReturnType<typeof listUsuario>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
   params: undefined | ListUsuarioParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsuario>>, TError, TData>> &
@@ -127,7 +131,10 @@ export function useListUsuario<TData = Awaited<ReturnType<typeof listUsuario>>, 
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Usuarios */
-export function useListUsuario<TData = Awaited<ReturnType<typeof listUsuario>>, TError = ErrorType<ErrorResponse>>(
+export function useListUsuario<
+  TData = Awaited<ReturnType<typeof listUsuario>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
   params?: ListUsuarioParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsuario>>, TError, TData>> &
@@ -144,7 +151,10 @@ export function useListUsuario<TData = Awaited<ReturnType<typeof listUsuario>>, 
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Usuarios */
-export function useListUsuario<TData = Awaited<ReturnType<typeof listUsuario>>, TError = ErrorType<ErrorResponse>>(
+export function useListUsuario<
+  TData = Awaited<ReturnType<typeof listUsuario>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
   params?: ListUsuarioParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsuario>>, TError, TData>>;
@@ -153,7 +163,10 @@ export function useListUsuario<TData = Awaited<ReturnType<typeof listUsuario>>, 
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Usuarios */
-export function useListUsuario<TData = Awaited<ReturnType<typeof listUsuario>>, TError = ErrorType<ErrorResponse>>(
+export function useListUsuario<
+  TData = Awaited<ReturnType<typeof listUsuario>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
   params?: ListUsuarioParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsuario>>, TError, TData>>;
@@ -193,7 +206,7 @@ export const createUsuario = (
 export const getCreateUsuarioMutationKey = () => ['createUsuario'] as const;
 
 export const getCreateUsuarioMutationOptions = <
-  TError = ErrorType<ErroresValidacion | ErrorResponse>,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -224,11 +237,11 @@ export const getCreateUsuarioMutationOptions = <
 
 export type CreateUsuarioMutationResult = NonNullable<Awaited<ReturnType<typeof createUsuario>>>;
 export type CreateUsuarioMutationBody = BodyType<Usuario>;
-export type CreateUsuarioMutationError = ErrorType<ErroresValidacion | ErrorResponse>;
+export type CreateUsuarioMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
 export type CreateUsuarioMutationVariables = { data: BodyType<Usuario> };
 
 /** @summary Add new entity to Usuarios */
-export const useCreateUsuario = <TError = ErrorType<ErroresValidacion | ErrorResponse>, TContext = unknown>(
+export const useCreateUsuario = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createUsuario>>,

@@ -9,7 +9,8 @@
  * - Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.
  * - Las operaciones `$ref` reciben en el cuerpo `{"@odata.id": "<url de la entidad relacionada>"}` y responden 501 si la navegacion no admite referencias en ese recurso.
  * - Los errores de validacion se devuelven con 400 y una lista de mensajes.
- * OpenAPI spec version: 0.8.1
+ * - Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).
+ * OpenAPI spec version: 0.9.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -78,7 +79,7 @@ export const getListDireccionQueryKey = (params?: ListDireccionParams) => {
 
 export const getListDireccionQueryOptions = <
   TData = Awaited<ReturnType<typeof listDireccion>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListDireccionParams,
   options?: {
@@ -101,10 +102,13 @@ export const getListDireccionQueryOptions = <
 };
 
 export type ListDireccionQueryResult = NonNullable<Awaited<ReturnType<typeof listDireccion>>>;
-export type ListDireccionQueryError = ErrorType<ErrorResponse>;
+export type ListDireccionQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from Direcciones */
-export function useListDireccion<TData = Awaited<ReturnType<typeof listDireccion>>, TError = ErrorType<ErrorResponse>>(
+export function useListDireccion<
+  TData = Awaited<ReturnType<typeof listDireccion>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
   params: undefined | ListDireccionParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listDireccion>>, TError, TData>> &
@@ -121,7 +125,10 @@ export function useListDireccion<TData = Awaited<ReturnType<typeof listDireccion
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Direcciones */
-export function useListDireccion<TData = Awaited<ReturnType<typeof listDireccion>>, TError = ErrorType<ErrorResponse>>(
+export function useListDireccion<
+  TData = Awaited<ReturnType<typeof listDireccion>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
   params?: ListDireccionParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listDireccion>>, TError, TData>> &
@@ -138,7 +145,10 @@ export function useListDireccion<TData = Awaited<ReturnType<typeof listDireccion
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Direcciones */
-export function useListDireccion<TData = Awaited<ReturnType<typeof listDireccion>>, TError = ErrorType<ErrorResponse>>(
+export function useListDireccion<
+  TData = Awaited<ReturnType<typeof listDireccion>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
   params?: ListDireccionParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listDireccion>>, TError, TData>>;
@@ -147,7 +157,10 @@ export function useListDireccion<TData = Awaited<ReturnType<typeof listDireccion
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Direcciones */
-export function useListDireccion<TData = Awaited<ReturnType<typeof listDireccion>>, TError = ErrorType<ErrorResponse>>(
+export function useListDireccion<
+  TData = Awaited<ReturnType<typeof listDireccion>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
   params?: ListDireccionParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listDireccion>>, TError, TData>>;
@@ -187,7 +200,7 @@ export const createDireccion = (
 export const getCreateDireccionMutationKey = () => ['createDireccion'] as const;
 
 export const getCreateDireccionMutationOptions = <
-  TError = ErrorType<ErroresValidacion | ErrorResponse>,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -223,11 +236,11 @@ export const getCreateDireccionMutationOptions = <
 
 export type CreateDireccionMutationResult = NonNullable<Awaited<ReturnType<typeof createDireccion>>>;
 export type CreateDireccionMutationBody = BodyType<Direccion>;
-export type CreateDireccionMutationError = ErrorType<ErroresValidacion | ErrorResponse>;
+export type CreateDireccionMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
 export type CreateDireccionMutationVariables = { data: BodyType<Direccion> };
 
 /** @summary Add new entity to Direcciones */
-export const useCreateDireccion = <TError = ErrorType<ErroresValidacion | ErrorResponse>, TContext = unknown>(
+export const useCreateDireccion = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createDireccion>>,

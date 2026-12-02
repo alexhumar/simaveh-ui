@@ -9,7 +9,8 @@
  * - Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.
  * - Las operaciones `$ref` reciben en el cuerpo `{"@odata.id": "<url de la entidad relacionada>"}` y responden 501 si la navegacion no admite referencias en ese recurso.
  * - Los errores de validacion se devuelven con 400 y una lista de mensajes.
- * OpenAPI spec version: 0.8.1
+ * - Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).
+ * OpenAPI spec version: 0.9.0
  */
 
 export interface TipoDocumento {

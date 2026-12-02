@@ -9,7 +9,8 @@
  * - Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.
  * - Las operaciones `$ref` reciben en el cuerpo `{"@odata.id": "<url de la entidad relacionada>"}` y responden 501 si la navegacion no admite referencias en ese recurso.
  * - Los errores de validacion se devuelven con 400 y una lista de mensajes.
- * OpenAPI spec version: 0.8.1
+ * - Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).
+ * OpenAPI spec version: 0.9.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -76,7 +77,7 @@ export const getListPaisQueryKey = (params?: ListPaisParams) => {
 
 export const getListPaisQueryOptions = <
   TData = Awaited<ReturnType<typeof listPais>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListPaisParams,
   options?: {
@@ -99,10 +100,10 @@ export const getListPaisQueryOptions = <
 };
 
 export type ListPaisQueryResult = NonNullable<Awaited<ReturnType<typeof listPais>>>;
-export type ListPaisQueryError = ErrorType<ErrorResponse>;
+export type ListPaisQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from Paises */
-export function useListPais<TData = Awaited<ReturnType<typeof listPais>>, TError = ErrorType<ErrorResponse>>(
+export function useListPais<TData = Awaited<ReturnType<typeof listPais>>, TError = ErrorType<void | ErrorResponse>>(
   params: undefined | ListPaisParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPais>>, TError, TData>> &
@@ -115,7 +116,7 @@ export function useListPais<TData = Awaited<ReturnType<typeof listPais>>, TError
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Paises */
-export function useListPais<TData = Awaited<ReturnType<typeof listPais>>, TError = ErrorType<ErrorResponse>>(
+export function useListPais<TData = Awaited<ReturnType<typeof listPais>>, TError = ErrorType<void | ErrorResponse>>(
   params?: ListPaisParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPais>>, TError, TData>> &
@@ -128,7 +129,7 @@ export function useListPais<TData = Awaited<ReturnType<typeof listPais>>, TError
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Paises */
-export function useListPais<TData = Awaited<ReturnType<typeof listPais>>, TError = ErrorType<ErrorResponse>>(
+export function useListPais<TData = Awaited<ReturnType<typeof listPais>>, TError = ErrorType<void | ErrorResponse>>(
   params?: ListPaisParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPais>>, TError, TData>>;
@@ -137,7 +138,7 @@ export function useListPais<TData = Awaited<ReturnType<typeof listPais>>, TError
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Paises */
-export function useListPais<TData = Awaited<ReturnType<typeof listPais>>, TError = ErrorType<ErrorResponse>>(
+export function useListPais<TData = Awaited<ReturnType<typeof listPais>>, TError = ErrorType<void | ErrorResponse>>(
   params?: ListPaisParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPais>>, TError, TData>>;
@@ -171,7 +172,7 @@ export const createPais = (
 export const getCreatePaisMutationKey = () => ['createPais'] as const;
 
 export const getCreatePaisMutationOptions = <
-  TError = ErrorType<ErroresValidacion | ErrorResponse>,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<Awaited<ReturnType<typeof createPais>>, TError, CreatePaisMutationVariables, TContext>;
@@ -195,11 +196,11 @@ export const getCreatePaisMutationOptions = <
 
 export type CreatePaisMutationResult = NonNullable<Awaited<ReturnType<typeof createPais>>>;
 export type CreatePaisMutationBody = BodyType<Pais>;
-export type CreatePaisMutationError = ErrorType<ErroresValidacion | ErrorResponse>;
+export type CreatePaisMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
 export type CreatePaisMutationVariables = { data: BodyType<Pais> };
 
 /** @summary Add new entity to Paises */
-export const useCreatePais = <TError = ErrorType<ErroresValidacion | ErrorResponse>, TContext = unknown>(
+export const useCreatePais = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createPais>>,

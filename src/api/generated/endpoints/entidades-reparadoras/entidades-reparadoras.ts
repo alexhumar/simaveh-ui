@@ -9,7 +9,8 @@
  * - Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.
  * - Las operaciones `$ref` reciben en el cuerpo `{"@odata.id": "<url de la entidad relacionada>"}` y responden 501 si la navegacion no admite referencias en ese recurso.
  * - Los errores de validacion se devuelven con 400 y una lista de mensajes.
- * OpenAPI spec version: 0.8.1
+ * - Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).
+ * OpenAPI spec version: 0.9.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -84,7 +85,7 @@ export const getListEntidadReparadoraQueryKey = (params?: ListEntidadReparadoraP
 
 export const getListEntidadReparadoraQueryOptions = <
   TData = Awaited<ReturnType<typeof listEntidadReparadora>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListEntidadReparadoraParams,
   options?: {
@@ -107,12 +108,12 @@ export const getListEntidadReparadoraQueryOptions = <
 };
 
 export type ListEntidadReparadoraQueryResult = NonNullable<Awaited<ReturnType<typeof listEntidadReparadora>>>;
-export type ListEntidadReparadoraQueryError = ErrorType<ErrorResponse>;
+export type ListEntidadReparadoraQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from EntidadesReparadoras */
 export function useListEntidadReparadora<
   TData = Awaited<ReturnType<typeof listEntidadReparadora>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params: undefined | ListEntidadReparadoraParams,
   options: {
@@ -132,7 +133,7 @@ export function useListEntidadReparadora<
 /** @summary Get entities from EntidadesReparadoras */
 export function useListEntidadReparadora<
   TData = Awaited<ReturnType<typeof listEntidadReparadora>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListEntidadReparadoraParams,
   options?: {
@@ -152,7 +153,7 @@ export function useListEntidadReparadora<
 /** @summary Get entities from EntidadesReparadoras */
 export function useListEntidadReparadora<
   TData = Awaited<ReturnType<typeof listEntidadReparadora>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListEntidadReparadoraParams,
   options?: {
@@ -164,7 +165,7 @@ export function useListEntidadReparadora<
 /** @summary Get entities from EntidadesReparadoras */
 export function useListEntidadReparadora<
   TData = Awaited<ReturnType<typeof listEntidadReparadora>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListEntidadReparadoraParams,
   options?: {
@@ -205,7 +206,7 @@ export const createEntidadReparadora = (
 export const getCreateEntidadReparadoraMutationKey = () => ['createEntidadReparadora'] as const;
 
 export const getCreateEntidadReparadoraMutationOptions = <
-  TError = ErrorType<ErroresValidacion | ErrorResponse>,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -242,11 +243,14 @@ export const getCreateEntidadReparadoraMutationOptions = <
 
 export type CreateEntidadReparadoraMutationResult = NonNullable<Awaited<ReturnType<typeof createEntidadReparadora>>>;
 export type CreateEntidadReparadoraMutationBody = BodyType<EntidadReparadora>;
-export type CreateEntidadReparadoraMutationError = ErrorType<ErroresValidacion | ErrorResponse>;
+export type CreateEntidadReparadoraMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
 export type CreateEntidadReparadoraMutationVariables = { data: BodyType<EntidadReparadora> };
 
 /** @summary Add new entity to EntidadesReparadoras */
-export const useCreateEntidadReparadora = <TError = ErrorType<ErroresValidacion | ErrorResponse>, TContext = unknown>(
+export const useCreateEntidadReparadora = <
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createEntidadReparadora>>,

@@ -9,7 +9,8 @@
  * - Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.
  * - Las operaciones `$ref` reciben en el cuerpo `{"@odata.id": "<url de la entidad relacionada>"}` y responden 501 si la navegacion no admite referencias en ese recurso.
  * - Los errores de validacion se devuelven con 400 y una lista de mensajes.
- * OpenAPI spec version: 0.8.1
+ * - Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).
+ * OpenAPI spec version: 0.9.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -76,7 +77,7 @@ export const getListTipoTelefonoQueryKey = (params?: ListTipoTelefonoParams) => 
 
 export const getListTipoTelefonoQueryOptions = <
   TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListTipoTelefonoParams,
   options?: {
@@ -99,12 +100,12 @@ export const getListTipoTelefonoQueryOptions = <
 };
 
 export type ListTipoTelefonoQueryResult = NonNullable<Awaited<ReturnType<typeof listTipoTelefono>>>;
-export type ListTipoTelefonoQueryError = ErrorType<ErrorResponse>;
+export type ListTipoTelefonoQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from TiposTelefono */
 export function useListTipoTelefono<
   TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params: undefined | ListTipoTelefonoParams,
   options: {
@@ -124,7 +125,7 @@ export function useListTipoTelefono<
 /** @summary Get entities from TiposTelefono */
 export function useListTipoTelefono<
   TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListTipoTelefonoParams,
   options?: {
@@ -144,7 +145,7 @@ export function useListTipoTelefono<
 /** @summary Get entities from TiposTelefono */
 export function useListTipoTelefono<
   TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListTipoTelefonoParams,
   options?: {
@@ -156,7 +157,7 @@ export function useListTipoTelefono<
 /** @summary Get entities from TiposTelefono */
 export function useListTipoTelefono<
   TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListTipoTelefonoParams,
   options?: {
@@ -197,7 +198,7 @@ export const createTipoTelefono = (
 export const getCreateTipoTelefonoMutationKey = () => ['createTipoTelefono'] as const;
 
 export const getCreateTipoTelefonoMutationOptions = <
-  TError = ErrorType<ErroresValidacion | ErrorResponse>,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -234,11 +235,11 @@ export const getCreateTipoTelefonoMutationOptions = <
 
 export type CreateTipoTelefonoMutationResult = NonNullable<Awaited<ReturnType<typeof createTipoTelefono>>>;
 export type CreateTipoTelefonoMutationBody = BodyType<TipoTelefono>;
-export type CreateTipoTelefonoMutationError = ErrorType<ErroresValidacion | ErrorResponse>;
+export type CreateTipoTelefonoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
 export type CreateTipoTelefonoMutationVariables = { data: BodyType<TipoTelefono> };
 
 /** @summary Add new entity to TiposTelefono */
-export const useCreateTipoTelefono = <TError = ErrorType<ErroresValidacion | ErrorResponse>, TContext = unknown>(
+export const useCreateTipoTelefono = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createTipoTelefono>>,

@@ -9,7 +9,8 @@
  * - Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.
  * - Las operaciones `$ref` reciben en el cuerpo `{"@odata.id": "<url de la entidad relacionada>"}` y responden 501 si la navegacion no admite referencias en ese recurso.
  * - Los errores de validacion se devuelven con 400 y una lista de mensajes.
- * OpenAPI spec version: 0.8.1
+ * - Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).
+ * OpenAPI spec version: 0.9.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -76,7 +77,7 @@ export const getListEquipamientoAirbagsQueryKey = (params?: ListEquipamientoAirb
 
 export const getListEquipamientoAirbagsQueryOptions = <
   TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListEquipamientoAirbagsParams,
   options?: {
@@ -99,12 +100,12 @@ export const getListEquipamientoAirbagsQueryOptions = <
 };
 
 export type ListEquipamientoAirbagsQueryResult = NonNullable<Awaited<ReturnType<typeof listEquipamientoAirbags>>>;
-export type ListEquipamientoAirbagsQueryError = ErrorType<ErrorResponse>;
+export type ListEquipamientoAirbagsQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from EquipamientosAirbags */
 export function useListEquipamientoAirbags<
   TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params: undefined | ListEquipamientoAirbagsParams,
   options: {
@@ -124,7 +125,7 @@ export function useListEquipamientoAirbags<
 /** @summary Get entities from EquipamientosAirbags */
 export function useListEquipamientoAirbags<
   TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListEquipamientoAirbagsParams,
   options?: {
@@ -144,7 +145,7 @@ export function useListEquipamientoAirbags<
 /** @summary Get entities from EquipamientosAirbags */
 export function useListEquipamientoAirbags<
   TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListEquipamientoAirbagsParams,
   options?: {
@@ -156,7 +157,7 @@ export function useListEquipamientoAirbags<
 /** @summary Get entities from EquipamientosAirbags */
 export function useListEquipamientoAirbags<
   TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListEquipamientoAirbagsParams,
   options?: {
@@ -197,7 +198,7 @@ export const createEquipamientoAirbags = (
 export const getCreateEquipamientoAirbagsMutationKey = () => ['createEquipamientoAirbags'] as const;
 
 export const getCreateEquipamientoAirbagsMutationOptions = <
-  TError = ErrorType<ErroresValidacion | ErrorResponse>,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -236,11 +237,14 @@ export type CreateEquipamientoAirbagsMutationResult = NonNullable<
   Awaited<ReturnType<typeof createEquipamientoAirbags>>
 >;
 export type CreateEquipamientoAirbagsMutationBody = BodyType<EquipamientoAirbags>;
-export type CreateEquipamientoAirbagsMutationError = ErrorType<ErroresValidacion | ErrorResponse>;
+export type CreateEquipamientoAirbagsMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
 export type CreateEquipamientoAirbagsMutationVariables = { data: BodyType<EquipamientoAirbags> };
 
 /** @summary Add new entity to EquipamientosAirbags */
-export const useCreateEquipamientoAirbags = <TError = ErrorType<ErroresValidacion | ErrorResponse>, TContext = unknown>(
+export const useCreateEquipamientoAirbags = <
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createEquipamientoAirbags>>,

@@ -59,6 +59,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "Automoviles": {
@@ -136,6 +139,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador",
+      "Usuario"
     ]
   },
   "CategoriasMarca": {
@@ -169,6 +176,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "Direcciones": {
@@ -209,6 +219,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "EntidadesReparadoras": {
@@ -275,6 +288,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "EquipamientosAirbags": {
@@ -345,7 +361,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         ]
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "writeRoles": [
+      "Administrador"
+    ]
   },
   "Fluidos": {
     "set": "Fluidos",
@@ -371,7 +390,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "writeRoles": [
+      "Administrador"
+    ]
   },
   "FuentesEnergia": {
     "set": "FuentesEnergia",
@@ -426,6 +448,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "GruposModelo": {
@@ -459,6 +484,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "KitsRepuestos": {
@@ -508,6 +536,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "Localidades": {
@@ -546,6 +577,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "Mantenimientos": {
@@ -622,6 +656,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador",
+      "Usuario"
     ]
   },
   "Marcas": {
@@ -655,6 +693,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "ModelosVehiculo": {
@@ -754,6 +795,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "Monedas": {
@@ -775,7 +819,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "string"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "writeRoles": [
+      "Administrador"
+    ]
   },
   "Neumaticos": {
     "set": "Neumaticos",
@@ -862,6 +909,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "Paises": {
@@ -895,6 +945,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "Partidos": {
@@ -939,6 +992,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "PeriodicidadesMantenimiento": {
@@ -1009,6 +1065,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "Piezas": {
@@ -1047,6 +1106,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "PresionesNeumatico": {
@@ -1101,6 +1163,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "Provincias": {
@@ -1145,6 +1210,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "Reparadores": {
@@ -1210,6 +1278,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "Repuestos": {
@@ -1289,6 +1360,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "ServiciosReparadores": {
@@ -1370,6 +1444,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador",
+      "Usuario"
     ]
   },
   "Telefonos": {
@@ -1417,6 +1495,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador",
+      "Usuario"
     ]
   },
   "TiposCambio": {
@@ -1466,6 +1548,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador"
     ]
   },
   "TiposDocumento": {
@@ -1492,7 +1577,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "writeRoles": [
+      "Administrador"
+    ]
   },
   "TiposEntidadReparadora": {
     "set": "TiposEntidadReparadora",
@@ -1518,7 +1606,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "writeRoles": [
+      "Administrador"
+    ]
   },
   "TiposFuenteEnergia": {
     "set": "TiposFuenteEnergia",
@@ -1544,7 +1635,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "writeRoles": [
+      "Administrador"
+    ]
   },
   "TiposTelefono": {
     "set": "TiposTelefono",
@@ -1570,7 +1664,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "writeRoles": [
+      "Administrador"
+    ]
   },
   "UbicacionesPieza": {
     "set": "UbicacionesPieza",
@@ -1596,7 +1693,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "boolean"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "writeRoles": [
+      "Administrador"
+    ]
   },
   "Usuarios": {
     "set": "Usuarios",
@@ -1661,6 +1761,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": false
       }
+    ],
+    "writeRoles": [
+      "Administrador",
+      "Usuario"
     ]
   }
 };

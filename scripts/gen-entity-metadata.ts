@@ -135,7 +135,12 @@ for (const { set, type } of sets) {
     fields.push(field);
   }
 
-  metadata[set] = { set, type, key: { name: 'Id', kind: keyKind }, fields, navigations };
+  // Roles con escritura: extension x-simaveh-roles del POST de la coleccion (la API usa la misma matriz para
+  // POST, PUT, PATCH, DELETE y $ref de un entity set).
+  const writeRoles: string[] = spec.paths[`${API_ROOT}${set}`]?.post?.['x-simaveh-roles'] ?? [];
+  if (!writeRoles.length) throw new Error(`${set}: el contrato no declara x-simaveh-roles en el POST`);
+
+  metadata[set] = { set, type, key: { name: 'Id', kind: keyKind }, fields, navigations, writeRoles };
 }
 
 // 3. Emitir el archivo.

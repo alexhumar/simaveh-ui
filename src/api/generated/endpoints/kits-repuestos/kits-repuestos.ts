@@ -9,7 +9,8 @@
  * - Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.
  * - Las operaciones `$ref` reciben en el cuerpo `{"@odata.id": "<url de la entidad relacionada>"}` y responden 501 si la navegacion no admite referencias en ese recurso.
  * - Los errores de validacion se devuelven con 400 y una lista de mensajes.
- * OpenAPI spec version: 0.8.1
+ * - Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).
+ * OpenAPI spec version: 0.9.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -76,7 +77,10 @@ export const getListKitQueryKey = (params?: ListKitParams) => {
   return [`/simaveh/KitsRepuestos`, ...(params ? [params] : [])] as const;
 };
 
-export const getListKitQueryOptions = <TData = Awaited<ReturnType<typeof listKit>>, TError = ErrorType<ErrorResponse>>(
+export const getListKitQueryOptions = <
+  TData = Awaited<ReturnType<typeof listKit>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
   params?: ListKitParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listKit>>, TError, TData>>;
@@ -98,10 +102,10 @@ export const getListKitQueryOptions = <TData = Awaited<ReturnType<typeof listKit
 };
 
 export type ListKitQueryResult = NonNullable<Awaited<ReturnType<typeof listKit>>>;
-export type ListKitQueryError = ErrorType<ErrorResponse>;
+export type ListKitQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from KitsRepuestos */
-export function useListKit<TData = Awaited<ReturnType<typeof listKit>>, TError = ErrorType<ErrorResponse>>(
+export function useListKit<TData = Awaited<ReturnType<typeof listKit>>, TError = ErrorType<void | ErrorResponse>>(
   params: undefined | ListKitParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listKit>>, TError, TData>> &
@@ -114,7 +118,7 @@ export function useListKit<TData = Awaited<ReturnType<typeof listKit>>, TError =
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from KitsRepuestos */
-export function useListKit<TData = Awaited<ReturnType<typeof listKit>>, TError = ErrorType<ErrorResponse>>(
+export function useListKit<TData = Awaited<ReturnType<typeof listKit>>, TError = ErrorType<void | ErrorResponse>>(
   params?: ListKitParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listKit>>, TError, TData>> &
@@ -127,7 +131,7 @@ export function useListKit<TData = Awaited<ReturnType<typeof listKit>>, TError =
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from KitsRepuestos */
-export function useListKit<TData = Awaited<ReturnType<typeof listKit>>, TError = ErrorType<ErrorResponse>>(
+export function useListKit<TData = Awaited<ReturnType<typeof listKit>>, TError = ErrorType<void | ErrorResponse>>(
   params?: ListKitParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listKit>>, TError, TData>>;
@@ -136,7 +140,7 @@ export function useListKit<TData = Awaited<ReturnType<typeof listKit>>, TError =
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from KitsRepuestos */
-export function useListKit<TData = Awaited<ReturnType<typeof listKit>>, TError = ErrorType<ErrorResponse>>(
+export function useListKit<TData = Awaited<ReturnType<typeof listKit>>, TError = ErrorType<void | ErrorResponse>>(
   params?: ListKitParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listKit>>, TError, TData>>;
@@ -172,7 +176,7 @@ export const createKit = (kit: BodyType<Kit>, options?: SecondParameter<typeof h
 export const getCreateKitMutationKey = () => ['createKit'] as const;
 
 export const getCreateKitMutationOptions = <
-  TError = ErrorType<ErroresValidacion | ErrorResponse>,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<Awaited<ReturnType<typeof createKit>>, TError, CreateKitMutationVariables, TContext>;
@@ -196,11 +200,11 @@ export const getCreateKitMutationOptions = <
 
 export type CreateKitMutationResult = NonNullable<Awaited<ReturnType<typeof createKit>>>;
 export type CreateKitMutationBody = BodyType<Kit>;
-export type CreateKitMutationError = ErrorType<ErroresValidacion | ErrorResponse>;
+export type CreateKitMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
 export type CreateKitMutationVariables = { data: BodyType<Kit> };
 
 /** @summary Add new entity to KitsRepuestos */
-export const useCreateKit = <TError = ErrorType<ErroresValidacion | ErrorResponse>, TContext = unknown>(
+export const useCreateKit = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof createKit>>, TError, CreateKitMutationVariables, TContext>;
     request?: SecondParameter<typeof httpClient>;

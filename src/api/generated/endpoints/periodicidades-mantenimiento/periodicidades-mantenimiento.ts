@@ -9,7 +9,8 @@
  * - Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.
  * - Las operaciones `$ref` reciben en el cuerpo `{"@odata.id": "<url de la entidad relacionada>"}` y responden 501 si la navegacion no admite referencias en ese recurso.
  * - Los errores de validacion se devuelven con 400 y una lista de mensajes.
- * OpenAPI spec version: 0.8.1
+ * - Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).
+ * OpenAPI spec version: 0.9.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -81,7 +82,7 @@ export const getListPeriodicidadMantenimientoQueryKey = (params?: ListPeriodicid
 
 export const getListPeriodicidadMantenimientoQueryOptions = <
   TData = Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListPeriodicidadMantenimientoParams,
   options?: {
@@ -106,12 +107,12 @@ export const getListPeriodicidadMantenimientoQueryOptions = <
 export type ListPeriodicidadMantenimientoQueryResult = NonNullable<
   Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>
 >;
-export type ListPeriodicidadMantenimientoQueryError = ErrorType<ErrorResponse>;
+export type ListPeriodicidadMantenimientoQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from PeriodicidadesMantenimiento */
 export function useListPeriodicidadMantenimiento<
   TData = Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params: undefined | ListPeriodicidadMantenimientoParams,
   options: {
@@ -131,7 +132,7 @@ export function useListPeriodicidadMantenimiento<
 /** @summary Get entities from PeriodicidadesMantenimiento */
 export function useListPeriodicidadMantenimiento<
   TData = Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListPeriodicidadMantenimientoParams,
   options?: {
@@ -151,7 +152,7 @@ export function useListPeriodicidadMantenimiento<
 /** @summary Get entities from PeriodicidadesMantenimiento */
 export function useListPeriodicidadMantenimiento<
   TData = Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListPeriodicidadMantenimientoParams,
   options?: {
@@ -163,7 +164,7 @@ export function useListPeriodicidadMantenimiento<
 /** @summary Get entities from PeriodicidadesMantenimiento */
 export function useListPeriodicidadMantenimiento<
   TData = Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListPeriodicidadMantenimientoParams,
   options?: {
@@ -204,7 +205,7 @@ export const createPeriodicidadMantenimiento = (
 export const getCreatePeriodicidadMantenimientoMutationKey = () => ['createPeriodicidadMantenimiento'] as const;
 
 export const getCreatePeriodicidadMantenimientoMutationOptions = <
-  TError = ErrorType<ErroresValidacion | ErrorResponse>,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -243,12 +244,12 @@ export type CreatePeriodicidadMantenimientoMutationResult = NonNullable<
   Awaited<ReturnType<typeof createPeriodicidadMantenimiento>>
 >;
 export type CreatePeriodicidadMantenimientoMutationBody = BodyType<PeriodicidadMantenimiento>;
-export type CreatePeriodicidadMantenimientoMutationError = ErrorType<ErroresValidacion | ErrorResponse>;
+export type CreatePeriodicidadMantenimientoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
 export type CreatePeriodicidadMantenimientoMutationVariables = { data: BodyType<PeriodicidadMantenimiento> };
 
 /** @summary Add new entity to PeriodicidadesMantenimiento */
 export const useCreatePeriodicidadMantenimiento = <
-  TError = ErrorType<ErroresValidacion | ErrorResponse>,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
 >(
   options?: {

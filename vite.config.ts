@@ -20,6 +20,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/simaveh': proxy,
         '/version': proxy,
+        '/auth': proxy,
       },
     },
   };

@@ -9,7 +9,8 @@
  * - Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.
  * - Las operaciones `$ref` reciben en el cuerpo `{"@odata.id": "<url de la entidad relacionada>"}` y responden 501 si la navegacion no admite referencias en ese recurso.
  * - Los errores de validacion se devuelven con 400 y una lista de mensajes.
- * OpenAPI spec version: 0.8.1
+ * - Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).
+ * OpenAPI spec version: 0.9.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -80,7 +81,7 @@ export const getListTipoCambioQueryKey = (params?: ListTipoCambioParams) => {
 
 export const getListTipoCambioQueryOptions = <
   TData = Awaited<ReturnType<typeof listTipoCambio>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListTipoCambioParams,
   options?: {
@@ -103,12 +104,12 @@ export const getListTipoCambioQueryOptions = <
 };
 
 export type ListTipoCambioQueryResult = NonNullable<Awaited<ReturnType<typeof listTipoCambio>>>;
-export type ListTipoCambioQueryError = ErrorType<ErrorResponse>;
+export type ListTipoCambioQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from TiposCambio */
 export function useListTipoCambio<
   TData = Awaited<ReturnType<typeof listTipoCambio>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params: undefined | ListTipoCambioParams,
   options: {
@@ -128,7 +129,7 @@ export function useListTipoCambio<
 /** @summary Get entities from TiposCambio */
 export function useListTipoCambio<
   TData = Awaited<ReturnType<typeof listTipoCambio>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListTipoCambioParams,
   options?: {
@@ -148,7 +149,7 @@ export function useListTipoCambio<
 /** @summary Get entities from TiposCambio */
 export function useListTipoCambio<
   TData = Awaited<ReturnType<typeof listTipoCambio>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListTipoCambioParams,
   options?: {
@@ -160,7 +161,7 @@ export function useListTipoCambio<
 /** @summary Get entities from TiposCambio */
 export function useListTipoCambio<
   TData = Awaited<ReturnType<typeof listTipoCambio>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListTipoCambioParams,
   options?: {
@@ -201,7 +202,7 @@ export const createTipoCambio = (
 export const getCreateTipoCambioMutationKey = () => ['createTipoCambio'] as const;
 
 export const getCreateTipoCambioMutationOptions = <
-  TError = ErrorType<ErroresValidacion | ErrorResponse>,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -238,11 +239,11 @@ export const getCreateTipoCambioMutationOptions = <
 
 export type CreateTipoCambioMutationResult = NonNullable<Awaited<ReturnType<typeof createTipoCambio>>>;
 export type CreateTipoCambioMutationBody = BodyType<TipoCambio>;
-export type CreateTipoCambioMutationError = ErrorType<ErroresValidacion | ErrorResponse>;
+export type CreateTipoCambioMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
 export type CreateTipoCambioMutationVariables = { data: BodyType<TipoCambio> };
 
 /** @summary Add new entity to TiposCambio */
-export const useCreateTipoCambio = <TError = ErrorType<ErroresValidacion | ErrorResponse>, TContext = unknown>(
+export const useCreateTipoCambio = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createTipoCambio>>,

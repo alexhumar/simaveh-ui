@@ -9,7 +9,8 @@
  * - Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.
  * - Las operaciones `$ref` reciben en el cuerpo `{"@odata.id": "<url de la entidad relacionada>"}` y responden 501 si la navegacion no admite referencias en ese recurso.
  * - Los errores de validacion se devuelven con 400 y una lista de mensajes.
- * OpenAPI spec version: 0.8.1
+ * - Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).
+ * OpenAPI spec version: 0.9.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -76,7 +77,7 @@ export const getListMonedaQueryKey = (params?: ListMonedaParams) => {
 
 export const getListMonedaQueryOptions = <
   TData = Awaited<ReturnType<typeof listMoneda>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<void | ErrorResponse>,
 >(
   params?: ListMonedaParams,
   options?: {
@@ -99,10 +100,10 @@ export const getListMonedaQueryOptions = <
 };
 
 export type ListMonedaQueryResult = NonNullable<Awaited<ReturnType<typeof listMoneda>>>;
-export type ListMonedaQueryError = ErrorType<ErrorResponse>;
+export type ListMonedaQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from Monedas */
-export function useListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TError = ErrorType<ErrorResponse>>(
+export function useListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TError = ErrorType<void | ErrorResponse>>(
   params: undefined | ListMonedaParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMoneda>>, TError, TData>> &
@@ -119,7 +120,7 @@ export function useListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TE
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Monedas */
-export function useListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TError = ErrorType<ErrorResponse>>(
+export function useListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TError = ErrorType<void | ErrorResponse>>(
   params?: ListMonedaParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMoneda>>, TError, TData>> &
@@ -136,7 +137,7 @@ export function useListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TE
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Monedas */
-export function useListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TError = ErrorType<ErrorResponse>>(
+export function useListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TError = ErrorType<void | ErrorResponse>>(
   params?: ListMonedaParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMoneda>>, TError, TData>>;
@@ -145,7 +146,7 @@ export function useListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TE
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /** @summary Get entities from Monedas */
-export function useListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TError = ErrorType<ErrorResponse>>(
+export function useListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TError = ErrorType<void | ErrorResponse>>(
   params?: ListMonedaParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMoneda>>, TError, TData>>;
@@ -179,7 +180,7 @@ export const createMoneda = (
 export const getCreateMonedaMutationKey = () => ['createMoneda'] as const;
 
 export const getCreateMonedaMutationOptions = <
-  TError = ErrorType<ErroresValidacion | ErrorResponse>,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -210,11 +211,11 @@ export const getCreateMonedaMutationOptions = <
 
 export type CreateMonedaMutationResult = NonNullable<Awaited<ReturnType<typeof createMoneda>>>;
 export type CreateMonedaMutationBody = BodyType<Moneda>;
-export type CreateMonedaMutationError = ErrorType<ErroresValidacion | ErrorResponse>;
+export type CreateMonedaMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
 export type CreateMonedaMutationVariables = { data: BodyType<Moneda> };
 
 /** @summary Add new entity to Monedas */
-export const useCreateMoneda = <TError = ErrorType<ErroresValidacion | ErrorResponse>, TContext = unknown>(
+export const useCreateMoneda = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createMoneda>>,

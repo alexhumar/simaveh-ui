@@ -78,15 +78,35 @@ src/
   api/http.ts            instancia axios usada por orval (mutator)
   api/references.ts      operaciones $ref genericas y raiz del servicio
   api/generated/         cliente y metadata generados (no editar)
-  app/                   providers (Mantine, Dates, React Query) y router
-  components/            layout (AppLayout), QueryState (PageLoader, ApiErrorAlert), NotFound
+  app/                   providers (Mantine, Dates, React Query, AuthProvider) y router
+  auth/                  sesion: token (session.ts), AuthProvider, useAuth/usePermisos, RequireAuth
+  components/            layout (AppLayout), QueryState (PageLoader, ApiErrorAlert), NotFound, SinAcceso
   entities/types.ts      tipos de la metadata y de EntityApi
   entities/config.ts     presentacion por entidad (a mano)
   entities/registry.ts   une metadata + config; helpers de textos, claves, busqueda y formato
   features/entities/     CRUD generico: lista, detalle, formulario, EntitySelect, RelationCollection, hooks
   features/inicio/       pagina de inicio
+  features/auth/         login, menu de cuenta, cambio de contrasena
+  features/cuentas/      administracion de cuentas (solo Administrador)
   lib/odata.ts           helpers OData
 ```
+
+### Sesion y permisos
+
+- La API exige un token JWT en todo, salvo `POST /auth/login`, `/version` y el contrato. El login es por **usuario** (no email). La API crea al iniciar la cuenta `admin` / `admin` si no hay ningun administrador.
+- `src/auth/session.ts` guarda `{ token, expiraEn }` en `localStorage`. El interceptor de `src/api/http.ts` agrega `Authorization: Bearer` a cada pedido. Si la API responde 401 a un pedido con token, se cierra la sesion (`invalidarSesion`) y `RequireAuth` manda al login con `?volver=<ruta>`.
+- `AuthProvider` valida el token guardado con `GET /auth/me` al iniciar. Expone `login`, `logout` y `refrescarCuenta`, y vacia la cache de React Query al cambiar de sesion. `useAuth()` da la cuenta (`roles`, `usuarioId`, `debeCambiarPassword`).
+- **Permisos derivados del contrato**:
+  - Cada entidad trae `writeRoles` en la metadata, tomado de la extension `x-simaveh-roles` de su POST.
+  - `usePermisos().puedeEscribir(set)` decide si se muestran Nuevo, Editar, Eliminar, Agregar y Quitar.
+  - El formulario devuelve `SinAcceso` si no hay permiso. Los `$ref` de una coleccion usan el permiso de la entidad que la contiene.
+  - No hardcodear roles por entidad en el front: la fuente es la matriz de la API (`PoliticaAccesoEntidades`).
+- Menu:
+  - El Administrador ve todo (`MENU`) mas "Administracion → Cuentas" (`/administracion/cuentas`).
+  - El rol Usuario ve "Mis datos", con las entidades que puede escribir (sin `Usuarios`), y "Mi perfil" (`/usuarios/<usuarioId>`) si la cuenta esta vinculada. Los catalogos los consulta en lectura desde relaciones y selectores.
+- Si `debeCambiarPassword` es verdadero (cuenta inicial, alta o restablecimiento por un admin), el layout muestra un aviso para cambiar la contrasena.
+- Las cuentas (`/auth/cuentas`) usan los hooks que genera orval (`useListCuentas`, `useCreateCuenta`, `useUpdateCuenta`, `useRestablecerPassword`, `useDeleteCuenta`). La persona vinculada es un `Usuario` del dominio (`usuarioId`).
+- **Pendiente en la API (etapa 2)**: el rol Usuario todavia puede escribir cualquier registro de sus entidades, no solo los propios. Cuando la API filtre por dueno, el front no tiene que elegir dueno (se asigna solo).
 
 **Las pantallas son genericas y se arman desde la metadata.** No hay una feature por entidad.
 
@@ -121,12 +141,17 @@ src/
 ## Entorno local
 
 - La API corre en `https://localhost:44340`, con el certificado de desarrollo de ASP.NET (autofirmado).
-- En desarrollo Vite hace de proxy de `/simaveh` y `/version` hacia `VITE_API_PROXY_TARGET`, y `VITE_API_BASE_URL` queda vacio (ver `.env.example`).
-- Para consultar la API directamente: `curl -k "https://localhost:44340/simaveh/Marcas?\$top=5&\$count=true"`.
+- En desarrollo Vite hace de proxy de `/simaveh`, `/version` y `/auth` hacia `VITE_API_PROXY_TARGET`, y `VITE_API_BASE_URL` queda vacio (ver `.env.example`).
+- Para consultar la API directamente hace falta un token:
+  ```bash
+  TOKEN=$(curl -sk -X POST https://localhost:44340/auth/login -H "Content-Type: application/json" -d '{"usuario":"admin","password":"admin"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
+  curl -k -H "Authorization: Bearer $TOKEN" "https://localhost:44340/simaveh/Marcas?\$top=5&\$count=true"
+  ```
+- El codigo de la API esta en `C:\Users\alexh\source\repos\simaveh` (tiene su propio AGENTS.md).
 
 ## Reglas para agentes
 
-- **No escribir en la API local** (POST/PUT/PATCH/DELETE) sin permiso explicito del usuario: es su base de datos. Las lecturas (GET) estan permitidas.
+- **No escribir en la API local** (POST/PUT/PATCH/DELETE) sin permiso explicito del usuario: es su base de datos. Las lecturas (GET) estan permitidas. El login (`POST /auth/login`) no modifica datos y esta permitido, pero no hay que dejar cuentas de prueba creadas sin avisar.
 - No commitear `.env` ni secretos. No hacer commit, tag ni push sin pedido del usuario.
 - No correr `api:sync` si la API no esta levantada: fallaria sin modificar el archivo, pero no aporta nada.
 - Ante una decision de dominio que el contrato no define (que campos mostrar, reglas de negocio, como asignar relaciones), preguntar en lugar de suponer.
@@ -134,7 +159,7 @@ src/
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.3.0** (CRUD generico de las 33 entidades + modo claro/oscuro), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.4.0** (login, roles y permisos por entidad; requiere la API 0.9.0 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.
@@ -144,5 +169,6 @@ src/
 ## Pendientes conocidos
 
 - Las escrituras (alta, edicion, baja, `$ref`) del CRUD generico todavia no se probaron contra la API real. Las lecturas de las 33 entidades si.
-- Bundle principal de ~630 KB (Mantine, React, router). Las pantallas ya se cargan en diferido; falta separar dependencias en chunks propios si se quiere eliminar el aviso del build.
+- Etapa 2 de roles: filtrado por dueno en la API (cada Usuario ve y escribe solo lo suyo) y su adaptacion en el front.
+- Bundle principal de ~720 KB (Mantine, React, router). Las pantallas ya se cargan en diferido; falta separar dependencias en chunks propios si se quiere eliminar el aviso del build.
 - Tests: todavia no hay. Si se agregan, usar Vitest y Testing Library.

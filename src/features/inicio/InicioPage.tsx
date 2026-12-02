@@ -1,6 +1,7 @@
 import { Card, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { Link } from 'react-router-dom';
 import type { EntitySet } from '../../api/generated/entities';
+import { useAuth, usePermisos } from '../../auth/AuthContext';
 import { ApiErrorAlert } from '../../components/QueryState';
 import { ENTITIES, entityPath } from '../../entities/registry';
 import { useEntityList } from '../entities/hooks';
@@ -15,11 +16,19 @@ const DESTACADAS: EntitySet[] = [
 ];
 
 export function InicioPage() {
+  const { cuenta } = useAuth();
+  const { esAdmin, puedeEscribir } = usePermisos();
+  // El rol Usuario ve solo lo que gestiona; el administrador, todas las destacadas.
+  const visibles = DESTACADAS.filter((set) => esAdmin || puedeEscribir(set));
+
   return (
     <Stack>
-      <Title order={2}>Inicio</Title>
+      <div>
+        <Title order={2}>Inicio</Title>
+        <Text c="dimmed">Hola, {cuenta?.usuario}.</Text>
+      </div>
       <SimpleGrid cols={{ base: 1, xs: 2, md: 3 }}>
-        {DESTACADAS.map((set) => (
+        {visibles.map((set) => (
           <CountCard key={set} set={set} />
         ))}
       </SimpleGrid>

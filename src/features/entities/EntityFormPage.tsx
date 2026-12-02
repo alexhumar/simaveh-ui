@@ -20,7 +20,9 @@ import { Controller, useForm, type Resolver } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import type { EntitySet } from '../../api/generated/entities';
+import { usePermisos } from '../../auth/AuthContext';
 import { NotFound } from '../../components/NotFound';
+import { SinAcceso } from '../../components/SinAcceso';
 import { ApiErrorAlert, PageLoader } from '../../components/QueryState';
 import {
   ENTITIES,
@@ -98,7 +100,9 @@ function toNavValues(navigations: NavigationMeta[], entity?: EntityRecord): NavV
 
 export function EntityFormPage() {
   const { definition, key } = useEntityRoute();
+  const { puedeEscribir } = usePermisos();
   if (!definition) return <NotFound />;
+  if (!puedeEscribir(definition.set)) return <SinAcceso />;
   return <EntityForm key={`${definition.set}-${String(key)}`} definition={definition} entityKey={key} />;
 }
 
