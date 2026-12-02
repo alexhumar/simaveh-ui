@@ -18,7 +18,7 @@ asi no hay problemas de CORS ni con el certificado autofirmado de ASP.NET.
 
 ## Acceso
 
-Requiere la API 0.9.0 o posterior, que exige iniciar sesion. Al arrancar por primera vez, la API crea la cuenta
+Requiere la API 0.9.1 o posterior, que exige iniciar sesion. Al arrancar por primera vez, la API crea la cuenta
 **`admin` / `admin`**. Conviene cambiar esa contrasena desde el menu de la cuenta; la app lo recuerda con un aviso.
 
 - **Administrador**: gestiona todas las entidades y las cuentas (Administracion → Cuentas).

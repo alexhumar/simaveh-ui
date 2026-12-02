@@ -3,7 +3,7 @@
   "info": {
     "title": "SiMaVeh API",
     "description": "API REST OData de SiMaVeh para la administracion y el registro de mantenimientos vehiculares.\n\n- El contrato OData completo (CSDL) esta en `GET /simaveh/$metadata`.\n- Las colecciones admiten las opciones de consulta de OData indicadas en cada operacion ($filter, $select, $orderby, $top, $skip, $count y, donde corresponde, $expand).\n- Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.\n- Las operaciones `$ref` reciben en el cuerpo `{\"@odata.id\": \"<url de la entidad relacionada>\"}` y responden 501 si la navegacion no admite referencias en ese recurso.\n- Los errores de validacion se devuelven con 400 y una lista de mensajes.\n- Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).",
-    "version": "0.9.0"
+    "version": "0.9.1"
   },
   "servers": [
     {
@@ -30,7 +30,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           }
         },
         "security": [
@@ -59,7 +59,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           }
         },
         "security": [
@@ -123,7 +123,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.AceiteCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -174,7 +174,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -240,7 +240,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -301,7 +301,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -351,7 +351,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -418,7 +418,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -479,7 +479,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -524,7 +524,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -575,7 +575,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -620,7 +620,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -712,7 +712,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ModeloVehiculoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -757,7 +757,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -811,7 +811,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -856,7 +856,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -907,7 +907,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -952,7 +952,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -1011,7 +1011,7 @@
             "description": "Referencia actualizada."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -1084,7 +1084,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -1123,7 +1123,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -1204,7 +1204,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.AutomovilCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -1255,7 +1255,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -1336,7 +1336,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -1397,7 +1397,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -1448,7 +1448,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -1516,7 +1516,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -1578,7 +1578,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -1623,7 +1623,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -1674,7 +1674,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -1719,7 +1719,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -1770,7 +1770,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -1815,7 +1815,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -1866,7 +1866,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -1911,7 +1911,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -1962,7 +1962,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -2007,7 +2007,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -2099,7 +2099,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ServicioReparadorCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -2144,7 +2144,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -2220,7 +2220,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -2289,7 +2289,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -2361,7 +2361,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -2401,7 +2401,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -2482,7 +2482,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.CategoriaMarcaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -2533,7 +2533,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -2613,7 +2613,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -2674,7 +2674,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -2724,7 +2724,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -2791,7 +2791,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -2893,7 +2893,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.MarcaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -2938,7 +2938,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -2992,7 +2992,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -3037,7 +3037,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -3096,7 +3096,7 @@
             "description": "Referencia actualizada."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -3169,7 +3169,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -3208,7 +3208,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -3289,7 +3289,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.DireccionCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -3340,7 +3340,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -3420,7 +3420,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -3481,7 +3481,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -3531,7 +3531,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -3598,7 +3598,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -3659,7 +3659,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -3704,7 +3704,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -3749,7 +3749,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -3804,7 +3804,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -3849,7 +3849,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -3913,7 +3913,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -3952,7 +3952,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -4033,7 +4033,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.EntidadReparadoraCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -4084,7 +4084,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -4164,7 +4164,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -4225,7 +4225,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -4275,7 +4275,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -4342,7 +4342,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -4425,7 +4425,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -4480,7 +4480,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -4525,7 +4525,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -4617,7 +4617,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ReparadorCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -4662,7 +4662,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -4757,7 +4757,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ServicioReparadorCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -4802,7 +4802,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -4865,7 +4865,7 @@
             "description": "Referencia actualizada."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -4939,7 +4939,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -5011,7 +5011,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -5050,7 +5050,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -5117,7 +5117,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.EquipamientoAirbagsCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -5168,7 +5168,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -5233,7 +5233,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5293,7 +5293,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -5342,7 +5342,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -5408,7 +5408,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -5467,7 +5467,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5511,7 +5511,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5560,7 +5560,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5604,7 +5604,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5653,7 +5653,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5697,7 +5697,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5746,7 +5746,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5790,7 +5790,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5839,7 +5839,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5883,7 +5883,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5932,7 +5932,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -5976,7 +5976,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -6006,7 +6006,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -6073,7 +6073,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.FluidoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -6124,7 +6124,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -6190,7 +6190,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -6251,7 +6251,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -6301,7 +6301,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -6368,7 +6368,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -6429,7 +6429,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -6474,7 +6474,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -6525,7 +6525,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -6570,7 +6570,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -6600,7 +6600,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -6681,7 +6681,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.FuenteEnergiaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -6732,7 +6732,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -6812,7 +6812,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -6873,7 +6873,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -6923,7 +6923,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -6990,7 +6990,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -7073,7 +7073,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -7128,7 +7128,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -7173,7 +7173,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -7265,7 +7265,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ModeloVehiculoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -7310,7 +7310,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -7372,7 +7372,7 @@
             "description": "Referencia actualizada."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -7446,7 +7446,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -7517,7 +7517,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -7556,7 +7556,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -7637,7 +7637,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.GrupoModeloCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -7688,7 +7688,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -7768,7 +7768,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -7829,7 +7829,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -7879,7 +7879,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -7946,7 +7946,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -8029,7 +8029,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -8084,7 +8084,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -8129,7 +8129,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -8193,7 +8193,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -8232,7 +8232,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -8313,7 +8313,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.KitCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -8364,7 +8364,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -8444,7 +8444,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -8505,7 +8505,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -8555,7 +8555,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -8622,7 +8622,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -8683,7 +8683,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -8728,7 +8728,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -8801,7 +8801,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -8856,7 +8856,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -8901,7 +8901,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -8993,7 +8993,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.RepuestoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -9038,7 +9038,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -9100,7 +9100,7 @@
             "description": "Referencia actualizada."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -9173,7 +9173,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -9244,7 +9244,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -9283,7 +9283,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -9364,7 +9364,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.LocalidadCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -9415,7 +9415,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -9495,7 +9495,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -9556,7 +9556,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -9606,7 +9606,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -9673,7 +9673,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -9734,7 +9734,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -9779,7 +9779,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -9830,7 +9830,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -9875,7 +9875,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -9948,7 +9948,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -10016,7 +10016,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -10055,7 +10055,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -10136,7 +10136,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.MantenimientoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -10187,7 +10187,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -10268,7 +10268,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -10329,7 +10329,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -10380,7 +10380,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -10448,7 +10448,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -10509,7 +10509,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -10554,7 +10554,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -10613,7 +10613,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -10668,7 +10668,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -10713,7 +10713,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -10772,7 +10772,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -10849,7 +10849,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -10926,7 +10926,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -10997,7 +10997,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -11037,7 +11037,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -11118,7 +11118,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.MarcaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -11169,7 +11169,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -11249,7 +11249,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -11310,7 +11310,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -11360,7 +11360,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -11427,7 +11427,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -11529,7 +11529,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.CategoriaMarcaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -11574,7 +11574,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -11628,7 +11628,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -11673,7 +11673,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -11732,7 +11732,7 @@
             "description": "Referencia actualizada."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -11805,7 +11805,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -11844,7 +11844,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -11925,7 +11925,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ModeloVehiculoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -11976,7 +11976,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -12056,7 +12056,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -12117,7 +12117,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -12167,7 +12167,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -12234,7 +12234,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -12322,7 +12322,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.AceiteCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -12367,7 +12367,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -12429,7 +12429,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -12525,7 +12525,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.FuenteEnergiaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -12570,7 +12570,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -12646,7 +12646,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -12742,7 +12742,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.PresionNeumaticoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -12787,7 +12787,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -12882,7 +12882,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.RepuestoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -12927,7 +12927,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -12989,7 +12989,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -13044,7 +13044,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -13089,7 +13089,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -13151,7 +13151,7 @@
             "description": "Referencia actualizada."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -13226,7 +13226,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -13300,7 +13300,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -13339,7 +13339,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -13406,7 +13406,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.MonedaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -13457,7 +13457,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -13522,7 +13522,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -13582,7 +13582,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -13631,7 +13631,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -13697,7 +13697,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -13757,7 +13757,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -13801,7 +13801,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -13831,7 +13831,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -13912,7 +13912,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.NeumaticoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -13963,7 +13963,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -14043,7 +14043,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14104,7 +14104,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -14154,7 +14154,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -14221,7 +14221,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -14282,7 +14282,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14327,7 +14327,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14377,7 +14377,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14422,7 +14422,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14473,7 +14473,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14518,7 +14518,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14569,7 +14569,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14614,7 +14614,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14665,7 +14665,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14710,7 +14710,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14783,7 +14783,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14838,7 +14838,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14883,7 +14883,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14935,7 +14935,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -14980,7 +14980,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -15030,7 +15030,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -15075,7 +15075,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -15139,7 +15139,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -15178,7 +15178,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -15259,7 +15259,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.PaisCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -15310,7 +15310,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -15390,7 +15390,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -15451,7 +15451,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -15501,7 +15501,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -15568,7 +15568,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -15629,7 +15629,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -15674,7 +15674,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -15766,7 +15766,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ProvinciaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -15811,7 +15811,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -15878,7 +15878,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -15917,7 +15917,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -15998,7 +15998,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.PartidoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -16049,7 +16049,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -16129,7 +16129,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -16190,7 +16190,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -16240,7 +16240,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -16307,7 +16307,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -16409,7 +16409,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.LocalidadCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -16454,7 +16454,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -16508,7 +16508,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -16553,7 +16553,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -16626,7 +16626,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -16694,7 +16694,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -16765,7 +16765,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -16804,7 +16804,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -16885,7 +16885,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.PeriodicidadMantenimientoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -16936,7 +16936,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -17016,7 +17016,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17077,7 +17077,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -17127,7 +17127,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -17194,7 +17194,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -17255,7 +17255,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17300,7 +17300,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17351,7 +17351,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17396,7 +17396,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17446,7 +17446,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17491,7 +17491,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17542,7 +17542,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17587,7 +17587,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17638,7 +17638,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17683,7 +17683,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17756,7 +17756,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17833,7 +17833,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -17902,7 +17902,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -17941,7 +17941,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -18022,7 +18022,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.PiezaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -18073,7 +18073,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -18153,7 +18153,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -18214,7 +18214,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -18264,7 +18264,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -18331,7 +18331,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -18392,7 +18392,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -18437,7 +18437,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -18488,7 +18488,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -18533,7 +18533,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -18597,7 +18597,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -18636,7 +18636,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -18717,7 +18717,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.PresionNeumaticoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -18768,7 +18768,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -18848,7 +18848,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -18909,7 +18909,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -18959,7 +18959,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -19026,7 +19026,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -19109,7 +19109,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -19205,7 +19205,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ModeloVehiculoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -19250,7 +19250,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -19304,7 +19304,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -19349,7 +19349,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -19400,7 +19400,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -19445,7 +19445,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -19495,7 +19495,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -19540,7 +19540,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -19599,7 +19599,7 @@
             "description": "Referencia actualizada."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -19672,7 +19672,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -19743,7 +19743,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -19782,7 +19782,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -19863,7 +19863,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ProvinciaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -19914,7 +19914,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -19994,7 +19994,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -20055,7 +20055,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -20105,7 +20105,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -20172,7 +20172,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -20233,7 +20233,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -20278,7 +20278,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -20351,7 +20351,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -20447,7 +20447,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.PartidoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -20492,7 +20492,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -20559,7 +20559,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -20630,7 +20630,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -20669,7 +20669,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -20750,7 +20750,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ReparadorCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -20801,7 +20801,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -20881,7 +20881,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -20942,7 +20942,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -20992,7 +20992,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -21059,7 +21059,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -21120,7 +21120,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -21165,7 +21165,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -21257,7 +21257,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.EntidadReparadoraCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -21302,7 +21302,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -21356,7 +21356,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -21401,7 +21401,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -21452,7 +21452,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -21497,7 +21497,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -21589,7 +21589,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.TelefonoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -21634,7 +21634,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -21696,7 +21696,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -21760,7 +21760,7 @@
             "description": "Referencia actualizada."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -21833,7 +21833,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -21905,7 +21905,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -21944,7 +21944,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -22025,7 +22025,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.RepuestoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -22076,7 +22076,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -22156,7 +22156,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -22217,7 +22217,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -22267,7 +22267,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -22334,7 +22334,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -22395,7 +22395,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -22440,7 +22440,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -22532,7 +22532,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.KitCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -22577,7 +22577,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -22653,7 +22653,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -22749,7 +22749,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.PeriodicidadMantenimientoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -22794,7 +22794,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -22889,7 +22889,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ModeloVehiculoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -22934,7 +22934,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -22996,7 +22996,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -23061,7 +23061,7 @@
             "description": "Referencia actualizada."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -23135,7 +23135,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -23208,7 +23208,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -23247,7 +23247,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -23328,7 +23328,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.ServicioReparadorCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -23379,7 +23379,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -23460,7 +23460,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -23521,7 +23521,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -23572,7 +23572,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -23640,7 +23640,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -23724,7 +23724,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -23779,7 +23779,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -23824,7 +23824,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -23875,7 +23875,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -23920,7 +23920,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -23971,7 +23971,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -24016,7 +24016,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -24108,7 +24108,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.MantenimientoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -24153,7 +24153,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -24215,7 +24215,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -24270,7 +24270,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -24315,7 +24315,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -24374,7 +24374,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -24444,7 +24444,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -24516,7 +24516,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -24556,7 +24556,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -24637,7 +24637,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.TelefonoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -24688,7 +24688,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -24769,7 +24769,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -24830,7 +24830,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -24881,7 +24881,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -24949,7 +24949,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -25011,7 +25011,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -25056,7 +25056,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -25115,7 +25115,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -25184,7 +25184,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -25224,7 +25224,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -25305,7 +25305,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.TipoCambioCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -25356,7 +25356,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -25436,7 +25436,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -25497,7 +25497,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -25547,7 +25547,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -25614,7 +25614,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -25675,7 +25675,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -25720,7 +25720,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -25771,7 +25771,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -25816,7 +25816,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -25875,7 +25875,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -25938,7 +25938,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -26007,7 +26007,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -26046,7 +26046,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -26113,7 +26113,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.TipoDocumentoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -26164,7 +26164,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -26230,7 +26230,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -26291,7 +26291,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -26341,7 +26341,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -26408,7 +26408,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -26469,7 +26469,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -26514,7 +26514,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -26565,7 +26565,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -26610,7 +26610,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -26640,7 +26640,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -26707,7 +26707,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.TipoEntidadReparadoraCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -26758,7 +26758,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -26824,7 +26824,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -26885,7 +26885,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -26935,7 +26935,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -27002,7 +27002,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -27063,7 +27063,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -27108,7 +27108,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -27159,7 +27159,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -27204,7 +27204,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -27234,7 +27234,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -27301,7 +27301,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.TipoFuenteEnergiaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -27352,7 +27352,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -27418,7 +27418,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -27479,7 +27479,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -27529,7 +27529,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -27596,7 +27596,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -27657,7 +27657,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -27702,7 +27702,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -27753,7 +27753,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -27798,7 +27798,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -27828,7 +27828,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -27895,7 +27895,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.TipoTelefonoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -27946,7 +27946,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -28012,7 +28012,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -28073,7 +28073,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -28123,7 +28123,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -28190,7 +28190,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -28251,7 +28251,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -28296,7 +28296,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -28347,7 +28347,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -28392,7 +28392,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -28422,7 +28422,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -28489,7 +28489,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.UbicacionPiezaCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -28540,7 +28540,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -28605,7 +28605,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -28665,7 +28665,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -28714,7 +28714,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -28780,7 +28780,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -28839,7 +28839,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -28883,7 +28883,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -28932,7 +28932,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -28976,7 +28976,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -29006,7 +29006,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -29087,7 +29087,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.UsuarioCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -29138,7 +29138,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -29219,7 +29219,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -29280,7 +29280,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -29331,7 +29331,7 @@
             "description": "Success"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -29399,7 +29399,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -29461,7 +29461,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -29506,7 +29506,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -29557,7 +29557,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -29602,7 +29602,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -29653,7 +29653,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -29698,7 +29698,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -29790,7 +29790,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.TelefonoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -29835,7 +29835,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -29897,7 +29897,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -29979,7 +29979,7 @@
             "$ref": "#/components/responses/SiMaVeh.Domain.Models.VehiculoCollectionResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -30024,7 +30024,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "404": {
             "description": "No existe una entidad con esa clave."
@@ -30091,7 +30091,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -30164,7 +30164,7 @@
             "description": "Falta la referencia o el verbo no corresponde a la navegacion."
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -30204,7 +30204,7 @@
             "$ref": "#/components/responses/ODataCountResponse"
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "default": {
             "$ref": "#/components/responses/error"
@@ -30321,7 +30321,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           }
         },
         "security": [
@@ -30336,7 +30336,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Cambia la contrasena de la cuenta actual.",
+        "summary": "Cambia la contrasena de la cuenta actual y devuelve un token nuevo (el anterior deja de valer).",
         "operationId": "Auth.CambiarPassword",
         "requestBody": {
           "content": {
@@ -30349,8 +30349,15 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": "Contrasena cambiada."
+          "200": {
+            "description": "Contrasena cambiada; sesion renovada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaLogin"
+                }
+              }
+            }
           },
           "400": {
             "description": "Contrasena actual incorrecta o la nueva no cumple la politica.",
@@ -30363,7 +30370,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           }
         },
         "security": [
@@ -30395,7 +30402,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -30448,7 +30455,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -30494,7 +30501,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -30561,7 +30568,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -30611,7 +30618,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."
@@ -30673,7 +30680,7 @@
             }
           },
           "401": {
-            "description": "Falta el token o no es valido (sesion vencida)."
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
           },
           "403": {
             "description": "La cuenta no tiene un rol habilitado para esta operacion."

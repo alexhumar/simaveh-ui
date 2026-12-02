@@ -23,8 +23,14 @@ axiosInstance.interceptors.request.use((config) => {
 });
 
 // 401 con token = sesion vencida o invalida (el login responde 401 sin token y lo maneja su pantalla).
+// Se cierra la sesion si el token rechazado es el vigente, o si ya no queda ninguno (vencio). Un pedido que salio con
+// un token ya reemplazado (ej. justo antes de cambiar la contrasena, que emite uno nuevo) no cierra la sesion nueva.
 axiosInstance.interceptors.response.use(undefined, (error: AxiosError) => {
-  if (error.response?.status === 401 && error.config?.headers?.Authorization) invalidarSesion();
+  const enviado = error.config?.headers?.Authorization;
+  if (error.response?.status === 401 && enviado) {
+    const vigente = leerSesion();
+    if (!vigente || enviado === `Bearer ${vigente.token}`) invalidarSesion();
+  }
   return Promise.reject(error);
 });
 

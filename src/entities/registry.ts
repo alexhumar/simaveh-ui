@@ -22,8 +22,6 @@ export const entityBySlug = (slug: string | undefined) => (slug ? BY_SLUG.get(sl
 export const entityPath = (set: EntitySet, key?: EntityKey) =>
   key === undefined ? `/${ENTITIES[set].slug}` : `/${ENTITIES[set].slug}/${encodeURIComponent(String(key))}`;
 
-export const isEntitySet = (value: string): value is EntitySet => value in ENTITIES;
-
 /** La cuenta puede crear, modificar, borrar y cambiar relaciones del entity set (segun x-simaveh-roles). */
 export const puedeEscribir = (definition: Pick<EntityMeta, 'writeRoles'>, roles: readonly string[]) =>
   definition.writeRoles.some((rol) => roles.includes(rol));

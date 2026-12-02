@@ -1,0 +1,12 @@
+# Fin de linea LF en el repo y en la copia de trabajo, en todas las plataformas (igual que Prettier y orval).
+# Evita los avisos LF/CRLF y los archivos "modificados" sin cambios reales.
+* text=auto eol=lf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

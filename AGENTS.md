@@ -94,8 +94,13 @@ src/
 ### Sesion y permisos
 
 - La API exige un token JWT en todo, salvo `POST /auth/login`, `/version` y el contrato. El login es por **usuario** (no email). La API crea al iniciar la cuenta `admin` / `admin` si no hay ningun administrador.
-- `src/auth/session.ts` guarda `{ token, expiraEn }` en `localStorage`. El interceptor de `src/api/http.ts` agrega `Authorization: Bearer` a cada pedido. Si la API responde 401 a un pedido con token, se cierra la sesion (`invalidarSesion`) y `RequireAuth` manda al login con `?volver=<ruta>`.
-- `AuthProvider` valida el token guardado con `GET /auth/me` al iniciar. Expone `login`, `logout` y `refrescarCuenta`, y vacia la cache de React Query al cambiar de sesion. `useAuth()` da la cuenta (`roles`, `usuarioId`, `debeCambiarPassword`).
+- `src/auth/session.ts` guarda `{ token, expiraEn }` en `localStorage`. El interceptor de `src/api/http.ts` agrega `Authorization: Bearer` a cada pedido.
+- Ante un 401 de un pedido con token, se cierra la sesion (`invalidarSesion`) y `RequireAuth` manda al login con `?volver=<ruta>`. Solo pasa si el token rechazado es el vigente o si ya no queda ninguno: un pedido que salio con un token ya reemplazado no cierra la sesion nueva.
+- `AuthProvider` valida el token guardado con `GET /auth/me` al iniciar. Expone `login`, `logout` y `actualizarSesion`, y vacia la cache de React Query al cambiar de cuenta. `useAuth()` da la cuenta (`roles`, `usuarioId`, `debeCambiarPassword`).
+- **Varias pestañas**: `AuthProvider` escucha el evento `storage` (`escucharOtrasPestanas`). Si otra pestaña cierra sesion, se cierra en todas; si inicia sesion o la renueva, las demas leen la cuenta con el token nuevo.
+- El rol de administrador se compara con `CuentaRolesItem.Administrador`, el enum generado del contrato, no con un string escrito a mano.
+- El token lleva el security stamp de la cuenta (API 0.9.1). Si un administrador bloquea, borra o cambia el rol de la cuenta, o le restablece la contrasena, el proximo pedido responde 401 y la sesion se cierra sola, sin esperar al vencimiento.
+- Cambiar la contrasena propia (`POST /auth/cambiar-password`) invalida el token actual: la API responde con una `RespuestaLogin` nueva y `CambiarPasswordModal` la guarda con `actualizarSesion`, sin cerrar la sesion.
 - **Permisos derivados del contrato**:
   - Cada entidad trae `writeRoles` en la metadata, tomado de la extension `x-simaveh-roles` de su POST.
   - `usePermisos().puedeEscribir(set)` decide si se muestran Nuevo, Editar, Eliminar, Agregar y Quitar.
@@ -118,7 +123,13 @@ src/
   - `TYPE_DISPLAY_FIELDS`: como se muestra una entidad cuando aparece como relacion o en un selector.
   - `FIELD_LABELS`: etiquetas que no salen bien al separar el PascalCase. Las demas se humanizan con tildes (diccionario `WORDS` en registry).
   - `satisfies Record<EntitySet, EntityConfig>` hace que falle la compilacion si aparece un entity set nuevo sin configurar.
-- Lista: busqueda (`contains` sobre los campos de texto, o `Id eq n` si el texto es numerico), orden por columna, paginacion en la URL y `$expand` de las relaciones simples.
+- Lista:
+  - Busqueda: `contains` sobre los campos de texto, o `Id eq n` si el texto es numerico.
+  - Orden por columna, paginacion y `$expand` de las relaciones simples.
+  - **El estado vive en la URL** (`useEstadoListado`): `?q=&pagina=&tam=&orden=-Campo`. Se conserva al volver del detalle y funciona con atras/adelante.
+  - El input escribe la URL directo (reemplazando la entrada del historial) y la consulta aplica el texto con debounce.
+  - Cambiar busqueda, filas u orden vuelve a la pagina 1. No escribir la URL durante el render.
+  - La primera columna es un link al detalle (teclado, abrir en otra pestaña); el click en la fila tambien navega.
 - Detalle:
   - Campos y relaciones simples, con link al detalle de la relacionada.
   - Una tarjeta por coleccion, paginada, con agregar y quitar segun `canAdd` y `canRemove`.
@@ -159,16 +170,17 @@ src/
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.4.0** (login, roles y permisos por entidad; requiere la API 0.9.0 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.4.2** (requiere la API 0.9.1 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.
 - La version del front se muestra en el header (`__APP_VERSION__`, inyectada por Vite desde `package.json`) junto a la de la API.
 - `src/api/generated/` **se versiona en git** para que los diffs muestren los cambios de contrato. Se regenera y se commitea en el mismo commit que actualiza `openapi/simaveh.json`.
+  - Los generados llevan un **encabezado fijo**, sin la version ni la descripcion de la API (`override.header` en `orval.config.ts`). Asi, un cambio de version o de descripcion de la API solo modifica `openapi/simaveh.json`, y el diff de los generados muestra unicamente cambios reales del contrato. No volver al encabezado por defecto de orval; lo mismo vale para el que escribe `scripts/gen-entity-metadata.ts`.
+- **Fin de linea**: `.gitattributes` fija LF (`* text=auto eol=lf`), igual que Prettier y orval, asi no aparecen avisos LF/CRLF ni archivos "modificados" sin cambios.
+- **Bundle**: `vite.config.ts` separa las dependencias en chunks propios (`react`, `mantine`, `tanstack`, `formularios`, `utilidades`) con `build.rolldownOptions.output.codeSplitting`. Las pantallas se cargan en diferido y `formularios` (zod, react-hook-form) solo con ellas.
 
 ## Pendientes conocidos
 
 - Las escrituras (alta, edicion, baja, `$ref`) del CRUD generico todavia no se probaron contra la API real. Las lecturas de las 33 entidades si.
-- Etapa 2 de roles: filtrado por dueno en la API (cada Usuario ve y escribe solo lo suyo) y su adaptacion en el front.
-- Bundle principal de ~720 KB (Mantine, React, router). Las pantallas ya se cargan en diferido; falta separar dependencias en chunks propios si se quiere eliminar el aviso del build.
-- Tests: todavia no hay. Si se agregan, usar Vitest y Testing Library.
+- Etapa 2 de roles: filtrado por dueno en la API (cada Usuario ve y escribe solo lo suyo) y su adaptacion en el front.- Tests: todavia no hay. Si se agregan, usar Vitest y Testing Library.

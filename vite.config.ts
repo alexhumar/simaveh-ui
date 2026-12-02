@@ -16,6 +16,26 @@ export default defineConfig(({ mode }) => {
     define: {
       __APP_VERSION__: JSON.stringify(version),
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          // Dependencias en chunks propios: el bundle principal queda chico y el navegador las conserva en cache
+          // entre versiones del front (cambian mucho menos que el codigo de la app).
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react',
+                test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+              },
+              { name: 'mantine', test: /node_modules[\\/]@mantine[\\/]/ },
+              { name: 'tanstack', test: /node_modules[\\/]@tanstack[\\/]/ },
+              { name: 'formularios', test: /node_modules[\\/](zod|react-hook-form|@hookform)[\\/]/ },
+              { name: 'utilidades', test: /node_modules[\\/](axios|dayjs)[\\/]/ },
+            ],
+          },
+        },
+      },
+    },
     server: {
       proxy: {
         '/simaveh': proxy,

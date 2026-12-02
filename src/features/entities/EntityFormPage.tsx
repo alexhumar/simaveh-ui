@@ -37,7 +37,7 @@ import {
 import type { EntityKey, EntityRecord, FieldMeta, NavigationMeta } from '../../entities/types';
 import { EntitySelect, type EntityRef } from './EntitySelect';
 import { ReferenceAssignmentError, useEntity, useSaveEntity } from './hooks';
-import { useEntityRoute } from './useEntityDefinition';
+import { useEntityRoute } from './useEntityRoute';
 
 type FormValues = Record<string, unknown>;
 type NavValues = Record<string, EntityRef | null>;
@@ -134,15 +134,17 @@ function EntityFormBody({
 }) {
   const isEdit = entityKey !== undefined;
   const navigate = useNavigate();
-  const fields = editableFields(definition, isEdit);
-  const navigations = assignableNavigations(definition);
-
-  const schema = useMemo(
-    () => z.object(Object.fromEntries(fields.map((f) => [f.name, fieldSchema(f, f.name === definition.key.name)]))),
-    [fields, definition.key.name],
-  );
+  // Campos, schema y resolver dependen solo de la entidad y del modo: se arman una vez, no en cada render.
+  const fields = useMemo(() => editableFields(definition, isEdit), [definition, isEdit]);
+  const navigations = useMemo(() => assignableNavigations(definition), [definition]);
+  const resolver = useMemo(() => {
+    const schema = z.object(
+      Object.fromEntries(fields.map((f) => [f.name, fieldSchema(f, f.name === definition.key.name)])),
+    );
+    return zodResolver(schema) as unknown as Resolver<FormValues>;
+  }, [fields, definition.key.name]);
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema) as unknown as Resolver<FormValues>,
+    resolver,
     defaultValues: Object.fromEntries(fields.map((f) => [f.name, entity?.[f.name] ?? emptyValue(f)])),
   });
   const [initialNavs] = useState<NavValues>(() => toNavValues(navigations, entity));

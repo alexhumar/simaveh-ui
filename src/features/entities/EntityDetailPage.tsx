@@ -19,7 +19,7 @@ import {
 import type { EntityKey, EntityRecord } from '../../entities/types';
 import { useDeleteEntity, useEntity } from './hooks';
 import { RelationCollection } from './RelationCollection';
-import { useEntityRoute } from './useEntityDefinition';
+import { useEntityRoute } from './useEntityRoute';
 
 export function EntityDetailPage() {
   const { definition, key } = useEntityRoute();

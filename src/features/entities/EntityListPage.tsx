@@ -1,12 +1,23 @@
-import { Button, Group, Pagination, Select, Stack, Table, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
+import {
+  Anchor,
+  Button,
+  Group,
+  Pagination,
+  Select,
+  Stack,
+  Table,
+  Text,
+  TextInput,
+  Title,
+  UnstyledButton,
+} from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { usePermisos } from '../../auth/AuthContext';
 import { NotFound } from '../../components/NotFound';
 import { ApiErrorAlert, PageLoader } from '../../components/QueryState';
 import {
-  defaultSortOf,
   displayEntity,
   entityPath,
   fieldLabel,
@@ -18,9 +29,8 @@ import {
 } from '../../entities/registry';
 import type { EntityRecord } from '../../entities/types';
 import { useEntityList } from './hooks';
-import { useEntityRoute } from './useEntityDefinition';
-
-const PAGE_SIZES = ['10', '25', '50', '100'];
+import { useEntityRoute } from './useEntityRoute';
+import { TAMANIOS_PAGINA, useEstadoListado } from './useEstadoListado';
 
 interface Column {
   name: string;
@@ -53,48 +63,33 @@ function columnsOf(definition: EntityDefinition): Column[] {
 export function EntityListPage() {
   const { definition } = useEntityRoute();
   if (!definition) return <NotFound />;
-  // key: reinicia el estado (busqueda, orden) al cambiar de entidad desde el menu.
+  // key: remonta la lista al cambiar de entidad desde el menu.
   return <EntityList key={definition.set} definition={definition} />;
 }
 
 function EntityList({ definition }: { definition: EntityDefinition }) {
   const navigate = useNavigate();
   const { puedeEscribir } = usePermisos();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const page = Number(searchParams.get('pagina') ?? 1);
-  const search = searchParams.get('q') ?? '';
-  const [searchInput, setSearchInput] = useState(search);
-  const [debouncedSearch] = useDebouncedValue(searchInput, 300);
-  const [pageSize, setPageSize] = useState('25');
-  const [sort, setSort] = useState({ field: defaultSortOf(definition), desc: false });
+  // Busqueda, pagina, filas y orden viven en la URL (ver useEstadoListado); el texto se aplica con debounce.
+  const { busqueda, pagina, tam, orden, setBusqueda, setPagina, setTam, alternarOrden } = useEstadoListado(definition);
+  const [busquedaAplicada] = useDebouncedValue(busqueda, 300);
 
-  if (debouncedSearch !== search) {
-    setSearchParams(debouncedSearch ? { q: debouncedSearch } : {}, { replace: true });
-  }
-
-  const columns = columnsOf(definition);
+  const columns = useMemo(() => columnsOf(definition), [definition]);
   const expand = definition.navigations.filter((n) => !n.collection && columns.some((c) => c.name === n.name));
-  const top = Number(pageSize);
+  const top = Number(tam);
   const { data, error, isPending, isFetching } = useEntityList(definition.set, {
     $top: top,
-    $skip: (page - 1) * top,
+    $skip: (pagina - 1) * top,
     $count: true,
-    $filter: searchFilter(definition, search),
-    $orderby: [`${sort.field}${sort.desc ? ' desc' : ''}`],
+    $filter: searchFilter(definition, busquedaAplicada),
+    $orderby: [`${orden.field}${orden.desc ? ' desc' : ''}`],
     $expand: expand.length ? expand.map((n) => n.name) : undefined,
   });
 
   const total = data?.['@odata.count'] ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / top));
   const canSearch = searchFieldsOf(definition).length > 0 || definition.key.kind === 'number';
-
-  const setPage = (p: number) => {
-    const next = new URLSearchParams(searchParams);
-    next.set('pagina', String(p));
-    setSearchParams(next);
-  };
-  const toggleSort = (field: string) => setSort((s) => ({ field, desc: s.field === field ? !s.desc : false }));
-  const sortIndicator = (field: string) => (sort.field === field ? (sort.desc ? ' ▼' : ' ▲') : '');
+  const sortIndicator = (field: string) => (orden.field === field ? (orden.desc ? ' ▼' : ' ▲') : '');
 
   return (
     <Stack>
@@ -111,21 +106,19 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
         {canSearch && (
           <TextInput
             placeholder={searchFieldsOf(definition).length ? 'Buscar...' : 'Buscar por Id...'}
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.currentTarget.value)}
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.currentTarget.value)}
+            aria-label={`Buscar ${definition.plural.toLowerCase()}`}
             style={{ flex: 1 }}
           />
         )}
         <Select
-          data={PAGE_SIZES}
-          value={pageSize}
-          onChange={(v) => {
-            setPageSize(v ?? '25');
-            setPage(1);
-          }}
+          data={TAMANIOS_PAGINA}
+          value={tam}
+          onChange={(v) => v && setTam(v)}
           w={90}
           ml="auto"
-          aria-label="Filas por pagina"
+          aria-label="Filas por página"
           allowDeselect={false}
         />
       </Group>
@@ -141,7 +134,7 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
                 {columns.map((c) => (
                   <Table.Th key={c.name}>
                     {c.sortable ? (
-                      <UnstyledButton fw={700} fz="sm" onClick={() => toggleSort(c.name)}>
+                      <UnstyledButton fw={700} fz="sm" onClick={() => alternarOrden(c.name)}>
                         {c.label}
                         {sortIndicator(c.name)}
                       </UnstyledButton>
@@ -161,8 +154,21 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
                     style={{ cursor: 'pointer' }}
                     onClick={() => navigate(entityPath(definition.set, key))}
                   >
-                    {columns.map((c) => (
-                      <Table.Td key={c.name}>{c.render(entity)}</Table.Td>
+                    {columns.map((c, i) => (
+                      <Table.Td key={c.name}>
+                        {/* La primera columna es un link: navegable con teclado y abrible en otra pestaña. */}
+                        {i === 0 ? (
+                          <Anchor
+                            component={Link}
+                            to={entityPath(definition.set, key)}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {c.render(entity)}
+                          </Anchor>
+                        ) : (
+                          c.render(entity)
+                        )}
+                      </Table.Td>
                     ))}
                   </Table.Tr>
                 );
@@ -171,7 +177,7 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
                 <Table.Tr>
                   <Table.Td colSpan={columns.length}>
                     <Text c="dimmed" ta="center" py="md">
-                      {search ? 'No hay resultados para la búsqueda.' : 'Todavía no hay registros.'}
+                      {busqueda ? 'No hay resultados para la búsqueda.' : 'Todavía no hay registros.'}
                     </Text>
                   </Table.Td>
                 </Table.Tr>
@@ -185,7 +191,7 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
         <Text size="sm" c="dimmed">
           {total} {total === 1 ? definition.singular.toLowerCase() : definition.plural.toLowerCase()}
         </Text>
-        <Pagination total={totalPages} value={Math.min(page, totalPages)} onChange={setPage} />
+        <Pagination total={totalPages} value={Math.min(pagina, totalPages)} onChange={setPagina} />
       </Group>
     </Stack>
   );

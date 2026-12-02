@@ -47,3 +47,15 @@ export function invalidarSesion() {
   borrarSesion();
   alInvalidar?.();
 }
+
+/**
+ * Avisa cuando otra pestaña inicia o cierra sesion (evento `storage`, que solo llega a las demas pestañas).
+ * Recibe la sesion nueva, o null si se cerro. Devuelve la funcion para dejar de escuchar.
+ */
+export function escucharOtrasPestanas(callback: (sesion: SesionGuardada | null) => void): () => void {
+  const alCambiar = (evento: StorageEvent) => {
+    if (evento.key === CLAVE || evento.key === null) callback(leerSesion());
+  };
+  window.addEventListener('storage', alCambiar);
+  return () => window.removeEventListener('storage', alCambiar);
+}

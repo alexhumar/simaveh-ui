@@ -47,7 +47,7 @@ export function AppLayout() {
 
       <AppShell.Navbar>
         <AppShell.Section grow component={ScrollArea} p="xs">
-          <Menu pathname={pathname} onNavigate={close} />
+          <MenuNavegacion pathname={pathname} onNavigate={close} />
         </AppShell.Section>
       </AppShell.Navbar>
 
@@ -82,7 +82,7 @@ export function AppLayout() {
  * Usuario: solo lo que puede gestionar ("Mis datos") y su perfil; el resto (catálogos) se consulta desde las
  * relaciones y los selectores, en modo lectura.
  */
-function Menu({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
+function MenuNavegacion({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
   const { cuenta } = useAuth();
   const { esAdmin, puedeEscribir } = usePermisos();
   const section = pathname.split('/')[1] ?? '';

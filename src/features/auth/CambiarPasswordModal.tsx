@@ -21,7 +21,7 @@ type Form = z.infer<typeof schema>;
 
 /** Cambio de la contraseña propia. La política la valida la API (mínimo 8 caracteres, con número y minúscula). */
 export function CambiarPasswordModal({ opened, onClose }: { opened: boolean; onClose: () => void }) {
-  const { refrescarCuenta } = useAuth();
+  const { actualizarSesion } = useAuth();
   const form = useForm<Form>({
     resolver: zodResolver(schema),
     defaultValues: { passwordActual: '', passwordNueva: '', confirmacion: '' },
@@ -38,9 +38,10 @@ export function CambiarPasswordModal({ opened, onClose }: { opened: boolean; onC
     cambiar.mutate(
       { data: { passwordActual, passwordNueva } },
       {
-        onSuccess: async () => {
+        // El cambio invalida el token anterior: la API devuelve una sesion nueva y se guarda.
+        onSuccess: (respuesta) => {
+          actualizarSesion(respuesta);
           notifications.show({ color: 'green', message: 'Contraseña actualizada.' });
-          await refrescarCuenta();
           cerrar();
         },
       },
