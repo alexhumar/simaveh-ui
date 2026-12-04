@@ -22,7 +22,19 @@ Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres 
 | `npm run api:sync`  | Descarga el contrato desde la API (requiere la API levantada) |
 | `npm run api:gen`   | Genera `src/api/generated/` (orval + metadata de entidades)   |
 
-**Para validar un cambio**: `npm run typecheck && npm run lint && npm run build`. Todavia no hay tests automatizados.
+**Para validar un cambio**: `npm run typecheck && npm run lint && npm run build`. Todavia no hay tests automatizados. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
+
+## Specs
+
+[specs/](specs/README.md) es la especificacion funcional de la interfaz: pantallas, flujos, permisos en la UI, presentacion por entidad, cliente generado, decisiones y pendientes. Esta escrita para que el responsable del proyecto consulte **que** hace el sistema y **por que**. Este archivo describe el **como**. El dominio y la API se especifican en `simaveh/specs/` (repositorio de la API), y aca se remite a esas specs en lugar de repetirlas.
+
+- **Todo cambio de comportamiento de la interfaz actualiza la spec en el mismo cambio**: pantallas, textos y mensajes visibles, permisos, rutas, configuracion de entidades (`config.ts` → `specs/09-presentacion-por-entidad.md`), sesion o flujo del cliente generado.
+- **Toda decision tomada con el usuario** se agrega a [specs/decisiones.md](specs/decisiones.md), con fecha y motivo. Si es de dominio o de API, va en las specs de la API.
+- Lo que quede sin definir va a [specs/pendientes.md](specs/pendientes.md). Al resolverlo, se saca de ahi.
+- Al subir la version, se agrega la fila en [specs/11-versionado.md](specs/11-versionado.md), con la version minima de la API.
+- Si el cambio tambien toca la API, actualizar las dos specs.
+- Las specs no inventan reglas: lo que no esta definido se marca como **Sin definir**.
+- Prettier formatea las specs (`npm run format`).
 
 ## Contrato OpenAPI y cliente generado
 
@@ -196,6 +208,8 @@ src/
 - **Bundle**: `vite.config.ts` separa las dependencias en chunks propios (`react`, `mantine`, `tanstack`, `formularios`, `utilidades`) con `build.rolldownOptions.output.codeSplitting`. Las pantallas se cargan en diferido y `formularios` (zod, react-hook-form) solo con ellas.
 
 ## Pendientes conocidos
+
+La lista completa esta en [specs/pendientes.md](specs/pendientes.md). Los que mas afectan al trabajo con el codigo:
 
 - Las escrituras (alta, edicion, baja, `$ref`) del CRUD generico todavia no se probaron contra la API real. Las lecturas de las 33 entidades si.
 - Tests: todavia no hay. Si se agregan, usar Vitest y Testing Library.

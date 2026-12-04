@@ -1,0 +1,70 @@
+# 07 - Formulario (alta y edición)
+
+Pantallas `/:slug/nueva` (alta) y `/:slug/:id/editar` (edición), comunes a las 33 entidades. Título: "Nuevo/Nueva _entidad_" o "Editar _entidad_".
+
+Requieren permiso de alta o de modificación ([04](04-permisos-en-la-ui.md)). Sin permiso, se muestra "Sin acceso".
+
+## Campos
+
+Se muestran todas las propiedades simples de la entidad, con un input según su tipo:
+
+| Tipo             | Input                                                                  | Validación en la interfaz                                                                                                       |
+| ---------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Texto            | Campo de texto                                                         | Si es obligatorio (no nullable en el contrato), no vacío. Si es opcional, vacío se manda como `null`. Se recortan los espacios. |
+| Entero / decimal | Campo numérico (miles `.`, decimal `,`; el entero no admite decimales) | Mínimo y máximo del contrato. Vacío: `null` si es opcional; "Campo obligatorio." si no.                                         |
+| Booleano         | Interruptor                                                            | —                                                                                                                               |
+| Enum             | Desplegable con los valores legibles                                   | Valor del enum; obligatorio si no es nullable                                                                                   |
+| Fecha y hora     | Selector de fecha y hora (`dd/mm/aaaa hh:mm`)                          | Obligatoria si no es nullable. Se envía en ISO 8601 con la zona horaria local, ej. `2026-11-27T19:00:00-03:00`.                 |
+
+- Los obligatorios llevan asterisco.
+- La **clave numérica** no se muestra: la asigna la API.
+- La **clave de texto** (ej. el código de una Moneda) se carga **solo en el alta** y es obligatoria. En la edición no se puede cambiar.
+- Las reglas del dominio que el contrato no expresa (ej. `AnioFabricacion > 1890`, `FechaFin >= FechaInicio`) las valida la API, y sus mensajes se muestran al guardar. El contrato tampoco marca como obligatorios los textos que el dominio exige (ver `simaveh/specs/04-api-odata.md`), así que esos errores también llegan de la API.
+
+## Relaciones simples
+
+- Cada relación simple que la API permite asignar aparece como un **selector con búsqueda** (ej. "Marca" en un Grupo de modelo):
+  - Busca en la API mientras se escribe, con los mismos criterios que el listado ([05](05-listado.md#búsqueda)).
+  - Muestra hasta 20 opciones, ordenadas como el listado.
+  - Muestra cada opción con su texto de representación ([09](09-presentacion-por-entidad.md#representación-de-una-entidad)).
+- **Tipos abstractos**: si la relación admite varios tipos (ej. la persona de un teléfono: Reparador o Usuario; el recambio de un mantenimiento: Repuesto o Kit; el target de un repuesto: Pieza, Aceite o Fluido), primero se elige el tipo y después la entidad.
+- Una relación ya asignada **no se puede vaciar**, solo reemplazar: la API no tiene la operación. En el alta, mientras no se guardó, sí se puede borrar la selección.
+- Las colecciones no se editan en el formulario: se gestionan desde el detalle ([06](06-detalle.md#colecciones)).
+- Para quien no es Administrador:
+  - No aparece el selector del dueño de un automóvil (lo asigna la API).
+  - Las relaciones a personas ofrecen solo `Usuarios`.
+
+## Guardado
+
+1. **Alta**: `POST` con las propiedades simples. **Edición**: `PATCH` con las propiedades simples.
+2. Después, un `PUT $ref` por cada relación simple que **cambió** (en el alta, las elegidas).
+3. Si todo sale bien: notificación "_Entidad_ creada/o" o "actualizada/o", y se va al detalle.
+
+Errores:
+
+- **Si falla el alta o la edición**, se muestra "No se pudo guardar" con los mensajes de la API, y el formulario queda como estaba.
+- **Si la entidad se guardó pero falló alguna relación**:
+  - En el **alta**, se pasa a la **edición del registro creado** (para no crearlo dos veces) con un aviso amarillo: "_Entidad_ guardada — No se pudo asignar: Marca, …".
+  - En la **edición**, se queda en el formulario con el aviso "Relaciones sin asignar", la lista y el error de la API.
+
+Después de guardar, se refrescan los datos de la entidad y de las entidades relacionadas en todas las pantallas.
+
+## Alta desde el padre
+
+Algunas entidades el rol Usuario no las puede crear sueltas, pero sí **a través de su padre** (ver `simaveh/specs/06-roles-y-propiedad.md`):
+
+| Entidad               | Padre                 | Relación del formulario |
+| --------------------- | --------------------- | ----------------------- |
+| Servicio de reparador | Automóvil             | "Vehículo"              |
+| Mantenimiento         | Servicio de reparador | "Servicio reparador"    |
+| Teléfono              | Usuario               | "Persona"               |
+
+En ese caso el formulario de alta:
+
+- Vuelve **obligatoria** la relación con el padre (con asterisco) y limita el selector al set del padre: por ejemplo, el Vehículo de un servicio solo ofrece Automóviles, que para el Usuario son los suyos. Si falta: "Campo obligatorio.".
+- Crea con `POST /Padre(k)/Navegacion`: el registro nace vinculado al padre. Después asigna las demás relaciones con `$ref`.
+- El Administrador, que sí puede crear suelto, usa el alta normal. Para él la relación con el padre es opcional.
+
+## Cancelar
+
+"Cancelar" vuelve al detalle (edición) o al listado (alta) sin guardar.

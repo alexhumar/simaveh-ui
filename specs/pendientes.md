@@ -1,0 +1,22 @@
+# Pendientes
+
+Lo que está sin definir, sin probar o se sabe que no funciona como debería en la interfaz. Al resolver un punto, se quita de acá y se documenta en la spec que corresponda. Los pendientes de dominio y API están en `simaveh/specs/pendientes.md`.
+
+## Defectos o comportamientos a revisar
+
+| Tema                                                    | Detalle                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **50 y 100 filas por página**                           | La API devuelve a lo sumo 25 elementos por respuesta. Con 50 o 100 filas, el listado mostraría 25 y la página siguiente saltearía registros (`$skip` de 50 o 100). **A verificar** con la API levantada; después, decidir si la API sube su límite o el listado se limita a 10 y 25. |
+| **Relación simple no vaciable**                         | Una relación simple ya asignada no se puede quitar desde el formulario, porque la API no tiene la operación. Solo se puede reemplazar.                                                                                                                                               |
+| **Altas con relaciones en varios pedidos**              | Si falla un `$ref` después de un alta, el registro queda creado sin esa relación. La interfaz lleva a la edición y avisa, pero no es atómico.                                                                                                                                        |
+| **Validaciones del dominio que el contrato no expresa** | Los textos obligatorios, los mínimos (`> 0`, `> 1890`) y las fechas coherentes se validan recién en la API, al guardar.                                                                                                                                                              |
+| **Búsqueda por relaciones**                             | No se puede buscar por campos de entidades relacionadas (ej. servicios por patente) ni por números o fechas.                                                                                                                                                                         |
+
+## Sin probar
+
+- **Escrituras contra la API real**: altas, ediciones, bajas, `$ref` y altas desde el padre, con cuentas de los dos roles. Las lecturas de las 33 entidades sí se probaron. Requiere permiso del usuario, porque escribe en su base.
+
+## Sin definir
+
+- **Tests automatizados**: no hay. Si se agregan, Vitest y Testing Library.
+- **Publicación**: dónde se publica el front, con qué URL de API y con qué CORS.
