@@ -2,6 +2,7 @@
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
 import type { SolicitudModificacionCuentaRol } from './solicitudModificacionCuentaRol';
+import type { SolicitudNuevoUsuario } from './solicitudNuevoUsuario';
 
 export interface SolicitudModificacionCuenta {
   /** @nullable */
@@ -13,4 +14,5 @@ export interface SolicitudModificacionCuenta {
    * @nullable
    */
   usuarioId?: number | null;
+  nuevoUsuario?: SolicitudNuevoUsuario;
 }

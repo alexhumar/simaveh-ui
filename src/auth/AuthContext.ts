@@ -1,7 +1,14 @@
 import { createContext, useContext } from 'react';
 import type { EntitySet } from '../api/generated/entities';
 import { CuentaRolesItem, type Cuenta, type RespuestaLogin } from '../api/generated/model';
-import { ENTITIES, puedeEscribir } from '../entities/registry';
+import {
+  ENTITIES,
+  altaDesdePadrePara,
+  puedeBorrar,
+  puedeCrear,
+  puedeCrearSuelto,
+  puedeModificar,
+} from '../entities/registry';
 
 export interface AuthContextValue {
   /** Cuenta de la sesion, o null si no hay sesion. */
@@ -25,7 +32,7 @@ export function useAuth(): AuthContextValue {
   return value;
 }
 
-/** Roles de la cuenta actual y permisos derivados del contrato (x-simaveh-roles). */
+/** Roles de la cuenta actual y permisos por operacion derivados del contrato (x-simaveh-roles). */
 export function usePermisos() {
   const { cuenta } = useAuth();
   const roles: string[] = cuenta?.roles ?? [];
@@ -33,6 +40,13 @@ export function usePermisos() {
     roles,
     // El nombre del rol sale del contrato (enum generado por orval), no se escribe a mano.
     esAdmin: roles.includes(CuentaRolesItem.Administrador),
-    puedeEscribir: (set: EntitySet) => puedeEscribir(ENTITIES[set], roles),
+    /** Puede crear (suelto o desde un padre): boton "Nuevo". */
+    puedeCrear: (set: EntitySet) => puedeCrear(ENTITIES[set], roles),
+    puedeCrearSuelto: (set: EntitySet) => puedeCrearSuelto(ENTITIES[set], roles),
+    /** Alta desde el padre que corresponde usar (si no puede crear suelto). */
+    altaDesdePadre: (set: EntitySet) => altaDesdePadrePara(ENTITIES[set], roles),
+    /** Editar y cambiar relaciones ($ref). */
+    puedeModificar: (set: EntitySet) => puedeModificar(ENTITIES[set], roles),
+    puedeBorrar: (set: EntitySet) => puedeBorrar(ENTITIES[set], roles),
   };
 }

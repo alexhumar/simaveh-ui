@@ -221,6 +221,7 @@ export * from './solicitudCambioPassword';
 export * from './solicitudLogin';
 export * from './solicitudModificacionCuenta';
 export * from './solicitudModificacionCuentaRol';
+export * from './solicitudNuevoUsuario';
 export * from './solicitudRestablecerPassword';
 export * from './stringCollectionResponse';
 export * from './stringCollectionResponseResponse';

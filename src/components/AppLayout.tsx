@@ -18,6 +18,9 @@ export function AppLayout() {
   const [cambioPassword, cambioPasswordModal] = useDisclosure(false);
   const { data: version } = useGetVersion();
   const { cuenta } = useAuth();
+  const { esAdmin } = usePermisos();
+  // Rol Usuario sin persona vinculada: la API no le muestra datos propios ni le deja crear.
+  const sinVinculo = cuenta != null && !esAdmin && cuenta.usuarioId == null;
   const { pathname } = useLocation();
 
   return (
@@ -52,6 +55,12 @@ export function AppLayout() {
       </AppShell.Navbar>
 
       <AppShell.Main>
+        {sinVinculo && (
+          <Alert color="orange" mb="md" title="Cuenta sin persona vinculada">
+            Tu cuenta no está vinculada a un Usuario del sistema, así que no vas a ver ni poder cargar vehículos,
+            services ni mantenimientos. Pedile a un administrador que la vincule.
+          </Alert>
+        )}
         {cuenta?.debeCambiarPassword && (
           <Alert color="yellow" mb="md" title="Cambiá tu contraseña">
             <Group justify="space-between" align="center">
@@ -84,7 +93,7 @@ export function AppLayout() {
  */
 function MenuNavegacion({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
   const { cuenta } = useAuth();
-  const { esAdmin, puedeEscribir } = usePermisos();
+  const { esAdmin, puedeCrear, puedeModificar } = usePermisos();
   const section = pathname.split('/')[1] ?? '';
   const link = (to: string, label: string, active: boolean) => (
     <NavLink key={to} component={Link} to={to} label={label} active={active} onClick={onNavigate} />
@@ -92,7 +101,7 @@ function MenuNavegacion({ pathname, onNavigate }: { pathname: string; onNavigate
 
   if (!esAdmin) {
     const propias = Object.values(ENTITIES)
-      .filter((e) => e.set !== 'Usuarios' && puedeEscribir(e.set))
+      .filter((e) => e.set !== 'Usuarios' && (puedeCrear(e.set) || puedeModificar(e.set)))
       .sort((a, b) => a.plural.localeCompare(b.plural, 'es'));
     const perfil = cuenta?.usuarioId != null ? entityPath('Usuarios', cuenta.usuarioId) : undefined;
     return (

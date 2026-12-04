@@ -24,6 +24,7 @@ import type {
   ListUsuarioParams,
   ReferenceCreate,
   ReferenceUpdate,
+  Telefono,
   TelefonoCollectionResponseResponse,
   TipoDocumento,
   Usuario,
@@ -687,6 +688,90 @@ export function useUsuariosListTelefonos<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+/**
+ * @summary Crea un elemento de Telefonos ya vinculado a este/a Usuario.
+ */
+export const usuariosCreateTelefonos = (
+  id: number,
+  telefono: BodyType<Telefono>,
+  options?: SecondParameter<typeof httpClient>,
+  signal?: AbortSignal,
+) => {
+  return httpClient<Telefono>(
+    {
+      url: `/simaveh/Usuarios(${id})/Telefonos`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: telefono,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getUsuariosCreateTelefonosMutationKey = () => ['usuariosCreateTelefonos'] as const;
+
+export const getUsuariosCreateTelefonosMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof usuariosCreateTelefonos>>,
+    TError,
+    UsuariosCreateTelefonosMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof usuariosCreateTelefonos>>,
+  TError,
+  UsuariosCreateTelefonosMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUsuariosCreateTelefonosMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof usuariosCreateTelefonos>>,
+    UsuariosCreateTelefonosMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return usuariosCreateTelefonos(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UsuariosCreateTelefonosMutationResult = NonNullable<Awaited<ReturnType<typeof usuariosCreateTelefonos>>>;
+export type UsuariosCreateTelefonosMutationBody = BodyType<Telefono>;
+export type UsuariosCreateTelefonosMutationError = ErrorType<ErroresValidacion | void>;
+export type UsuariosCreateTelefonosMutationVariables = { id: number; data: BodyType<Telefono> };
+
+/** @summary Crea un elemento de Telefonos ya vinculado a este/a Usuario. */
+export const useUsuariosCreateTelefonos = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof usuariosCreateTelefonos>>,
+      TError,
+      UsuariosCreateTelefonosMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof usuariosCreateTelefonos>>,
+  TError,
+  UsuariosCreateTelefonosMutationVariables,
+  TContext
+> => {
+  return useMutation(getUsuariosCreateTelefonosMutationOptions(options), queryClient);
+};
 /**
  * @summary Get TipoDocumento from Usuarios
  */

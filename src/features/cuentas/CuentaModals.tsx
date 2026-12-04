@@ -1,9 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Group, Modal, PasswordInput, Select, Stack, Switch, Text, TextInput } from '@mantine/core';
+import {
+  Button,
+  Group,
+  Modal,
+  PasswordInput,
+  SegmentedControl,
+  Select,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+} from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import {
   getListCuentasQueryKey,
@@ -39,6 +50,11 @@ const cuentaSchema = z.object({
   confirmacion: z.string(),
   rol: z.enum(ROLES as [CuentaRolesItem, ...CuentaRolesItem[]]),
   bloqueada: z.boolean(),
+  // Persona vinculada: un Usuario existente (selector) o uno nuevo que la API crea en el mismo paso.
+  modoPersona: z.enum(['existente', 'nueva']),
+  nombre: z.string().trim(),
+  apellido: z.string().trim(),
+  numeroDocumento: z.string().trim(),
 });
 type CuentaForm = z.infer<typeof cuentaSchema>;
 
@@ -57,6 +73,12 @@ export function CuentaFormModal({
   const form = useForm<CuentaForm>({
     resolver: zodResolver(
       cuentaSchema.superRefine((v, ctx) => {
+        if (v.rol === CuentaRolesItem.Usuario && v.modoPersona === 'nueva') {
+          if (!v.nombre) ctx.addIssue({ code: 'custom', path: ['nombre'], message: 'Ingresá el nombre.' });
+          if (!v.apellido) ctx.addIssue({ code: 'custom', path: ['apellido'], message: 'Ingresá el apellido.' });
+          if (!v.numeroDocumento)
+            ctx.addIssue({ code: 'custom', path: ['numeroDocumento'], message: 'Ingresá el documento.' });
+        }
         if (!esAlta) return;
         if (!v.usuario) ctx.addIssue({ code: 'custom', path: ['usuario'], message: 'Ingresá el usuario.' });
         if (!v.password) ctx.addIssue({ code: 'custom', path: ['password'], message: 'Ingresá la contraseña.' });
@@ -71,6 +93,10 @@ export function CuentaFormModal({
       confirmacion: '',
       rol: (cuenta?.roles[0] as CuentaRolesItem | undefined) ?? CuentaRolesItem.Usuario,
       bloqueada: cuenta?.bloqueada ?? false,
+      modoPersona: 'existente',
+      nombre: '',
+      apellido: '',
+      numeroDocumento: '',
     },
   });
 
@@ -92,8 +118,22 @@ export function CuentaFormModal({
   const modificar = useUpdateCuenta();
   const mutacion = esAlta ? crear : modificar;
 
+  const rol = useWatch({ control: form.control, name: 'rol' });
+  const modoPersona = useWatch({ control: form.control, name: 'modoPersona' });
+  const requierePersona = rol === CuentaRolesItem.Usuario;
+  const [faltaPersona, setFaltaPersona] = useState(false);
+
   const onSubmit = form.handleSubmit((v) => {
-    const usuarioId = personaActual ? Number(personaActual.key) : null;
+    // Una cuenta de rol Usuario tiene que quedar vinculada a una persona (la API tambien lo exige).
+    const nueva = requierePersona && v.modoPersona === 'nueva';
+    if (requierePersona && !nueva && !personaActual) {
+      setFaltaPersona(true);
+      return;
+    }
+    const usuarioId = !nueva && personaActual ? Number(personaActual.key) : null;
+    const nuevoUsuario = nueva
+      ? { nombre: v.nombre, apellido: v.apellido, numeroDocumento: v.numeroDocumento }
+      : undefined;
     const email = v.email || null;
     const alTerminar = {
       onSuccess: async () => {
@@ -103,9 +143,15 @@ export function CuentaFormModal({
       },
     };
     if (esAlta)
-      crear.mutate({ data: { usuario: v.usuario, email, password: v.password, rol: v.rol, usuarioId } }, alTerminar);
+      crear.mutate(
+        { data: { usuario: v.usuario, email, password: v.password, rol: v.rol, usuarioId, nuevoUsuario } },
+        alTerminar,
+      );
     else
-      modificar.mutate({ id: cuenta.id, data: { email, rol: v.rol, bloqueada: v.bloqueada, usuarioId } }, alTerminar);
+      modificar.mutate(
+        { id: cuenta.id, data: { email, rol: v.rol, bloqueada: v.bloqueada, usuarioId, nuevoUsuario } },
+        alTerminar,
+      );
   });
 
   return (
@@ -159,16 +205,65 @@ export function CuentaFormModal({
             />
           )}
         />
-        <EntitySelect
-          label="Persona vinculada (Usuario)"
-          sets={['Usuarios']}
-          value={personaActual}
-          onChange={setPersona}
-          placeholder="Sin vincular"
-          clearable
-        />
+        {requierePersona && (
+          <Controller
+            name="modoPersona"
+            control={form.control}
+            render={({ field }) => (
+              <SegmentedControl
+                data={[
+                  { value: 'existente', label: 'Persona existente' },
+                  { value: 'nueva', label: 'Crear persona nueva' },
+                ]}
+                value={field.value}
+                onChange={(valor) => {
+                  field.onChange(valor);
+                  setFaltaPersona(false);
+                }}
+              />
+            )}
+          />
+        )}
+        {requierePersona && modoPersona === 'nueva' ? (
+          <Group grow align="flex-start">
+            <TextInput
+              label="Nombre"
+              withAsterisk
+              {...form.register('nombre')}
+              error={form.formState.errors.nombre?.message}
+            />
+            <TextInput
+              label="Apellido"
+              withAsterisk
+              {...form.register('apellido')}
+              error={form.formState.errors.apellido?.message}
+            />
+            <TextInput
+              label="Documento"
+              withAsterisk
+              {...form.register('numeroDocumento')}
+              error={form.formState.errors.numeroDocumento?.message}
+            />
+          </Group>
+        ) : (
+          <EntitySelect
+            label="Persona vinculada (Usuario)"
+            sets={['Usuarios']}
+            value={personaActual}
+            onChange={(valor) => {
+              setPersona(valor);
+              setFaltaPersona(false);
+            }}
+            placeholder={requierePersona ? 'Elegí una persona' : 'Sin vincular'}
+            clearable={!requierePersona}
+            withAsterisk={requierePersona}
+            error={faltaPersona ? 'Una cuenta con rol Usuario tiene que estar vinculada a una persona.' : undefined}
+          />
+        )}
         <Text size="xs" c="dimmed" mt={-8}>
-          Vincula la cuenta con un Usuario del sistema (sus vehículos y mantenimientos).
+          {requierePersona
+            ? 'La cuenta ve y gestiona solo los datos de esta persona (sus vehículos, services y mantenimientos).'
+            : 'Opcional para administradores.'}
         </Text>
         {!esAlta && (
           <Controller

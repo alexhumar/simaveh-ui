@@ -1,7 +1,7 @@
 import { ENTITY_METADATA, ENTITY_SETS, type EntitySet } from '../api/generated/entities';
 import { containsFilter, odataString } from '../lib/odata';
 import { ENTITY_CONFIG, FIELD_LABELS, MENU_GROUPS, TYPE_DISPLAY_FIELDS, type EntityConfig } from './config';
-import type { EntityKey, EntityMeta, EntityRecord, FieldMeta } from './types';
+import type { AltaDesdePadre, EntityKey, EntityMeta, EntityRecord, FieldMeta } from './types';
 
 /** Todo lo necesario para presentar un entity set. */
 export interface EntityDefinition extends EntityMeta, EntityConfig {
@@ -22,9 +22,33 @@ export const entityBySlug = (slug: string | undefined) => (slug ? BY_SLUG.get(sl
 export const entityPath = (set: EntitySet, key?: EntityKey) =>
   key === undefined ? `/${ENTITIES[set].slug}` : `/${ENTITIES[set].slug}/${encodeURIComponent(String(key))}`;
 
-/** La cuenta puede crear, modificar, borrar y cambiar relaciones del entity set (segun x-simaveh-roles). */
-export const puedeEscribir = (definition: Pick<EntityMeta, 'writeRoles'>, roles: readonly string[]) =>
-  definition.writeRoles.some((rol) => roles.includes(rol));
+// ---- Permisos (roles por operacion: x-simaveh-roles del contrato) ----
+
+const tieneAlguno = (permitidos: readonly string[], roles: readonly string[]) =>
+  permitidos.some((r) => roles.includes(r));
+
+/** Puede crear con POST /Set. */
+export const puedeCrearSuelto = (definition: EntityMeta, roles: readonly string[]) =>
+  tieneAlguno(definition.rolesAlta, roles);
+
+/**
+ * Alta desde el padre que corresponde usar: solo cuando no puede crear suelto pero si a traves de un padre
+ * (ej. un Usuario crea un Servicio desde su Automovil). Undefined si crea suelto o no puede crear.
+ */
+export const altaDesdePadrePara = (definition: EntityMeta, roles: readonly string[]): AltaDesdePadre | undefined =>
+  puedeCrearSuelto(definition, roles) ? undefined : definition.altasDesdePadre.find((a) => tieneAlguno(a.roles, roles));
+
+/** Puede crear de alguna forma (suelto o desde un padre). */
+export const puedeCrear = (definition: EntityMeta, roles: readonly string[]) =>
+  puedeCrearSuelto(definition, roles) || definition.altasDesdePadre.some((a) => tieneAlguno(a.roles, roles));
+
+/** Puede modificar (PUT/PATCH) y cambiar relaciones ($ref). */
+export const puedeModificar = (definition: EntityMeta, roles: readonly string[]) =>
+  tieneAlguno(definition.rolesModificacion, roles);
+
+/** Puede borrar. */
+export const puedeBorrar = (definition: EntityMeta, roles: readonly string[]) =>
+  tieneAlguno(definition.rolesBaja, roles);
 
 /** Entidades del menu agrupadas, en el orden de MENU_GROUPS. */
 export const MENU = MENU_GROUPS.map((group) => ({

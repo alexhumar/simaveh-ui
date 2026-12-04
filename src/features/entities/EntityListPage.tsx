@@ -69,7 +69,7 @@ export function EntityListPage() {
 
 function EntityList({ definition }: { definition: EntityDefinition }) {
   const navigate = useNavigate();
-  const { puedeEscribir } = usePermisos();
+  const { puedeCrear } = usePermisos();
   // Busqueda, pagina, filas y orden viven en la URL (ver useEstadoListado); el texto se aplica con debounce.
   const { busqueda, pagina, tam, orden, setBusqueda, setPagina, setTam, alternarOrden } = useEstadoListado(definition);
   const [busquedaAplicada] = useDebouncedValue(busqueda, 300);
@@ -95,7 +95,7 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
     <Stack>
       <Group justify="space-between">
         <Title order={2}>{definition.plural}</Title>
-        {puedeEscribir(definition.set) && (
+        {puedeCrear(definition.set) && (
           <Button component={Link} to={`${entityPath(definition.set)}/nueva`}>
             {definition.femenino ? 'Nueva' : 'Nuevo'} {definition.singular.toLowerCase()}
           </Button>

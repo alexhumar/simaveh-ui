@@ -23,6 +23,7 @@ import type {
   ErroresValidacion,
   GetServicioReparadorParams,
   ListServicioReparadorParams,
+  Mantenimiento,
   MantenimientoCollectionResponseResponse,
   Moneda,
   ReferenceCreate,
@@ -899,6 +900,96 @@ export function useServiciosReparadoresListMantenimientos<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+/**
+ * @summary Crea un elemento de Mantenimientos ya vinculado a este/a ServicioReparador.
+ */
+export const serviciosReparadoresCreateMantenimientos = (
+  id: number,
+  mantenimiento: BodyType<Mantenimiento>,
+  options?: SecondParameter<typeof httpClient>,
+  signal?: AbortSignal,
+) => {
+  return httpClient<Mantenimiento>(
+    {
+      url: `/simaveh/ServiciosReparadores(${id})/Mantenimientos`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: mantenimiento,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getServiciosReparadoresCreateMantenimientosMutationKey = () =>
+  ['serviciosReparadoresCreateMantenimientos'] as const;
+
+export const getServiciosReparadoresCreateMantenimientosMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof serviciosReparadoresCreateMantenimientos>>,
+    TError,
+    ServiciosReparadoresCreateMantenimientosMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof serviciosReparadoresCreateMantenimientos>>,
+  TError,
+  ServiciosReparadoresCreateMantenimientosMutationVariables,
+  TContext
+> => {
+  const mutationKey = getServiciosReparadoresCreateMantenimientosMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof serviciosReparadoresCreateMantenimientos>>,
+    ServiciosReparadoresCreateMantenimientosMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return serviciosReparadoresCreateMantenimientos(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ServiciosReparadoresCreateMantenimientosMutationResult = NonNullable<
+  Awaited<ReturnType<typeof serviciosReparadoresCreateMantenimientos>>
+>;
+export type ServiciosReparadoresCreateMantenimientosMutationBody = BodyType<Mantenimiento>;
+export type ServiciosReparadoresCreateMantenimientosMutationError = ErrorType<ErroresValidacion | void>;
+export type ServiciosReparadoresCreateMantenimientosMutationVariables = { id: number; data: BodyType<Mantenimiento> };
+
+/** @summary Crea un elemento de Mantenimientos ya vinculado a este/a ServicioReparador. */
+export const useServiciosReparadoresCreateMantenimientos = <
+  TError = ErrorType<ErroresValidacion | void>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof serviciosReparadoresCreateMantenimientos>>,
+      TError,
+      ServiciosReparadoresCreateMantenimientosMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof serviciosReparadoresCreateMantenimientos>>,
+  TError,
+  ServiciosReparadoresCreateMantenimientosMutationVariables,
+  TContext
+> => {
+  return useMutation(getServiciosReparadoresCreateMantenimientosMutationOptions(options), queryClient);
+};
 /**
  * @summary Get MonedaMontoManoObra from ServiciosReparadores
  */

@@ -28,6 +28,7 @@ import type {
   ListAutomovilParams,
   ReferenceCreate,
   ReferenceUpdate,
+  ServicioReparador,
   ServicioReparadorCollectionResponseResponse,
   Usuario,
 } from '../../model';
@@ -738,6 +739,96 @@ export function useAutomovilesListServiciosReparadores<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+/**
+ * @summary Crea un elemento de ServiciosReparadores ya vinculado a este/a Automovil.
+ */
+export const automovilesCreateServiciosReparadores = (
+  id: number,
+  servicioReparador: BodyType<ServicioReparador>,
+  options?: SecondParameter<typeof httpClient>,
+  signal?: AbortSignal,
+) => {
+  return httpClient<ServicioReparador>(
+    {
+      url: `/simaveh/Automoviles(${id})/ServiciosReparadores`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: servicioReparador,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getAutomovilesCreateServiciosReparadoresMutationKey = () =>
+  ['automovilesCreateServiciosReparadores'] as const;
+
+export const getAutomovilesCreateServiciosReparadoresMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
+    TError,
+    AutomovilesCreateServiciosReparadoresMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
+  TError,
+  AutomovilesCreateServiciosReparadoresMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAutomovilesCreateServiciosReparadoresMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
+    AutomovilesCreateServiciosReparadoresMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return automovilesCreateServiciosReparadores(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AutomovilesCreateServiciosReparadoresMutationResult = NonNullable<
+  Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>
+>;
+export type AutomovilesCreateServiciosReparadoresMutationBody = BodyType<ServicioReparador>;
+export type AutomovilesCreateServiciosReparadoresMutationError = ErrorType<ErroresValidacion | void>;
+export type AutomovilesCreateServiciosReparadoresMutationVariables = { id: number; data: BodyType<ServicioReparador> };
+
+/** @summary Crea un elemento de ServiciosReparadores ya vinculado a este/a Automovil. */
+export const useAutomovilesCreateServiciosReparadores = <
+  TError = ErrorType<ErroresValidacion | void>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
+      TError,
+      AutomovilesCreateServiciosReparadoresMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
+  TError,
+  AutomovilesCreateServiciosReparadoresMutationVariables,
+  TContext
+> => {
+  return useMutation(getAutomovilesCreateServiciosReparadoresMutationOptions(options), queryClient);
+};
 /**
  * @summary Get Usuario from Automoviles
  */

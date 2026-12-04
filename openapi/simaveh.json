@@ -3,7 +3,7 @@
   "info": {
     "title": "SiMaVeh API",
     "description": "API REST OData de SiMaVeh para la administracion y el registro de mantenimientos vehiculares.\n\n- El contrato OData completo (CSDL) esta en `GET /simaveh/$metadata`.\n- Las colecciones admiten las opciones de consulta de OData indicadas en cada operacion ($filter, $select, $orderby, $top, $skip, $count y, donde corresponde, $expand).\n- Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.\n- Las operaciones `$ref` reciben en el cuerpo `{\"@odata.id\": \"<url de la entidad relacionada>\"}` y responden 501 si la navegacion no admite referencias en ese recurso.\n- Los errores de validacion se devuelven con 400 y una lista de mensajes.\n- Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).",
-    "version": "0.9.1"
+    "version": "0.10.0"
   },
   "servers": [
     {
@@ -2114,6 +2114,77 @@
           }
         ],
         "x-ms-docs-operation-type": "operation"
+      },
+      "post": {
+        "tags": [
+          "Automoviles.Automovil"
+        ],
+        "summary": "Crea un elemento de ServiciosReparadores ya vinculado a este/a Automovil.",
+        "operationId": "Automoviles.Automovil.CreateServiciosReparadores",
+        "parameters": [
+          {
+            "name": "Id",
+            "in": "path",
+            "description": "The unique identifier of Automovil",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "int64"
+            },
+            "x-ms-docs-key-type": "Automovil"
+          }
+        ],
+        "requestBody": {
+          "description": "Nuevo elemento de ServiciosReparadores.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ServicioReparador"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Entidad creada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ServicioReparador"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Errores de validacion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
+          },
+          "403": {
+            "description": "La cuenta no tiene un rol habilitado para esta operacion."
+          },
+          "404": {
+            "description": "No existe una entidad con esa clave."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-simaveh-roles": [
+          "Administrador",
+          "Usuario"
+        ]
       }
     },
     "/simaveh/Automoviles({Id})/ServiciosReparadores/$count": {
@@ -10203,8 +10274,7 @@
         ],
         "x-ms-docs-operation-type": "operation",
         "x-simaveh-roles": [
-          "Administrador",
-          "Usuario"
+          "Administrador"
         ]
       }
     },
@@ -23395,8 +23465,7 @@
         ],
         "x-ms-docs-operation-type": "operation",
         "x-simaveh-roles": [
-          "Administrador",
-          "Usuario"
+          "Administrador"
         ]
       }
     },
@@ -24123,6 +24192,77 @@
           }
         ],
         "x-ms-docs-operation-type": "operation"
+      },
+      "post": {
+        "tags": [
+          "ServiciosReparadores.ServicioReparador"
+        ],
+        "summary": "Crea un elemento de Mantenimientos ya vinculado a este/a ServicioReparador.",
+        "operationId": "ServiciosReparadores.ServicioReparador.CreateMantenimientos",
+        "parameters": [
+          {
+            "name": "Id",
+            "in": "path",
+            "description": "The unique identifier of ServicioReparador",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "int64"
+            },
+            "x-ms-docs-key-type": "ServicioReparador"
+          }
+        ],
+        "requestBody": {
+          "description": "Nuevo elemento de Mantenimientos.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Mantenimiento"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Entidad creada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Mantenimiento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Errores de validacion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
+          },
+          "403": {
+            "description": "La cuenta no tiene un rol habilitado para esta operacion."
+          },
+          "404": {
+            "description": "No existe una entidad con esa clave."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-simaveh-roles": [
+          "Administrador",
+          "Usuario"
+        ]
       }
     },
     "/simaveh/ServiciosReparadores({Id})/Mantenimientos/$count": {
@@ -24704,8 +24844,7 @@
         ],
         "x-ms-docs-operation-type": "operation",
         "x-simaveh-roles": [
-          "Administrador",
-          "Usuario"
+          "Administrador"
         ]
       }
     },
@@ -29154,8 +29293,7 @@
         ],
         "x-ms-docs-operation-type": "operation",
         "x-simaveh-roles": [
-          "Administrador",
-          "Usuario"
+          "Administrador"
         ]
       }
     },
@@ -29350,8 +29488,7 @@
         ],
         "x-ms-docs-operation-type": "operation",
         "x-simaveh-roles": [
-          "Administrador",
-          "Usuario"
+          "Administrador"
         ]
       },
       "patch": {
@@ -29805,6 +29942,77 @@
           }
         ],
         "x-ms-docs-operation-type": "operation"
+      },
+      "post": {
+        "tags": [
+          "Usuarios.Usuario"
+        ],
+        "summary": "Crea un elemento de Telefonos ya vinculado a este/a Usuario.",
+        "operationId": "Usuarios.Usuario.CreateTelefonos",
+        "parameters": [
+          {
+            "name": "Id",
+            "in": "path",
+            "description": "The unique identifier of Usuario",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "int64"
+            },
+            "x-ms-docs-key-type": "Usuario"
+          }
+        ],
+        "requestBody": {
+          "description": "Nuevo elemento de Telefonos.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Telefono"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Entidad creada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Telefono"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Errores de validacion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
+          },
+          "403": {
+            "description": "La cuenta no tiene un rol habilitado para esta operacion."
+          },
+          "404": {
+            "description": "No existe una entidad con esa clave."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-simaveh-roles": [
+          "Administrador",
+          "Usuario"
+        ]
       }
     },
     "/simaveh/Usuarios({Id})/Telefonos/$count": {
@@ -32632,6 +32840,9 @@
             "description": "Id del Usuario del dominio vinculado.",
             "format": "int64",
             "nullable": true
+          },
+          "nuevoUsuario": {
+            "$ref": "#/components/schemas/SolicitudNuevoUsuario"
           }
         }
       },
@@ -32661,6 +32872,28 @@
             "description": "Id del Usuario del dominio vinculado.",
             "format": "int64",
             "nullable": true
+          },
+          "nuevoUsuario": {
+            "$ref": "#/components/schemas/SolicitudNuevoUsuario"
+          }
+        }
+      },
+      "SolicitudNuevoUsuario": {
+        "required": [
+          "nombre",
+          "apellido",
+          "numeroDocumento"
+        ],
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "apellido": {
+            "type": "string"
+          },
+          "numeroDocumento": {
+            "type": "string"
           }
         }
       },

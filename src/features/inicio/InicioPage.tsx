@@ -17,9 +17,9 @@ const DESTACADAS: EntitySet[] = [
 
 export function InicioPage() {
   const { cuenta } = useAuth();
-  const { esAdmin, puedeEscribir } = usePermisos();
+  const { esAdmin, puedeCrear, puedeModificar } = usePermisos();
   // El rol Usuario ve solo lo que gestiona; el administrador, todas las destacadas.
-  const visibles = DESTACADAS.filter((set) => esAdmin || puedeEscribir(set));
+  const visibles = DESTACADAS.filter((set) => esAdmin || puedeCrear(set) || puedeModificar(set));
 
   return (
     <Stack>

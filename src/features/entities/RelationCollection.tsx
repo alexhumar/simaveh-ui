@@ -32,9 +32,9 @@ export function RelationCollection({ set, entityKey, navigation }: RelationColle
   const { add, remove } = useCollectionReference(set, entityKey, navigation.name);
   const total = data?.['@odata.count'] ?? 0;
   // Las relaciones ($ref) se escriben con los permisos de la entidad que las contiene.
-  const { puedeEscribir } = usePermisos();
-  const canAdd = navigation.canAdd && puedeEscribir(set);
-  const canRemove = navigation.canRemove && puedeEscribir(set);
+  const { puedeModificar } = usePermisos();
+  const canAdd = navigation.canAdd && puedeModificar(set);
+  const canRemove = navigation.canRemove && puedeModificar(set);
 
   const onError = (error: unknown) =>
     notifications.show({

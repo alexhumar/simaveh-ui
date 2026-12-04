@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { httpClient } from '../../api/http';
-import { addReference, removeReference, setReference } from '../../api/references';
+import { addReference, crearDesdePadre, removeReference, setReference } from '../../api/references';
 import type { EntitySet } from '../../api/generated/entities';
 import { ENTITY_API } from '../../api/generated/entity-api';
 import { ENTITIES, formatKey } from '../../entities/registry';
@@ -58,10 +58,19 @@ export interface ReferenceChange {
   targetKey: EntityKey;
 }
 
+/** Alta a traves del padre: POST /{setPadre}({clavePadre})/{navegacionPadre}; el registro nace vinculado. */
+export interface CrearDesdePadre {
+  setPadre: EntitySet;
+  clavePadre: EntityKey;
+  navegacionPadre: string;
+}
+
 export interface SaveEntityInput {
   key?: EntityKey;
   data: EntityRecord;
   references: ReferenceChange[];
+  /** Solo en altas: crear a traves del padre (ej. un Usuario crea un Servicio desde su Automovil). */
+  crearDesde?: CrearDesdePadre;
 }
 
 /** Error al asignar relaciones despues de haber guardado la entidad. */
@@ -84,10 +93,16 @@ export function useSaveEntity(set: EntitySet) {
   const queryClient = useQueryClient();
   const definition = ENTITIES[set];
   return useMutation({
-    mutationFn: async ({ key, data, references }: SaveEntityInput): Promise<EntityKey> => {
+    mutationFn: async ({ key, data, references, crearDesde }: SaveEntityInput): Promise<EntityKey> => {
       let savedKey = key;
       if (key === undefined) {
-        const created = await entityApi(set).create(data);
+        const created = crearDesde
+          ? await crearDesdePadre(
+              entityUrl(crearDesde.setPadre, crearDesde.clavePadre),
+              crearDesde.navegacionPadre,
+              data,
+            )
+          : await entityApi(set).create(data);
         savedKey = created[definition.key.name] as EntityKey;
       } else {
         await entityApi(set).update(key, data);
@@ -107,6 +122,7 @@ export function useSaveEntity(set: EntitySet) {
       await Promise.all([
         invalidateEntitySet(queryClient, set),
         ...variables.references.map((r) => invalidateEntitySet(queryClient, r.targetSet)),
+        ...(variables.crearDesde ? [invalidateEntitySet(queryClient, variables.crearDesde.setPadre)] : []),
       ]);
     },
   });

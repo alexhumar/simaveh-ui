@@ -99,19 +99,34 @@ src/
 - `AuthProvider` valida el token guardado con `GET /auth/me` al iniciar. Expone `login`, `logout` y `actualizarSesion`, y vacia la cache de React Query al cambiar de cuenta. `useAuth()` da la cuenta (`roles`, `usuarioId`, `debeCambiarPassword`).
 - **Varias pestañas**: `AuthProvider` escucha el evento `storage` (`escucharOtrasPestanas`). Si otra pestaña cierra sesion, se cierra en todas; si inicia sesion o la renueva, las demas leen la cuenta con el token nuevo.
 - El rol de administrador se compara con `CuentaRolesItem.Administrador`, el enum generado del contrato, no con un string escrito a mano.
-- El token lleva el security stamp de la cuenta (API 0.9.1). Si un administrador bloquea, borra o cambia el rol de la cuenta, o le restablece la contrasena, el proximo pedido responde 401 y la sesion se cierra sola, sin esperar al vencimiento.
+- El token lleva el security stamp de la cuenta (API 0.9.1 o posterior). Si un administrador bloquea, borra o cambia el rol de la cuenta, o le restablece la contrasena, el proximo pedido responde 401 y la sesion se cierra sola, sin esperar al vencimiento.
 - Cambiar la contrasena propia (`POST /auth/cambiar-password`) invalida el token actual: la API responde con una `RespuestaLogin` nueva y `CambiarPasswordModal` la guarda con `actualizarSesion`, sin cerrar la sesion.
-- **Permisos derivados del contrato**:
-  - Cada entidad trae `writeRoles` en la metadata, tomado de la extension `x-simaveh-roles` de su POST.
-  - `usePermisos().puedeEscribir(set)` decide si se muestran Nuevo, Editar, Eliminar, Agregar y Quitar.
-  - El formulario devuelve `SinAcceso` si no hay permiso. Los `$ref` de una coleccion usan el permiso de la entidad que la contiene.
+- **Permisos por operacion, derivados del contrato** (`x-simaveh-roles`):
+  - La metadata de cada entidad trae `rolesAlta` (POST /Set), `rolesModificacion` (PATCH, vale tambien para `$ref`), `rolesBaja` (DELETE) y `altasDesdePadre`.
+  - `altasDesdePadre` sale de los POST a `/Padre({Id})/Navegacion` del contrato. Ej.: Servicio desde `Automoviles(k)/ServiciosReparadores`, vinculado por `Vehiculo`.
+  - `usePermisos()` da:
+    - `puedeCrear(set)`: suelto o desde un padre; boton "Nuevo".
+    - `puedeModificar(set)`: Editar, Agregar y Quitar.
+    - `puedeBorrar(set)`: Eliminar.
+    - `altaDesdePadre(set)`: el alta a usar cuando no puede crear suelto.
+  - El formulario devuelve `SinAcceso` si no hay permiso para crear o modificar.
   - No hardcodear roles por entidad en el front: la fuente es la matriz de la API (`PoliticaAccesoEntidades`).
+- **Cada Usuario ve solo lo suyo**: lo resuelve la API, con filtros globales por cuenta. Las listas, detalles y selectores ya vienen filtrados; lo ajeno responde 404. El front no filtra por dueno.
+- **Alta desde el padre en el formulario**: si la cuenta no puede crear suelto pero si desde un padre (un Usuario creando un Servicio, Mantenimiento o Telefono):
+  - La relacion con el padre se vuelve **obligatoria** y solo ofrece ese set.
+  - El alta va a `POST /Padre(k)/Navegacion` (`crearDesde` en `useSaveEntity`, `crearDesdePadre` en `src/api/references.ts`); despues se asignan las demas relaciones.
+- **Relaciones con personas** para quien no es administrador:
+  - El dueno de un Automovil no se elige: la API lo asigna al crearlo.
+  - Las que apuntan a una persona (ej. `Telefono.Persona`) se limitan a `Usuarios`, que para el solo es el mismo.
 - Menu:
   - El Administrador ve todo (`MENU`) mas "Administracion → Cuentas" (`/administracion/cuentas`).
-  - El rol Usuario ve "Mis datos", con las entidades que puede escribir (sin `Usuarios`), y "Mi perfil" (`/usuarios/<usuarioId>`) si la cuenta esta vinculada. Los catalogos los consulta en lectura desde relaciones y selectores.
-- Si `debeCambiarPassword` es verdadero (cuenta inicial, alta o restablecimiento por un admin), el layout muestra un aviso para cambiar la contrasena.
-- Las cuentas (`/auth/cuentas`) usan los hooks que genera orval (`useListCuentas`, `useCreateCuenta`, `useUpdateCuenta`, `useRestablecerPassword`, `useDeleteCuenta`). La persona vinculada es un `Usuario` del dominio (`usuarioId`).
-- **Pendiente en la API (etapa 2)**: el rol Usuario todavia puede escribir cualquier registro de sus entidades, no solo los propios. Cuando la API filtre por dueno, el front no tiene que elegir dueno (se asigna solo).
+  - El rol Usuario ve "Mis datos", con las entidades que puede crear o modificar (sin `Usuarios`), y "Mi perfil" (`/usuarios/<usuarioId>`) si la cuenta esta vinculada. Los catalogos los consulta en lectura desde relaciones y selectores.
+- Avisos del layout:
+  - Si `debeCambiarPassword` es verdadero (cuenta inicial, alta o restablecimiento por un admin), invita a cambiar la contrasena.
+  - Si una cuenta de rol Usuario no tiene persona vinculada, avisa que no va a ver datos propios.
+- Las cuentas (`/auth/cuentas`) usan los hooks que genera orval (`useListCuentas`, `useCreateCuenta`, `useUpdateCuenta`, `useRestablecerPassword`, `useDeleteCuenta`).
+  - La persona vinculada es un `Usuario` del dominio (`usuarioId`).
+  - Con rol Usuario es **obligatoria**: se elige una existente o se crea una nueva en el mismo paso (`nuevoUsuario`: nombre, apellido, documento).
 
 **Las pantallas son genericas y se arman desde la metadata.** No hay una feature por entidad.
 
@@ -170,7 +185,7 @@ src/
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.4.2** (requiere la API 0.9.1 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.5.0** (cada Usuario ve y gestiona solo lo suyo; requiere la API 0.10.0 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.
@@ -183,4 +198,4 @@ src/
 ## Pendientes conocidos
 
 - Las escrituras (alta, edicion, baja, `$ref`) del CRUD generico todavia no se probaron contra la API real. Las lecturas de las 33 entidades si.
-- Etapa 2 de roles: filtrado por dueno en la API (cada Usuario ve y escribe solo lo suyo) y su adaptacion en el front.- Tests: todavia no hay. Si se agregan, usar Vitest y Testing Library.
+- Tests: todavia no hay. Si se agregan, usar Vitest y Testing Library.
