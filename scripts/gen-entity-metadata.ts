@@ -135,7 +135,38 @@ for (const { set, type } of sets) {
     fields.push(field);
   }
 
-  metadata[set] = { set, type, key: { name: 'Id', kind: keyKind }, fields, navigations };
+  // Roles por operacion (extension x-simaveh-roles de la matriz de acceso de la API):
+  // alta = POST /Set, modificacion = PATCH /Set(k) (tambien vale para $ref), baja = DELETE /Set(k).
+  const entityPath = Object.keys(spec.paths).find((p) => p === `${API_ROOT}${set}({Id})` || p === `${API_ROOT}${set}('{Id}')`)!;
+  const roles = (op: Json | undefined, operacion: string): string[] => {
+    const r = op?.['x-simaveh-roles'];
+    if (!r?.length) throw new Error(`${set}: el contrato no declara x-simaveh-roles en ${operacion}`);
+    return r;
+  };
+  const rolesAlta = roles(spec.paths[`${API_ROOT}${set}`]?.post, 'el POST');
+  const rolesModificacion = roles(spec.paths[entityPath]?.patch, 'el PATCH');
+  const rolesBaja = roles(spec.paths[entityPath]?.delete, 'el DELETE');
+
+  metadata[set] = { set, type, key: { name: 'Id', kind: keyKind }, fields, navigations, rolesAlta, rolesModificacion, rolesBaja, altasDesdePadre: [] };
+}
+
+// 2b. Altas desde el padre: POST /Padre({Id})/Navegacion. El hijo es el entity set destino de esa coleccion; su
+//     navegacion simple hacia el padre es la que queda vinculada (ej. ServicioReparador.Vehiculo ↔ Automoviles.ServiciosReparadores).
+for (const [path, item] of Object.entries<Json>(spec.paths)) {
+  const match = /^\/simaveh\/([A-Za-z]+)\((?:\{Id\}|'\{Id\}')\)\/([A-Za-z]+)$/.exec(path);
+  if (!match || !item.post) continue;
+  const [, setPadre, navegacionPadre] = match;
+  const coleccion = metadata[setPadre]?.navigations.find((n: Json) => n.name === navegacionPadre && n.collection);
+  if (!coleccion || coleccion.targetSets.length !== 1) throw new Error(`No se pudo resolver el alta desde el padre ${path}`);
+  const setHijo = coleccion.targetSets[0];
+  const navegacionHijo = metadata[setHijo].navigations.find((n: Json) => !n.collection && n.targetSets.includes(setPadre));
+  if (!navegacionHijo) throw new Error(`${setHijo}: no tiene una navegacion simple hacia ${setPadre} (${path})`);
+  metadata[setHijo].altasDesdePadre.push({
+    navegacionHijo: navegacionHijo.name,
+    setPadre,
+    navegacionPadre,
+    roles: item.post['x-simaveh-roles'] ?? [],
+  });
 }
 
 // 3. Emitir el archivo.

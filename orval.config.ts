@@ -17,6 +17,9 @@ export default defineConfig({
       formatter: 'prettier',
       override: {
         mutator: { path: 'src/api/http.ts', name: 'httpClient' },
+        // Encabezado fijo: sin la version ni la descripcion de la API, que si no se repiten en los ~300 archivos
+        // generados y un simple cambio de version los modifica a todos. La version vive en openapi/simaveh.json.
+        header: () => ['Generado por orval a partir de openapi/simaveh.json. No editar a mano.'],
       },
     },
   },

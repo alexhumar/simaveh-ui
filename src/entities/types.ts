@@ -35,6 +35,25 @@ export interface EntityMeta {
   key: { name: string; kind: 'number' | 'string' };
   fields: FieldMeta[];
   navigations: NavigationMeta[];
+  /** Roles que pueden crear con POST /Set (x-simaveh-roles del contrato). */
+  rolesAlta: string[];
+  /** Roles que pueden modificar (PUT/PATCH) y cambiar relaciones ($ref). */
+  rolesModificacion: string[];
+  /** Roles que pueden borrar. */
+  rolesBaja: string[];
+  /** Formas de crear la entidad ya vinculada a un padre (POST /Padre(k)/Navegacion). */
+  altasDesdePadre: AltaDesdePadre[];
+}
+
+/**
+ * Alta de un hijo desde su padre: POST /{setPadre}({clave})/{navegacionPadre}. El hijo queda vinculado por
+ * {navegacionHijo} (ej. Servicio.Vehiculo desde Automoviles(5)/ServiciosReparadores).
+ */
+export interface AltaDesdePadre {
+  navegacionHijo: string;
+  setPadre: string;
+  navegacionPadre: string;
+  roles: string[];
 }
 
 export interface ODataListParams {

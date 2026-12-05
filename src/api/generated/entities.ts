@@ -59,7 +59,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Automoviles": {
     "set": "Automoviles",
@@ -136,7 +146,20 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador",
+      "Usuario"
+    ],
+    "rolesModificacion": [
+      "Administrador",
+      "Usuario"
+    ],
+    "rolesBaja": [
+      "Administrador",
+      "Usuario"
+    ],
+    "altasDesdePadre": []
   },
   "CategoriasMarca": {
     "set": "CategoriasMarca",
@@ -169,7 +192,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Direcciones": {
     "set": "Direcciones",
@@ -209,7 +242,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "EntidadesReparadoras": {
     "set": "EntidadesReparadoras",
@@ -275,7 +318,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "EquipamientosAirbags": {
     "set": "EquipamientosAirbags",
@@ -345,7 +398,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         ]
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Fluidos": {
     "set": "Fluidos",
@@ -371,7 +434,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "FuentesEnergia": {
     "set": "FuentesEnergia",
@@ -426,7 +499,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "GruposModelo": {
     "set": "GruposModelo",
@@ -459,7 +542,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "KitsRepuestos": {
     "set": "KitsRepuestos",
@@ -508,7 +601,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Localidades": {
     "set": "Localidades",
@@ -546,7 +649,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Mantenimientos": {
     "set": "Mantenimientos",
@@ -622,6 +735,28 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador",
+      "Usuario"
+    ],
+    "rolesBaja": [
+      "Administrador",
+      "Usuario"
+    ],
+    "altasDesdePadre": [
+      {
+        "navegacionHijo": "ServicioReparador",
+        "setPadre": "ServiciosReparadores",
+        "navegacionPadre": "Mantenimientos",
+        "roles": [
+          "Administrador",
+          "Usuario"
+        ]
+      }
     ]
   },
   "Marcas": {
@@ -655,7 +790,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "ModelosVehiculo": {
     "set": "ModelosVehiculo",
@@ -754,7 +899,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Monedas": {
     "set": "Monedas",
@@ -775,7 +930,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "string"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Neumaticos": {
     "set": "Neumaticos",
@@ -862,7 +1027,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Paises": {
     "set": "Paises",
@@ -895,7 +1070,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Partidos": {
     "set": "Partidos",
@@ -939,7 +1124,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "PeriodicidadesMantenimiento": {
     "set": "PeriodicidadesMantenimiento",
@@ -1009,7 +1204,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Piezas": {
     "set": "Piezas",
@@ -1047,7 +1252,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "PresionesNeumatico": {
     "set": "PresionesNeumatico",
@@ -1101,7 +1316,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Provincias": {
     "set": "Provincias",
@@ -1145,7 +1370,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Reparadores": {
     "set": "Reparadores",
@@ -1210,7 +1445,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Repuestos": {
     "set": "Repuestos",
@@ -1289,7 +1534,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": true
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "ServiciosReparadores": {
     "set": "ServiciosReparadores",
@@ -1370,6 +1625,28 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador",
+      "Usuario"
+    ],
+    "rolesBaja": [
+      "Administrador",
+      "Usuario"
+    ],
+    "altasDesdePadre": [
+      {
+        "navegacionHijo": "Vehiculo",
+        "setPadre": "Automoviles",
+        "navegacionPadre": "ServiciosReparadores",
+        "roles": [
+          "Administrador",
+          "Usuario"
+        ]
+      }
     ]
   },
   "Telefonos": {
@@ -1416,6 +1693,28 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canSet": true,
         "canAdd": false,
         "canRemove": false
+      }
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador",
+      "Usuario"
+    ],
+    "rolesBaja": [
+      "Administrador",
+      "Usuario"
+    ],
+    "altasDesdePadre": [
+      {
+        "navegacionHijo": "Persona",
+        "setPadre": "Usuarios",
+        "navegacionPadre": "Telefonos",
+        "roles": [
+          "Administrador",
+          "Usuario"
+        ]
       }
     ]
   },
@@ -1466,7 +1765,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": false,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "TiposDocumento": {
     "set": "TiposDocumento",
@@ -1492,7 +1801,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "TiposEntidadReparadora": {
     "set": "TiposEntidadReparadora",
@@ -1518,7 +1837,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "TiposFuenteEnergia": {
     "set": "TiposFuenteEnergia",
@@ -1544,7 +1873,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "TiposTelefono": {
     "set": "TiposTelefono",
@@ -1570,7 +1909,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "UbicacionesPieza": {
     "set": "UbicacionesPieza",
@@ -1596,7 +1945,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "boolean"
       }
     ],
-    "navigations": []
+    "navigations": [],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   },
   "Usuarios": {
     "set": "Usuarios",
@@ -1661,6 +2020,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "canAdd": true,
         "canRemove": false
       }
-    ]
+    ],
+    "rolesAlta": [
+      "Administrador"
+    ],
+    "rolesModificacion": [
+      "Administrador",
+      "Usuario"
+    ],
+    "rolesBaja": [
+      "Administrador"
+    ],
+    "altasDesdePadre": []
   }
 };
