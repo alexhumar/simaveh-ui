@@ -5,6 +5,8 @@ Front-End para la API SiMaVeh (registro de mantenimientos vehiculares).
 React + Vite + TypeScript, Mantine (UI), TanStack Query (estado del servidor), React Router, react-hook-form + zod (formularios).
 El cliente HTTP (tipos + hooks de React Query) se **genera** con [orval](https://orval.dev) a partir del contrato OpenAPI de la API.
 
+La especificacion funcional de la interfaz (pantallas, flujos, permisos, decisiones y pendientes) esta en [specs/](specs/README.md). La del dominio y la API, en el repositorio de la API (`simaveh/specs/`).
+
 ## Puesta en marcha
 
 ```bash
@@ -13,8 +15,18 @@ cp .env.example .env      # opcional: por defecto la API se espera en https://lo
 npm run dev               # regenera el cliente y levanta Vite en http://localhost:5173
 ```
 
-En desarrollo Vite hace de proxy de `/simaveh` y `/version` hacia la API (`VITE_API_PROXY_TARGET`),
+En desarrollo Vite hace de proxy de `/simaveh`, `/version` y `/auth` hacia la API (`VITE_API_PROXY_TARGET`),
 asi no hay problemas de CORS ni con el certificado autofirmado de ASP.NET.
+
+## Acceso
+
+Requiere la API 0.10.0 o posterior, que exige iniciar sesion. Al arrancar por primera vez, la API crea la cuenta
+**`admin` / `admin`**. Conviene cambiar esa contrasena desde el menu de la cuenta; la app lo recuerda con un aviso.
+
+- **Administrador**: gestiona todas las entidades y las cuentas (Administracion → Cuentas).
+- **Usuario**: ve y gestiona solo lo suyo (sus automoviles, servicios, mantenimientos, telefonos y su perfil). El resto (catalogos, monedas, geografia, talleres) lo ve en modo lectura. La cuenta tiene que estar vinculada a una persona.
+
+Que puede hacer cada rol lo define la API y viene en el contrato (`x-simaveh-roles`); el front solo adapta la interfaz.
 
 ## Contrato OpenAPI
 

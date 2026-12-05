@@ -1,0 +1,36 @@
+# 06 - Detalle
+
+Pantalla `/:slug/:id`, común a las 33 entidades.
+
+## Encabezado
+
+- Arriba, el nombre de la entidad en singular ("Grupo de modelo"). Como título, el texto que la representa ([09](09-presentacion-por-entidad.md#representación-de-una-entidad)), ej. "206".
+- Botones:
+  - **Volver**: al listado, con su búsqueda y página si se venía de ahí.
+  - **Editar**: si la cuenta puede modificar.
+  - **Eliminar**: si puede borrar.
+
+## Datos
+
+- Una tarjeta con todas las propiedades simples (etiqueta y valor, con el mismo formato que el listado).
+- Las **relaciones simples** (ej. "Marca"), con el texto de la entidad relacionada como **link a su detalle**. Así, el rol Usuario puede consultar los catálogos aunque no estén en su menú.
+- Si la relación es a un tipo abstracto (ej. la persona de un teléfono), el link va al detalle del tipo concreto (Reparador o Usuario).
+- Si no existe, o es ajeno a la cuenta: "No se pudo cargar …" con el mensaje de la API.
+
+## Colecciones
+
+Una tarjeta por cada relación de colección (ej. "Categorías" en una Marca, "Mantenimientos" en un Servicio):
+
+- Título y cantidad total.
+- Lista **paginada de a 10**, cada elemento con link a su detalle.
+- **Agregar**: un selector con búsqueda que excluye los elementos ya agregados, y el botón "Agregar". Aparece si la API admite agregar en esa relación y la cuenta puede modificar la entidad.
+- **Quitar**: un botón por elemento ("Quitar de la relación"). Aparece si la API admite quitar y la cuenta puede modificar.
+- Qué relaciones admiten agregar o quitar sale del contrato (columna "Asignación" de cada entidad en `simaveh/specs/02-dominio/`).
+- Un error al agregar o quitar se muestra como notificación roja, "No se pudo actualizar la relación", con el mensaje de la API.
+- Para el rol Usuario, las colecciones muestran solo lo suyo. Por ejemplo, los servicios de un taller muestran solo los propios.
+
+## Eliminar
+
+- Pide confirmación: "¿Eliminar _X_? Esta acción no se puede deshacer.".
+- Si se borra: notificación "_Entidad_ eliminada/o." y vuelve al listado.
+- Si la API lo rechaza, el error se muestra dentro del modal.

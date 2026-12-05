@@ -3,6 +3,7 @@ import { notifications } from '@mantine/notifications';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { EntitySet } from '../../api/generated/entities';
+import { usePermisos } from '../../auth/AuthContext';
 import { ApiErrorAlert } from '../../components/QueryState';
 import { ENTITIES, displayEntity, entityPath, fieldLabel, keyOf, setOfEntity } from '../../entities/registry';
 import type { EntityKey, NavigationMeta } from '../../entities/types';
@@ -30,6 +31,10 @@ export function RelationCollection({ set, entityKey, navigation }: RelationColle
   });
   const { add, remove } = useCollectionReference(set, entityKey, navigation.name);
   const total = data?.['@odata.count'] ?? 0;
+  // Las relaciones ($ref) se escriben con los permisos de la entidad que las contiene.
+  const { puedeModificar } = usePermisos();
+  const canAdd = navigation.canAdd && puedeModificar(set);
+  const canRemove = navigation.canRemove && puedeModificar(set);
 
   const onError = (error: unknown) =>
     notifications.show({
@@ -54,7 +59,7 @@ export function RelationCollection({ set, entityKey, navigation }: RelationColle
           </Text>
         </Group>
 
-        {navigation.canAdd && (
+        {canAdd && (
           <Group align="flex-end" gap="xs">
             <div style={{ flex: 1 }}>
               <EntitySelect
@@ -98,7 +103,7 @@ export function RelationCollection({ set, entityKey, navigation }: RelationColle
                       displayEntity(entity, navigation.targetType)
                     )}
                   </Table.Td>
-                  {navigation.canRemove && targetSet && (
+                  {canRemove && targetSet && (
                     <Table.Td w={48}>
                       <Tooltip label="Quitar de la relación">
                         <ActionIcon

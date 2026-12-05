@@ -22,6 +22,8 @@ interface EntitySelectProps {
   clearable?: boolean;
   disabled?: boolean;
   error?: string;
+  /** Muestra la marca de campo obligatorio. */
+  withAsterisk?: boolean;
   /** Claves a excluir de las opciones (ej. elementos ya agregados a una coleccion). */
   excludeKeys?: EntityKey[];
 }
@@ -37,6 +39,7 @@ export function EntitySelect({
   disabled,
   error,
   excludeKeys,
+  withAsterisk,
 }: EntitySelectProps) {
   const [set, setSet] = useState<EntitySet>(value?.set ?? sets[0]);
   const [search, setSearch] = useState('');
@@ -70,6 +73,7 @@ export function EntitySelect({
   const select = (
     <Select
       label={sets.length > 1 ? undefined : label}
+      withAsterisk={sets.length > 1 ? undefined : withAsterisk}
       placeholder={placeholder ?? 'Buscar...'}
       data={options}
       value={value && value.set === set ? String(value.key) : null}
@@ -96,6 +100,12 @@ export function EntitySelect({
       {label && (
         <Text size="sm" fw={500}>
           {label}
+          {withAsterisk && (
+            <Text span c="red">
+              {' '}
+              *
+            </Text>
+          )}
         </Text>
       )}
       <Group gap="xs" align="flex-start" wrap="nowrap">

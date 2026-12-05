@@ -20,7 +20,9 @@ import { Controller, useForm, type Resolver } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import type { EntitySet } from '../../api/generated/entities';
+import { usePermisos } from '../../auth/AuthContext';
 import { NotFound } from '../../components/NotFound';
+import { SinAcceso } from '../../components/SinAcceso';
 import { ApiErrorAlert, PageLoader } from '../../components/QueryState';
 import {
   ENTITIES,
@@ -35,7 +37,7 @@ import {
 import type { EntityKey, EntityRecord, FieldMeta, NavigationMeta } from '../../entities/types';
 import { EntitySelect, type EntityRef } from './EntitySelect';
 import { ReferenceAssignmentError, useEntity, useSaveEntity } from './hooks';
-import { useEntityRoute } from './useEntityDefinition';
+import { useEntityRoute } from './useEntityRoute';
 
 type FormValues = Record<string, unknown>;
 type NavValues = Record<string, EntityRef | null>;
@@ -98,12 +100,26 @@ function toNavValues(navigations: NavigationMeta[], entity?: EntityRecord): NavV
 
 export function EntityFormPage() {
   const { definition, key } = useEntityRoute();
+  const { puedeCrear, puedeModificar } = usePermisos();
   if (!definition) return <NotFound />;
+  if (!(key === undefined ? puedeCrear(definition.set) : puedeModificar(definition.set))) return <SinAcceso />;
   return <EntityForm key={`${definition.set}-${String(key)}`} definition={definition} entityKey={key} />;
 }
 
 const assignableNavigations = (definition: EntityDefinition) =>
   definition.navigations.filter((n) => !n.collection && n.canSet);
+
+/**
+ * Relaciones simples que se muestran en el formulario. Para quien no es administrador, las que apuntan a una persona
+ * se limitan a su propio Usuario (la API rechaza cualquier otra), y el dueño de un vehículo no se elige: lo asigna la API.
+ */
+function navegacionesDelFormulario(definition: EntityDefinition, esAdmin: boolean): NavigationMeta[] {
+  const navegaciones = assignableNavigations(definition);
+  if (esAdmin) return navegaciones;
+  return navegaciones
+    .filter((n) => !(n.targetSets.length === 1 && n.targetSets[0] === 'Usuarios'))
+    .map((n) => (n.targetSets.includes('Usuarios') ? { ...n, targetSets: ['Usuarios'] } : n));
+}
 
 /** Carga la entidad (en edicion) y recien entonces monta el formulario con sus valores iniciales. */
 function EntityForm({ definition, entityKey }: { definition: EntityDefinition; entityKey?: EntityKey }) {
@@ -130,15 +146,27 @@ function EntityFormBody({
 }) {
   const isEdit = entityKey !== undefined;
   const navigate = useNavigate();
-  const fields = editableFields(definition, isEdit);
-  const navigations = assignableNavigations(definition);
-
-  const schema = useMemo(
-    () => z.object(Object.fromEntries(fields.map((f) => [f.name, fieldSchema(f, f.name === definition.key.name)]))),
-    [fields, definition.key.name],
-  );
+  const { esAdmin, altaDesdePadre } = usePermisos();
+  // Alta a traves del padre: si la cuenta no puede crear suelto (ej. un Usuario y un Servicio), la relacion con el
+  // padre es obligatoria y el registro se crea ya vinculado (POST /Padre(k)/Navegacion).
+  const alta = isEdit ? undefined : altaDesdePadre(definition.set);
+  // Campos, schema y resolver dependen solo de la entidad y del modo: se arman una vez, no en cada render.
+  const fields = useMemo(() => editableFields(definition, isEdit), [definition, isEdit]);
+  const navigations = useMemo(() => {
+    const navegaciones = navegacionesDelFormulario(definition, esAdmin);
+    return alta
+      ? navegaciones.map((n) => (n.name === alta.navegacionHijo ? { ...n, targetSets: [alta.setPadre] } : n))
+      : navegaciones;
+  }, [definition, esAdmin, alta]);
+  const [faltaPadre, setFaltaPadre] = useState(false);
+  const resolver = useMemo(() => {
+    const schema = z.object(
+      Object.fromEntries(fields.map((f) => [f.name, fieldSchema(f, f.name === definition.key.name)])),
+    );
+    return zodResolver(schema) as unknown as Resolver<FormValues>;
+  }, [fields, definition.key.name]);
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema) as unknown as Resolver<FormValues>,
+    resolver,
     defaultValues: Object.fromEntries(fields.map((f) => [f.name, entity?.[f.name] ?? emptyValue(f)])),
   });
   const [initialNavs] = useState<NavValues>(() => toNavValues(navigations, entity));
@@ -148,13 +176,24 @@ function EntityFormBody({
   const detailPath = (key: EntityKey) => entityPath(definition.set, key);
 
   const onSubmit = form.handleSubmit((values) => {
+    const padre = alta ? navValues[alta.navegacionHijo] : null;
+    if (alta && !padre) {
+      setFaltaPadre(true);
+      return;
+    }
+
     const references = navigations
+      .filter((n) => n.name !== alta?.navegacionHijo)
       .map((n) => ({ navigation: n.name, value: navValues[n.name], initial: initialNavs[n.name] }))
       .filter(({ value, initial }) => value && (value.set !== initial?.set || value.key !== initial?.key))
       .map(({ navigation, value }) => ({ navigation, targetSet: value!.set, targetKey: value!.key }));
+    const crearDesde =
+      alta && padre
+        ? { setPadre: alta.setPadre as EntitySet, clavePadre: padre.key, navegacionPadre: alta.navegacionPadre }
+        : undefined;
 
     save.mutate(
-      { key: entityKey, data: values, references },
+      { key: entityKey, data: values, references, crearDesde },
       {
         onSuccess: (savedKey) => {
           notifications.show({
@@ -192,17 +231,25 @@ function EntityFormBody({
             {fields.map((f) => (
               <FieldInput key={f.name} field={f} control={form.control} isKey={f.name === definition.key.name} />
             ))}
-            {navigations.map((n) => (
-              <EntitySelect
-                key={n.name}
-                label={fieldLabel(n.name)}
-                sets={n.targetSets as EntitySet[]}
-                value={navValues[n.name]}
-                onChange={(value) => setNavValues((v) => ({ ...v, [n.name]: value }))}
-                // La API no permite quitar una relacion simple ya asignada (no hay DELETE $ref).
-                clearable={!initialNavs[n.name]}
-              />
-            ))}
+            {navigations.map((n) => {
+              const esPadre = n.name === alta?.navegacionHijo;
+              return (
+                <EntitySelect
+                  key={n.name}
+                  label={fieldLabel(n.name)}
+                  sets={n.targetSets as EntitySet[]}
+                  value={navValues[n.name]}
+                  onChange={(value) => {
+                    setNavValues((v) => ({ ...v, [n.name]: value }));
+                    if (esPadre) setFaltaPadre(false);
+                  }}
+                  withAsterisk={esPadre}
+                  error={esPadre && faltaPadre ? 'Campo obligatorio.' : undefined}
+                  // La API no permite quitar una relacion simple ya asignada (no hay DELETE $ref).
+                  clearable={!initialNavs[n.name] && !esPadre}
+                />
+              );
+            })}
           </SimpleGrid>
 
           {save.error instanceof ReferenceAssignmentError && (
