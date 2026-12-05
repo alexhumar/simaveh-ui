@@ -36,6 +36,8 @@ export function getApiErrorMessages(error: unknown): string[] {
       if (Array.isArray(obj.value)) return obj.value.map(String);
       if (obj.error?.message) return [obj.error.message];
     }
+    if (error.response?.status === 401) return ['La sesión venció o no es válida. Volvé a iniciar sesión.'];
+    if (error.response?.status === 403) return ['No tenés permiso para realizar esta acción.'];
     if (error.response?.status === 404) return ['El registro no existe.'];
     return [error.message];
   }

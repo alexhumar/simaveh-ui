@@ -49,6 +49,11 @@ export async function addReference(entityUrl: string, navigation: string, target
   });
 }
 
+/** POST `/simaveh/{padre}/{navegacion}`: crea un registro ya vinculado a su padre y lo devuelve. */
+export function crearDesdePadre(padreUrl: string, navegacion: string, data: Record<string, unknown>) {
+  return httpClient<Record<string, unknown>>({ url: `/simaveh/${padreUrl}/${navegacion}`, method: 'POST', data });
+}
+
 /** DELETE `/simaveh/{entity}/{nav}({relatedKey})/$ref`: quita un elemento de una coleccion. */
 export function removeReference(entityUrl: string, navigation: string, relatedKey: string) {
   return httpClient<void>({ url: `/simaveh/${entityUrl}/${navigation}(${relatedKey})/$ref`, method: 'DELETE' });
