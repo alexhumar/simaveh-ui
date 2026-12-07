@@ -172,7 +172,7 @@ src/
   - Si no alcanza, crear una pagina propia en `src/features/<entidad>/` y registrar una ruta especifica (`/marcas/...`) antes de `:slug` en `src/app/router.tsx`.
   - Reutilizar los hooks de `features/entities/hooks.ts` o los de orval.
 - Hooks genericos (`useEntityList`, `useEntity`, `useNavigationCollection`, `useSaveEntity`, `useDeleteEntity`, `useCollectionReference`): usan `ENTITY_API` (funciones de orval) con query keys en el formato de orval (la URL). Asi `invalidateEntitySet` invalida tanto lo generico como lo generado.
-- Despues de una mutacion: llamar a `invalidateEntitySet` (los hooks genericos ya lo hacen) y mostrar una notificacion (`@mantine/notifications`).
+- Despues de una mutacion: llamar a `invalidateEntitySet` (los hooks genericos ya lo hacen, con `invalidarEscritura`: invalidan tambien los sets que la API modifica como efecto, por ejemplo `Automoviles` al guardar un servicio reparador porque sube su kilometraje, y los proximos mantenimientos) y mostrar una notificacion (`@mantine/notifications`).
 - Errores y carga: usar `PageLoader` y `ApiErrorAlert`, no reinventarlos.
 - UI con componentes de Mantine. Evitar CSS propio salvo que haga falta.
 - Prettier: comillas simples, ancho 120.

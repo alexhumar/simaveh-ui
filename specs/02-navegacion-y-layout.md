@@ -76,6 +76,7 @@ Avisa qué repuestos de los vehículos están vencidos o por vencer. Lo calcula 
 - Si no hay nada vencido ni próximo: "Todo al día 👍".
 - La lista tiene alto máximo, con desplazamiento: no se pagina.
 - Si la API falla, se muestra el error en la tarjeta y el resto del inicio sigue funcionando.
+- Se vuelve a calcular después de cualquier alta, edición, baja o cambio de relación hecho desde las pantallas.
 
 ## Tema claro y oscuro
 
