@@ -27,10 +27,10 @@ import { CuentaRolesItem, type Cuenta } from '../../api/generated/model';
 import { ApiErrorAlert } from '../../components/QueryState';
 import { displayEntity } from '../../entities/registry';
 import { EntitySelect, type EntityRef } from '../entities/EntitySelect';
+import { POLITICA_PASSWORD } from '../auth/politicaPassword';
 import { useEntity } from '../entities/hooks';
 
 const ROLES = Object.values(CuentaRolesItem);
-const POLITICA = 'Al menos 8 caracteres, con un número y una minúscula.';
 
 function useRefrescarCuentas() {
   const queryClient = useQueryClient();
@@ -59,15 +59,7 @@ const cuentaSchema = z.object({
 type CuentaForm = z.infer<typeof cuentaSchema>;
 
 /** Alta (sin `cuenta`) o edición de una cuenta. La persona vinculada es un Usuario del dominio. */
-export function CuentaFormModal({
-  opened,
-  cuenta,
-  onClose,
-}: {
-  opened: boolean;
-  cuenta?: Cuenta;
-  onClose: () => void;
-}) {
+export function CuentaFormModal({ cuenta, onClose }: { cuenta?: Cuenta; onClose: () => void }) {
   const esAlta = !cuenta;
   const refrescar = useRefrescarCuentas();
   const form = useForm<CuentaForm>({
@@ -155,12 +147,7 @@ export function CuentaFormModal({
   });
 
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title={esAlta ? 'Nueva cuenta' : `Editar cuenta ${cuenta.usuario}`}
-      centered
-    >
+    <Modal opened onClose={onClose} title={esAlta ? 'Nueva cuenta' : `Editar cuenta ${cuenta.usuario}`} centered>
       <Stack component="form" onSubmit={onSubmit}>
         {esAlta && (
           <TextInput
@@ -176,7 +163,7 @@ export function CuentaFormModal({
           <>
             <PasswordInput
               label="Contraseña inicial"
-              description={`${POLITICA} El titular deberá cambiarla.`}
+              description={`${POLITICA_PASSWORD} El titular deberá cambiarla.`}
               withAsterisk
               autoComplete="new-password"
               {...form.register('password')}
@@ -323,7 +310,7 @@ export function RestablecerPasswordModal({ cuenta, onClose }: { cuenta: Cuenta; 
         </Text>
         <PasswordInput
           label="Contraseña nueva"
-          description={POLITICA}
+          description={POLITICA_PASSWORD}
           autoComplete="new-password"
           {...form.register('password')}
           error={form.formState.errors.password?.message}

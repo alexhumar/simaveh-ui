@@ -20,7 +20,6 @@ interface EntitySelectProps {
   label?: string;
   placeholder?: string;
   clearable?: boolean;
-  disabled?: boolean;
   error?: string;
   /** Muestra la marca de campo obligatorio. */
   withAsterisk?: boolean;
@@ -36,7 +35,6 @@ export function EntitySelect({
   label,
   placeholder,
   clearable,
-  disabled,
   error,
   excludeKeys,
   withAsterisk,
@@ -51,16 +49,12 @@ export function EntitySelect({
 
   // Mientras el texto coincide con la opcion elegida no se filtra (Select muestra el label en el input).
   const term = value && debounced === value.label ? '' : debounced;
-  const { data, isFetching } = useEntityList(
-    set,
-    {
-      $top: 20,
-      $filter: searchFilter(definition, term),
-      $orderby: [defaultSortOf(definition)],
-      $select: [...new Set([definition.key.name, ...display])],
-    },
-    { enabled: !disabled },
-  );
+  const { data, isFetching } = useEntityList(set, {
+    $top: 20,
+    $filter: searchFilter(definition, term),
+    $orderby: [defaultSortOf(definition)],
+    $select: [...new Set([definition.key.name, ...display])],
+  });
 
   const exclude = new Set((excludeKeys ?? []).map(String));
   const options = (data?.value ?? [])
@@ -88,7 +82,6 @@ export function EntitySelect({
       filter={({ options: all }) => all}
       nothingFoundMessage={isFetching ? 'Buscando...' : 'Sin resultados'}
       clearable={clearable}
-      disabled={disabled}
       error={error}
       comboboxProps={{ withinPortal: true }}
     />
@@ -117,7 +110,6 @@ export function EntitySelect({
             setSet(s as EntitySet);
             setSearch('');
           }}
-          disabled={disabled}
         />
         <div style={{ flex: 1 }}>{select}</div>
       </Group>
