@@ -54,6 +54,7 @@ La búsqueda, la página, las filas y el orden viven en la URL: `?q=peu&pagina=2
 - Escribir en la búsqueda **no** agrega una entrada al historial por cada tecla.
 - Cambiar la búsqueda, las filas o el orden **vuelve a la página 1**.
 - Los valores por defecto no se escriben en la URL. Valores inválidos editados a mano (un orden por un campo inexistente, un tamaño no ofrecido) se reemplazan por los valores por defecto.
+- Una página que ya no existe (una URL vieja, o después de borrar el último registro de la última página) pasa a la última, sin agregar una entrada al historial.
 
 ## Navegación al detalle
 

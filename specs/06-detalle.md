@@ -22,7 +22,7 @@ Pantalla `/:slug/:id`, común a las 33 entidades.
 Una tarjeta por cada relación de colección (ej. "Categorías" en una Marca, "Mantenimientos" en un Servicio):
 
 - Título y cantidad total.
-- Lista **paginada de a 10**, cada elemento con link a su detalle.
+- Lista **paginada de a 10**, cada elemento con link a su detalle. Si se quita el último elemento de una página, se pasa a la anterior.
 - **Agregar**: un selector con búsqueda que excluye los elementos ya agregados, y el botón "Agregar". Aparece si la API admite agregar en esa relación y la cuenta puede modificar la entidad.
 - **Quitar**: un botón por elemento ("Quitar de la relación"). Aparece si la API admite quitar y la cuenta puede modificar.
 - Qué relaciones admiten agregar o quitar sale del contrato (columna "Asignación" de cada entidad en `simaveh/specs/02-dominio/`).
@@ -32,5 +32,5 @@ Una tarjeta por cada relación de colección (ej. "Categorías" en una Marca, "M
 ## Eliminar
 
 - Pide confirmación: "¿Eliminar _X_? Esta acción no se puede deshacer.".
-- Si se borra: notificación "_Entidad_ eliminada/o." y vuelve al listado.
+- Si se borra: notificación "_Entidad_ eliminada/o." y vuelve al listado (con su búsqueda y página, si se venía de ahí).
 - Si la API lo rechaza, el error se muestra dentro del modal.

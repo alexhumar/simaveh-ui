@@ -1,6 +1,7 @@
-// Genera src/api/generated/entities.ts a partir del contrato OpenAPI:
-// metadata de cada entity set (campos, clave, navegaciones asignables) y el mapa
-// a las funciones CRUD que genera orval. Se ejecuta en `npm run api:gen`, despues de orval.
+// Genera, a partir del contrato OpenAPI, dos archivos en src/api/generated/:
+// - entities.ts: metadata de cada entity set (campos, clave, navegaciones asignables, roles y altas desde el padre).
+// - entity-api.ts: el mapa a las funciones CRUD que genera orval.
+// Se ejecuta en `npm run api:gen`, despues de orval.
 //
 // Uso: node scripts/gen-entity-metadata.ts
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -43,7 +44,7 @@ const isSubtypeOf = (type: string, ancestor: string): boolean => {
 };
 
 // 1. Entity sets: /simaveh/<Set> con GET de coleccion.
-const sets: { set: string; type: string; ops: Record<string, string> }[] = [];
+const sets: { set: string; type: string; entityPath: string; ops: Record<string, string> }[] = [];
 for (const [path, item] of Object.entries<Json>(spec.paths)) {
   const match = /^\/simaveh\/([A-Za-z]+)$/.exec(path);
   if (!match || !item.get) continue;
@@ -55,7 +56,8 @@ for (const [path, item] of Object.entries<Json>(spec.paths)) {
   const entityPath = Object.keys(spec.paths).find(
     (p) => p === `${API_ROOT}${set}({Id})` || p === `${API_ROOT}${set}('{Id}')`,
   );
-  const entity = entityPath ? spec.paths[entityPath] : {};
+  if (!entityPath) throw new Error(`${set}: falta el path de la entidad (${API_ROOT}${set}({Id}))`);
+  const entity = spec.paths[entityPath];
   const ops = {
     list: item.get?.operationId,
     create: item.post?.operationId,
@@ -64,7 +66,7 @@ for (const [path, item] of Object.entries<Json>(spec.paths)) {
     remove: entity.delete?.operationId,
   };
   for (const [name, id] of Object.entries(ops)) if (!id) throw new Error(`${set}: falta la operacion ${name}`);
-  sets.push({ set, type, ops });
+  sets.push({ set, type, entityPath, ops });
 }
 sets.sort((a, b) => a.set.localeCompare(b.set));
 
@@ -97,7 +99,7 @@ function fieldOf(name: string, schema: Json) {
 }
 
 const metadata: Json = {};
-for (const { set, type } of sets) {
+for (const { set, type, entityPath } of sets) {
   const canSet = refEnum(set, '/$ref', 'put');
   const canAdd = refEnum(set, '/$ref', 'post');
   const canRemove = refEnum(set, '({IdRelacionado})/$ref', 'delete');
@@ -137,7 +139,6 @@ for (const { set, type } of sets) {
 
   // Roles por operacion (extension x-simaveh-roles de la matriz de acceso de la API):
   // alta = POST /Set, modificacion = PATCH /Set(k) (tambien vale para $ref), baja = DELETE /Set(k).
-  const entityPath = Object.keys(spec.paths).find((p) => p === `${API_ROOT}${set}({Id})` || p === `${API_ROOT}${set}('{Id}')`)!;
   const roles = (op: Json | undefined, operacion: string): string[] => {
     const r = op?.['x-simaveh-roles'];
     if (!r?.length) throw new Error(`${set}: el contrato no declara x-simaveh-roles en ${operacion}`);
@@ -147,7 +148,17 @@ for (const { set, type } of sets) {
   const rolesModificacion = roles(spec.paths[entityPath]?.patch, 'el PATCH');
   const rolesBaja = roles(spec.paths[entityPath]?.delete, 'el DELETE');
 
-  metadata[set] = { set, type, key: { name: 'Id', kind: keyKind }, fields, navigations, rolesAlta, rolesModificacion, rolesBaja, altasDesdePadre: [] };
+  metadata[set] = {
+    set,
+    type,
+    key: { name: 'Id', kind: keyKind },
+    fields,
+    navigations,
+    rolesAlta,
+    rolesModificacion,
+    rolesBaja,
+    altasDesdePadre: [],
+  };
 }
 
 // 2b. Altas desde el padre: POST /Padre({Id})/Navegacion. El hijo es el entity set destino de esa coleccion; su
@@ -157,9 +168,12 @@ for (const [path, item] of Object.entries<Json>(spec.paths)) {
   if (!match || !item.post) continue;
   const [, setPadre, navegacionPadre] = match;
   const coleccion = metadata[setPadre]?.navigations.find((n: Json) => n.name === navegacionPadre && n.collection);
-  if (!coleccion || coleccion.targetSets.length !== 1) throw new Error(`No se pudo resolver el alta desde el padre ${path}`);
+  if (!coleccion || coleccion.targetSets.length !== 1)
+    throw new Error(`No se pudo resolver el alta desde el padre ${path}`);
   const setHijo = coleccion.targetSets[0];
-  const navegacionHijo = metadata[setHijo].navigations.find((n: Json) => !n.collection && n.targetSets.includes(setPadre));
+  const navegacionHijo = metadata[setHijo].navigations.find(
+    (n: Json) => !n.collection && n.targetSets.includes(setPadre),
+  );
   if (!navegacionHijo) throw new Error(`${setHijo}: no tiene una navegacion simple hacia ${setPadre} (${path})`);
   metadata[setHijo].altasDesdePadre.push({
     navegacionHijo: navegacionHijo.name,

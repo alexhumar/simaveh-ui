@@ -1,12 +1,26 @@
-import { useSearchParams } from 'react-router-dom';
-import { defaultSortOf, type EntityDefinition } from '../../entities/registry';
+import { useSearchParams, type Location } from 'react-router-dom';
+import type { EntitySet } from '../../api/generated/entities';
+import { defaultSortOf, entityPath, type EntityDefinition } from '../../entities/registry';
 
 export const TAMANIOS_PAGINA = ['10', '25', '50', '100'];
 const TAMANIO_POR_DEFECTO = '25';
 
-export interface OrdenListado {
+interface OrdenListado {
   field: string;
   desc: boolean;
+}
+
+/** `state` de la navegacion del listado al detalle: la query string del listado, para que "Volver" la restaure. */
+interface DesdeListado {
+  listado: string;
+}
+
+export const estadoDesdeListado = (search: string): DesdeListado => ({ listado: search });
+
+/** Ruta del listado: con su busqueda, pagina y orden si se llego desde ahi; si no, el listado sin filtros. */
+export function rutaListado(set: EntitySet, location: Location): string {
+  const listado = (location.state as Partial<DesdeListado> | null)?.listado;
+  return `${entityPath(set)}${typeof listado === 'string' ? listado : ''}`;
 }
 
 /**
@@ -50,7 +64,7 @@ export function useEstadoListado(definition: EntityDefinition) {
     orden,
     /** Mientras se escribe se reemplaza la entrada del historial (no una por tecla). */
     setBusqueda: (texto: string) => actualizar({ q: texto }, true),
-    setPagina: (p: number) => actualizar({ pagina: p > 1 ? String(p) : null }),
+    setPagina: (p: number, reemplazar = false) => actualizar({ pagina: p > 1 ? String(p) : null }, reemplazar),
     setTam: (t: string) => actualizar({ tam: t === TAMANIO_POR_DEFECTO ? null : t }),
     alternarOrden: (campo: string) => {
       const desc = orden.field === campo ? !orden.desc : false;

@@ -111,7 +111,18 @@ export function RelationCollection({ set, entityKey, navigation }: RelationColle
                           color="red"
                           aria-label="Quitar"
                           loading={remove.isPending && remove.variables?.targetKey === key}
-                          onClick={() => remove.mutate({ targetSet, targetKey: key }, { onError })}
+                          onClick={() =>
+                            remove.mutate(
+                              { targetSet, targetKey: key },
+                              {
+                                // Era el ultimo de una pagina que no es la primera: esa pagina deja de existir.
+                                onSuccess: () => {
+                                  if (items.length === 1 && page > 1) setPage(page - 1);
+                                },
+                                onError,
+                              },
+                            )
+                          }
                         >
                           ✕
                         </ActionIcon>
