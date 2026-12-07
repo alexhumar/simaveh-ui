@@ -22,7 +22,7 @@
 ## Header
 
 - Botón de menú (solo en pantallas chicas) y el título **SiMaVeh**, que lleva al inicio.
-- Versiones: `UI v0.5.1 · API v0.10.0` (se oculta en pantallas muy chicas).
+- Versiones: `UI v0.6.0 · API v0.12.0` (se oculta en pantallas muy chicas).
 - Alternador de **modo claro / oscuro** ([abajo](#tema-claro-y-oscuro)).
 - **Menú de la cuenta**: muestra el usuario y su rol, e incluye "Cambiar contraseña" y "Cerrar sesión".
 
@@ -58,8 +58,24 @@ Aparecen arriba del contenido, en todas las pantallas:
 ## Inicio
 
 - Saludo con el nombre de la cuenta ("Hola, admin.").
+- Tarjeta **Próximos mantenimientos**, debajo del saludo ([abajo](#próximos-mantenimientos)).
 - Tarjetas con el **total de registros** de las entidades destacadas: Automóviles, Mantenimientos, Servicios de reparadores, Reparadores, Repuestos y Marcas. Cada tarjeta lleva a su listado.
 - El rol Usuario ve solo las tarjetas de lo que gestiona (sus automóviles, mantenimientos y servicios), con los totales de **sus** registros.
+
+### Próximos mantenimientos
+
+Avisa qué repuestos de los vehículos están vencidos o por vencer. Lo calcula la API (`GET /mantenimientos-proximos`), con las reglas de `simaveh/specs/02-dominio/mantenimiento.md#próximos-mantenimientos`: vence por kilómetros o por tiempo, lo que ocurra primero, y está "próximo" cuando faltan 1.000 km o 30 días (configurable en la API).
+
+- El rol Usuario ve los de **sus** vehículos; el Administrador, los de todos. Una cuenta de rol Usuario sin persona vinculada no ve la tarjeta (el layout ya le avisa).
+- Muestra solo los **vencidos** y los **próximos**, en el orden de la API (primero los vencidos y, dentro de cada estado, lo que vence antes). Arriba, un resumen: "2 vencidos · 1 próximo".
+- Cada fila tiene:
+  - el estado: insignia roja "Vencido" o amarilla "Próximo";
+  - el repuesto: lo que se mantiene (por ejemplo "Filtro de aceite") con link al repuesto, y su código debajo. Si nunca se registró un reemplazo, una insignia "Sin historial" explica que se calcula desde 0 km y el año de fabricación;
+  - el vehículo: la patente, con link al automóvil;
+  - el vencimiento, en kilómetros y en días, según los plazos que tenga la periodicidad: "Faltan 450 km", "Excedido en 1.200 km", "Vence en 12 días (19/12/2026)", "Venció hace 3 días (04/12/2026)".
+- Si no hay nada vencido ni próximo: "Todo al día 👍".
+- La lista tiene alto máximo, con desplazamiento: no se pagina.
+- Si la API falla, se muestra el error en la tarjeta y el resto del inicio sigue funcionando.
 
 ## Tema claro y oscuro
 

@@ -5,6 +5,7 @@ import { useAuth, usePermisos } from '../../auth/AuthContext';
 import { ApiErrorAlert } from '../../components/QueryState';
 import { ENTITIES, entityPath } from '../../entities/registry';
 import { useEntityList } from '../entities/hooks';
+import { ProximosMantenimientosCard } from './ProximosMantenimientosCard';
 
 const DESTACADAS: EntitySet[] = [
   'Automoviles',
@@ -20,6 +21,8 @@ export function InicioPage() {
   const { esAdmin, puedeGestionar } = usePermisos();
   // El rol Usuario ve solo lo que gestiona; el administrador, todas las destacadas.
   const visibles = DESTACADAS.filter((set) => esAdmin || puedeGestionar(set));
+  // Sin persona vinculada no hay vehiculos propios (el layout ya lo avisa): no se muestran los avisos.
+  const conAvisos = esAdmin || cuenta?.usuarioId != null;
 
   return (
     <Stack>
@@ -27,6 +30,7 @@ export function InicioPage() {
         <Title order={2}>Inicio</Title>
         <Text c="dimmed">Hola, {cuenta?.usuario}.</Text>
       </div>
+      {conAvisos && <ProximosMantenimientosCard />}
       <SimpleGrid cols={{ base: 1, xs: 2, md: 3 }}>
         {visibles.map((set) => (
           <CountCard key={set} set={set} />

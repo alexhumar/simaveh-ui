@@ -136,6 +136,7 @@ src/
 - Avisos del layout:
   - Si `debeCambiarPassword` es verdadero (cuenta inicial, alta o restablecimiento por un admin), invita a cambiar la contrasena.
   - Si una cuenta de rol Usuario no tiene persona vinculada, avisa que no va a ver datos propios.
+- Los proximos mantenimientos (`GET /mantenimientos-proximos`, fuera de OData) usan el hook generado `useListProximosMantenimientos`, en `src/features/inicio/ProximosMantenimientosCard.tsx`. La API calcula y ordena; el front solo filtra los que estan al dia. Para conservar una ruta nueva fuera de `/simaveh` hay que sumarla a `keepPath` (`openapi/transform.ts`) y al proxy de `vite.config.ts`.
 - Las cuentas (`/auth/cuentas`) usan los hooks que genera orval (`useListCuentas`, `useCreateCuenta`, `useUpdateCuenta`, `useRestablecerPassword`, `useDeleteCuenta`).
   - La persona vinculada es un `Usuario` del dominio (`usuarioId`).
   - Con rol Usuario es **obligatoria**: se elige una existente o se crea una nueva en el mismo paso (`nuevoUsuario`: nombre, apellido, documento).
@@ -179,7 +180,7 @@ src/
 ## Entorno local
 
 - La API corre en `https://localhost:44340`, con el certificado de desarrollo de ASP.NET (autofirmado).
-- En desarrollo Vite hace de proxy de `/simaveh`, `/version` y `/auth` hacia `VITE_API_PROXY_TARGET`, y `VITE_API_BASE_URL` queda vacio (ver `.env.example`).
+- En desarrollo Vite hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` hacia `VITE_API_PROXY_TARGET`, y `VITE_API_BASE_URL` queda vacio (ver `.env.example`).
 - Para consultar la API directamente hace falta un token:
   ```bash
   TOKEN=$(curl -sk -X POST https://localhost:44340/auth/login -H "Content-Type: application/json" -d '{"usuario":"admin","password":"admin"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
@@ -197,7 +198,7 @@ src/
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.5.1** (correcciones de la revision general sobre la 0.5.0; requiere la API 0.10.0 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.6.0** (proximos mantenimientos en el inicio; requiere la API 0.12.0 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.
