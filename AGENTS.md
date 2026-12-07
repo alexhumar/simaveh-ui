@@ -197,7 +197,7 @@ src/
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.5.0** (cada Usuario ve y gestiona solo lo suyo; requiere la API 0.10.0 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.5.1** (correcciones de la revision general sobre la 0.5.0; requiere la API 0.10.0 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.

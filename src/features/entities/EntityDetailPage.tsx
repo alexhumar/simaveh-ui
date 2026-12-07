@@ -1,8 +1,7 @@
 import { Anchor, Button, Card, Group, Modal, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { Link, useNavigate } from 'react-router-dom';
-import type { EntitySet } from '../../api/generated/entities';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usePermisos } from '../../auth/AuthContext';
 import { NotFound } from '../../components/NotFound';
 import { ApiErrorAlert, PageLoader } from '../../components/QueryState';
@@ -20,6 +19,7 @@ import type { EntityKey, EntityRecord } from '../../entities/types';
 import { useDeleteEntity, useEntity } from './hooks';
 import { RelationCollection } from './RelationCollection';
 import { useEntityRoute } from './useEntityRoute';
+import { rutaListado } from './useEstadoListado';
 
 export function EntityDetailPage() {
   const { definition, key } = useEntityRoute();
@@ -29,6 +29,8 @@ export function EntityDetailPage() {
 
 function EntityDetail({ definition, entityKey }: { definition: EntityDefinition; entityKey: EntityKey }) {
   const navigate = useNavigate();
+  // Volver (y despues de eliminar): al listado como se dejo, si se vino desde ahi.
+  const listado = rutaListado(definition.set, useLocation());
   const { puedeModificar, puedeBorrar } = usePermisos();
   const [confirmOpened, confirm] = useDisclosure(false);
   const singleNavs = definition.navigations.filter((n) => !n.collection);
@@ -52,7 +54,7 @@ function EntityDetail({ definition, entityKey }: { definition: EntityDefinition;
           color: 'green',
           message: `${definition.singular} eliminad${definition.femenino ? 'a' : 'o'}.`,
         });
-        navigate(entityPath(definition.set));
+        navigate(listado);
       },
     });
 
@@ -66,7 +68,7 @@ function EntityDetail({ definition, entityKey }: { definition: EntityDefinition;
           <Title order={2}>{title}</Title>
         </div>
         <Group>
-          <Button variant="default" component={Link} to={entityPath(definition.set)}>
+          <Button variant="default" component={Link} to={listado}>
             Volver
           </Button>
           {puedeModificar(definition.set) && (
@@ -101,10 +103,7 @@ function EntityDetail({ definition, entityKey }: { definition: EntityDefinition;
                   {fieldLabel(n.name)}
                 </Text>
                 {related && relatedSet ? (
-                  <Anchor
-                    component={Link}
-                    to={entityPath(relatedSet, keyOf(ENTITIES[relatedSet as EntitySet], related))}
-                  >
+                  <Anchor component={Link} to={entityPath(relatedSet, keyOf(ENTITIES[relatedSet], related))}>
                     {displayEntity(related, n.targetType)}
                   </Anchor>
                 ) : (

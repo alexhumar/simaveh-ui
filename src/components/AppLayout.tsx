@@ -79,7 +79,7 @@ export function AppLayout() {
 
       {cambioPassword && (
         <Suspense>
-          <CambiarPasswordModal opened onClose={cambioPasswordModal.close} />
+          <CambiarPasswordModal onClose={cambioPasswordModal.close} />
         </Suspense>
       )}
     </AppShell>
@@ -93,7 +93,7 @@ export function AppLayout() {
  */
 function MenuNavegacion({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
   const { cuenta } = useAuth();
-  const { esAdmin, puedeCrear, puedeModificar } = usePermisos();
+  const { esAdmin, puedeGestionar } = usePermisos();
   const section = pathname.split('/')[1] ?? '';
   const link = (to: string, label: string, active: boolean) => (
     <NavLink key={to} component={Link} to={to} label={label} active={active} onClick={onNavigate} />
@@ -101,7 +101,7 @@ function MenuNavegacion({ pathname, onNavigate }: { pathname: string; onNavigate
 
   if (!esAdmin) {
     const propias = Object.values(ENTITIES)
-      .filter((e) => e.set !== 'Usuarios' && (puedeCrear(e.set) || puedeModificar(e.set)))
+      .filter((e) => e.set !== 'Usuarios' && puedeGestionar(e.set))
       .sort((a, b) => a.plural.localeCompare(b.plural, 'es'));
     const perfil = cuenta?.usuarioId != null ? entityPath('Usuarios', cuenta.usuarioId) : undefined;
     return (

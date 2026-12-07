@@ -75,7 +75,9 @@ type RequestOptions = AxiosRequestConfig;
 
 /**
  * Firma comun de las funciones CRUD generadas por orval.
- * (Sintaxis de metodo: los parametros son bivariantes y aceptan las firmas concretas.)
+ * Los modelos generados no tienen index signature y no son asignables a `EntityRecord`, asi que `entity-api.ts`
+ * convierte cada set con `as unknown as EntityApi`. La sintaxis de metodo (parametros bivariantes) deja que las
+ * firmas concretas encajen en los parametros.
  */
 export interface EntityApi {
   list(params?: ODataListParams, options?: RequestOptions, signal?: AbortSignal): Promise<ODataCollection>;

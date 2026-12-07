@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { useCambiarPassword } from '../../api/generated/endpoints/auth/auth';
 import { useAuth } from '../../auth/AuthContext';
 import { ApiErrorAlert } from '../../components/QueryState';
+import { POLITICA_PASSWORD } from './politicaPassword';
 
 const schema = z
   .object({
@@ -19,20 +20,14 @@ const schema = z
   });
 type Form = z.infer<typeof schema>;
 
-/** Cambio de la contraseña propia. La política la valida la API (mínimo 8 caracteres, con número y minúscula). */
-export function CambiarPasswordModal({ opened, onClose }: { opened: boolean; onClose: () => void }) {
+/** Cambio de la contraseña propia. La política la valida la API. Se monta al abrirse y se desmonta al cerrarse. */
+export function CambiarPasswordModal({ onClose }: { onClose: () => void }) {
   const { actualizarSesion } = useAuth();
   const form = useForm<Form>({
     resolver: zodResolver(schema),
     defaultValues: { passwordActual: '', passwordNueva: '', confirmacion: '' },
   });
   const cambiar = useCambiarPassword();
-
-  const cerrar = () => {
-    form.reset();
-    cambiar.reset();
-    onClose();
-  };
 
   const onSubmit = form.handleSubmit(({ passwordActual, passwordNueva }) =>
     cambiar.mutate(
@@ -42,14 +37,14 @@ export function CambiarPasswordModal({ opened, onClose }: { opened: boolean; onC
         onSuccess: (respuesta) => {
           actualizarSesion(respuesta);
           notifications.show({ color: 'green', message: 'Contraseña actualizada.' });
-          cerrar();
+          onClose();
         },
       },
     ),
   );
 
   return (
-    <Modal opened={opened} onClose={cerrar} title="Cambiar contraseña" centered>
+    <Modal opened onClose={onClose} title="Cambiar contraseña" centered>
       <Stack component="form" onSubmit={onSubmit}>
         <PasswordInput
           label="Contraseña actual"
@@ -59,7 +54,7 @@ export function CambiarPasswordModal({ opened, onClose }: { opened: boolean; onC
         />
         <PasswordInput
           label="Contraseña nueva"
-          description="Al menos 8 caracteres, con un número y una minúscula."
+          description={POLITICA_PASSWORD}
           autoComplete="new-password"
           {...form.register('passwordNueva')}
           error={form.formState.errors.passwordNueva?.message}
@@ -72,7 +67,7 @@ export function CambiarPasswordModal({ opened, onClose }: { opened: boolean; onC
         />
         {cambiar.error && <ApiErrorAlert error={cambiar.error} title="No se pudo cambiar la contraseña" />}
         <Group justify="flex-end">
-          <Button variant="default" onClick={cerrar}>
+          <Button variant="default" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" loading={cambiar.isPending}>

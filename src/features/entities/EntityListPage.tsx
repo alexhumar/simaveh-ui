@@ -12,8 +12,8 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usePermisos } from '../../auth/AuthContext';
 import { NotFound } from '../../components/NotFound';
 import { ApiErrorAlert, PageLoader } from '../../components/QueryState';
@@ -30,7 +30,7 @@ import {
 import type { EntityRecord } from '../../entities/types';
 import { useEntityList } from './hooks';
 import { useEntityRoute } from './useEntityRoute';
-import { TAMANIOS_PAGINA, useEstadoListado } from './useEstadoListado';
+import { TAMANIOS_PAGINA, estadoDesdeListado, useEstadoListado } from './useEstadoListado';
 
 interface Column {
   name: string;
@@ -69,6 +69,7 @@ export function EntityListPage() {
 
 function EntityList({ definition }: { definition: EntityDefinition }) {
   const navigate = useNavigate();
+  const { search } = useLocation();
   const { puedeCrear } = usePermisos();
   // Busqueda, pagina, filas y orden viven en la URL (ver useEstadoListado); el texto se aplica con debounce.
   const { busqueda, pagina, tam, orden, setBusqueda, setPagina, setTam, alternarOrden } = useEstadoListado(definition);
@@ -88,6 +89,11 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
 
   const total = data?.['@odata.count'] ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / top));
+  // Pagina que ya no existe (URL vieja, o se borro el ultimo registro de la ultima): pasar a la ultima.
+  const fueraDeRango = data !== undefined && total > 0 && pagina > totalPages;
+  useEffect(() => {
+    if (fueraDeRango) setPagina(totalPages, true);
+  }, [fueraDeRango, totalPages, setPagina]);
   const canSearch = searchFieldsOf(definition).length > 0 || definition.key.kind === 'number';
   const sortIndicator = (field: string) => (orden.field === field ? (orden.desc ? ' ▼' : ' ▲') : '');
 
@@ -152,7 +158,7 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
                   <Table.Tr
                     key={String(key)}
                     style={{ cursor: 'pointer' }}
-                    onClick={() => navigate(entityPath(definition.set, key))}
+                    onClick={() => navigate(entityPath(definition.set, key), { state: estadoDesdeListado(search) })}
                   >
                     {columns.map((c, i) => (
                       <Table.Td key={c.name}>
@@ -161,6 +167,7 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
                           <Anchor
                             component={Link}
                             to={entityPath(definition.set, key)}
+                            state={estadoDesdeListado(search)}
                             onClick={(e) => e.stopPropagation()}
                           >
                             {c.render(entity)}

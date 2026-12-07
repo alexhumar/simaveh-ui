@@ -107,7 +107,7 @@ function Cuentas() {
 
       {/* Se montan al abrirse: cada apertura arranca con el formulario limpio. */}
       {(accion?.tipo === 'alta' || accion?.tipo === 'editar') && (
-        <CuentaFormModal opened cuenta={accion.tipo === 'editar' ? accion.cuenta : undefined} onClose={cerrar} />
+        <CuentaFormModal cuenta={accion.tipo === 'editar' ? accion.cuenta : undefined} onClose={cerrar} />
       )}
       {accion?.tipo === 'password' && <RestablecerPasswordModal cuenta={accion.cuenta} onClose={cerrar} />}
       {accion?.tipo === 'borrar' && <BorrarCuentaModal cuenta={accion.cuenta} onClose={cerrar} />}
