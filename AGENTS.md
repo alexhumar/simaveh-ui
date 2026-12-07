@@ -188,6 +188,19 @@ src/
   ```
 - El codigo de la API esta en `C:\Users\alexh\source\repos\simaveh` (tiene su propio AGENTS.md).
 
+## Skills
+
+Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente. En `.claude/skills/<nombre>/SKILL.md` hay solo un puntero con el mismo frontmatter, para que Claude Code los descubra.
+
+| Skill (terceros)              | Cuándo                                                                                                                      |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `vercel-react-best-practices` | Al escribir, revisar o refactorizar componentes React. Las reglas de Next.js y de servidor no aplican: es una SPA con Vite. |
+| `frontend-design`             | Al crear o rediseñar pantallas: dirección visual, tipografía. Respetar Mantine y evitar CSS propio (ver arriba).            |
+| `find-skills`                 | Para buscar e instalar skills nuevos.                                                                                       |
+| `grill-me`                    | Solo a pedido del usuario: entrevista para afinar un plan o un diseño.                                                      |
+
+**Skills de terceros**: se instalan con `npx skills` y quedan registrados (origen y commit) en `skills-lock.json`. El instalador crea `.claude/skills/<nombre>` como junction con ruta absoluta hacia `.agents/skills/<nombre>`. Git no las reconoce como enlaces (`core.symlinks=false`) y las trata como carpetas, así que se commitearía todo el contenido duplicado; además, la ruta absoluta se rompe en otro clon. **Después de instalar o actualizar**, reemplazar la junction por el puntero: borrarla con `cmd /c rmdir .claude\skills\<nombre>` (sin `/s`, para no tocar `.agents`) y crear `.claude/skills/<nombre>/SKILL.md` con el mismo frontmatter que el de `.agents` y el texto de puntero. Ver `grill-me` como ejemplo. No se editan a mano.
+
 ## Reglas para agentes
 
 - **No escribir en la API local** (POST/PUT/PATCH/DELETE) sin permiso explicito del usuario: es su base de datos. Las lecturas (GET) estan permitidas. El login (`POST /auth/login`) no modifica datos y esta permitido, pero no hay que dejar cuentas de prueba creadas sin avisar.
