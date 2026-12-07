@@ -5,22 +5,26 @@ import type { ModeloVehiculo } from './modeloVehiculo';
 import type { Repuesto } from './repuesto';
 
 export interface PeriodicidadMantenimiento {
-  Kilometros?: number;
+  /** @nullable */
+  Kilometros?: number | null;
   /**
    * @minimum -2147483648
    * @maximum 2147483647
+   * @nullable
    */
-  Dias?: number;
+  Dias?: number | null;
   /**
    * @minimum -2147483648
    * @maximum 2147483647
+   * @nullable
    */
-  Meses?: number;
+  Meses?: number | null;
   /**
    * @minimum -2147483648
    * @maximum 2147483647
+   * @nullable
    */
-  Anios?: number;
+  Anios?: number | null;
   EsDefault?: boolean;
   Id?: number;
   ModeloVehiculo?: ModeloVehiculo | null;

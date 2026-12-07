@@ -136,6 +136,7 @@ src/
 - Avisos del layout:
   - Si `debeCambiarPassword` es verdadero (cuenta inicial, alta o restablecimiento por un admin), invita a cambiar la contrasena.
   - Si una cuenta de rol Usuario no tiene persona vinculada, avisa que no va a ver datos propios.
+- Los proximos mantenimientos (`GET /mantenimientos-proximos`, fuera de OData) usan el hook generado `useListProximosMantenimientos`, en `src/features/inicio/ProximosMantenimientosCard.tsx`. La API calcula y ordena; el front solo filtra los que estan al dia. Para conservar una ruta nueva fuera de `/simaveh` hay que sumarla a `keepPath` (`openapi/transform.ts`) y al proxy de `vite.config.ts`.
 - Las cuentas (`/auth/cuentas`) usan los hooks que genera orval (`useListCuentas`, `useCreateCuenta`, `useUpdateCuenta`, `useRestablecerPassword`, `useDeleteCuenta`).
   - La persona vinculada es un `Usuario` del dominio (`usuarioId`).
   - Con rol Usuario es **obligatoria**: se elige una existente o se crea una nueva en el mismo paso (`nuevoUsuario`: nombre, apellido, documento).
@@ -171,7 +172,7 @@ src/
   - Si no alcanza, crear una pagina propia en `src/features/<entidad>/` y registrar una ruta especifica (`/marcas/...`) antes de `:slug` en `src/app/router.tsx`.
   - Reutilizar los hooks de `features/entities/hooks.ts` o los de orval.
 - Hooks genericos (`useEntityList`, `useEntity`, `useNavigationCollection`, `useSaveEntity`, `useDeleteEntity`, `useCollectionReference`): usan `ENTITY_API` (funciones de orval) con query keys en el formato de orval (la URL). Asi `invalidateEntitySet` invalida tanto lo generico como lo generado.
-- Despues de una mutacion: llamar a `invalidateEntitySet` (los hooks genericos ya lo hacen) y mostrar una notificacion (`@mantine/notifications`).
+- Despues de una mutacion: llamar a `invalidateEntitySet` (los hooks genericos ya lo hacen, con `invalidarEscritura`: invalidan tambien los sets que la API modifica como efecto, por ejemplo `Automoviles` al guardar un servicio reparador porque sube su kilometraje, y los proximos mantenimientos) y mostrar una notificacion (`@mantine/notifications`).
 - Errores y carga: usar `PageLoader` y `ApiErrorAlert`, no reinventarlos.
 - UI con componentes de Mantine. Evitar CSS propio salvo que haga falta.
 - Prettier: comillas simples, ancho 120.
@@ -179,13 +180,26 @@ src/
 ## Entorno local
 
 - La API corre en `https://localhost:44340`, con el certificado de desarrollo de ASP.NET (autofirmado).
-- En desarrollo Vite hace de proxy de `/simaveh`, `/version` y `/auth` hacia `VITE_API_PROXY_TARGET`, y `VITE_API_BASE_URL` queda vacio (ver `.env.example`).
+- En desarrollo Vite hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` hacia `VITE_API_PROXY_TARGET`, y `VITE_API_BASE_URL` queda vacio (ver `.env.example`).
 - Para consultar la API directamente hace falta un token:
   ```bash
   TOKEN=$(curl -sk -X POST https://localhost:44340/auth/login -H "Content-Type: application/json" -d '{"usuario":"admin","password":"admin"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
   curl -k -H "Authorization: Bearer $TOKEN" "https://localhost:44340/simaveh/Marcas?\$top=5&\$count=true"
   ```
 - El codigo de la API esta en `C:\Users\alexh\source\repos\simaveh` (tiene su propio AGENTS.md).
+
+## Skills
+
+Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente. En `.claude/skills/<nombre>/SKILL.md` hay solo un puntero con el mismo frontmatter, para que Claude Code los descubra.
+
+| Skill (terceros)              | Cuándo                                                                                                                      |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `vercel-react-best-practices` | Al escribir, revisar o refactorizar componentes React. Las reglas de Next.js y de servidor no aplican: es una SPA con Vite. |
+| `frontend-design`             | Al crear o rediseñar pantallas: dirección visual, tipografía. Respetar Mantine y evitar CSS propio (ver arriba).            |
+| `find-skills`                 | Para buscar e instalar skills nuevos.                                                                                       |
+| `grill-me`                    | Solo a pedido del usuario: entrevista para afinar un plan o un diseño.                                                      |
+
+**Skills de terceros**: se instalan con `npx skills` y quedan registrados (origen y commit) en `skills-lock.json`. El instalador crea `.claude/skills/<nombre>` como junction con ruta absoluta hacia `.agents/skills/<nombre>`. Git no las reconoce como enlaces (`core.symlinks=false`) y las trata como carpetas, así que se commitearía todo el contenido duplicado; además, la ruta absoluta se rompe en otro clon. **Después de instalar o actualizar**, reemplazar la junction por el puntero: borrarla con `cmd /c rmdir .claude\skills\<nombre>` (sin `/s`, para no tocar `.agents`) y crear `.claude/skills/<nombre>/SKILL.md` con el mismo frontmatter que el de `.agents` y el texto de puntero. Ver `grill-me` como ejemplo. No se editan a mano.
 
 ## Reglas para agentes
 
@@ -197,7 +211,7 @@ src/
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.5.1** (correcciones de la revision general sobre la 0.5.0; requiere la API 0.10.0 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.6.0** (proximos mantenimientos en el inicio; requiere la API 0.12.0 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.

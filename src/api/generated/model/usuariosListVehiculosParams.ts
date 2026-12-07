@@ -25,4 +25,6 @@ export type UsuariosListVehiculosParams = {
   $orderby?: string[];
   /** Select properties to be returned */
   $select?: string[];
+  /** Expand related entities */
+  $expand?: string[];
 };

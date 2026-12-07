@@ -22,6 +22,7 @@ export * from './periodicidades-mantenimiento/periodicidades-mantenimiento';
 export * from './piezas/piezas';
 export * from './presiones-neumatico/presiones-neumatico';
 export * from './provincias/provincias';
+export * from './proximos-mantenimientos/proximos-mantenimientos';
 export * from './reparadores/reparadores';
 export * from './repuestos/repuestos';
 export * from './servicios-reparadores/servicios-reparadores';

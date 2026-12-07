@@ -78,6 +78,7 @@ function getResponseSchemaRef(pathItem: Json, spec: Json): string | undefined {
 function keepPath(path: string, pathItem: Json, spec: Json): boolean {
   if (path === '/version') return true;
   if (path.startsWith('/auth/')) return true; // sesion y administracion de cuentas
+  if (path === '/mantenimientos-proximos') return true; // avisos del panel de inicio (no es OData)
   if (!path.startsWith(API_ROOT)) return false;
   const rest = path.slice(API_ROOT.length);
   if (!rest || rest.startsWith('$')) return false; // documento de servicio, $metadata

@@ -1,8 +1,9 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { httpClient } from '../../api/http';
 import { addReference, crearDesdePadre, removeReference, setReference } from '../../api/references';
 import type { EntitySet } from '../../api/generated/entities';
 import { ENTITY_API } from '../../api/generated/entity-api';
+import { getListProximosMantenimientosQueryKey } from '../../api/generated/endpoints/proximos-mantenimientos/proximos-mantenimientos';
 import { ENTITIES, formatKey } from '../../entities/registry';
 import type { EntityKey, EntityRecord, ODataCollection, ODataListParams } from '../../entities/types';
 import { invalidateEntitySet } from '../../lib/odata';
@@ -13,6 +14,26 @@ import { invalidateEntitySet } from '../../lib/odata';
  * por igual lo generado y lo generico.
  */
 const entityApi = (set: EntitySet) => ENTITY_API[set];
+
+/**
+ * Sets que la API modifica como efecto de escribir otro: guardar un servicio reparador sube el kilometraje de su
+ * automovil (aunque no se haya tocado la relacion), asi que hay que volver a leer los automoviles.
+ */
+const INVALIDACIONES_DERIVADAS: Partial<Record<EntitySet, EntitySet[]>> = {
+  ServiciosReparadores: ['Automoviles'],
+};
+
+/**
+ * Invalida los sets escritos, los que la API modifica por efecto de esos (INVALIDACIONES_DERIVADAS) y los proximos
+ * mantenimientos del inicio, que dependen de vehiculos, servicios, mantenimientos, repuestos, kits y periodicidades.
+ */
+function invalidarEscritura(queryClient: QueryClient, sets: EntitySet[]) {
+  const todos = new Set(sets.flatMap((s) => [s, ...(INVALIDACIONES_DERIVADAS[s] ?? [])]));
+  return Promise.all([
+    ...[...todos].map((s) => invalidateEntitySet(queryClient, s)),
+    queryClient.invalidateQueries({ queryKey: getListProximosMantenimientosQueryKey() }),
+  ]);
+}
 
 /** Segmento OData de una entidad: `Marcas(1)`, `Monedas('ARS')`. */
 export const entityUrl = (set: EntitySet, key: EntityKey) => `${set}(${formatKey(ENTITIES[set], key)})`;
@@ -47,7 +68,7 @@ export function useDeleteEntity(set: EntitySet) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (key: EntityKey) => entityApi(set).remove(key),
-    onSuccess: () => invalidateEntitySet(queryClient, set),
+    onSuccess: () => invalidarEscritura(queryClient, [set]),
   });
 }
 
@@ -118,10 +139,10 @@ export function useSaveEntity(set: EntitySet) {
       return savedKey!;
     },
     onSettled: async (_data, _error, variables) => {
-      await Promise.all([
-        invalidateEntitySet(queryClient, set),
-        ...variables.references.map((r) => invalidateEntitySet(queryClient, r.targetSet)),
-        ...(variables.crearDesde ? [invalidateEntitySet(queryClient, variables.crearDesde.setPadre)] : []),
+      await invalidarEscritura(queryClient, [
+        set,
+        ...variables.references.map((r) => r.targetSet),
+        ...(variables.crearDesde ? [variables.crearDesde.setPadre] : []),
       ]);
     },
   });
@@ -130,8 +151,7 @@ export function useSaveEntity(set: EntitySet) {
 /** Agregar / quitar elementos de una navegacion de coleccion. */
 export function useCollectionReference(set: EntitySet, key: EntityKey, navigation: string) {
   const queryClient = useQueryClient();
-  const invalidate = (targetSet: EntitySet) =>
-    Promise.all([invalidateEntitySet(queryClient, set), invalidateEntitySet(queryClient, targetSet)]);
+  const invalidate = (targetSet: EntitySet) => invalidarEscritura(queryClient, [set, targetSet]);
 
   const add = useMutation({
     mutationFn: ({ targetSet, targetKey }: { targetSet: EntitySet; targetKey: EntityKey }) =>
