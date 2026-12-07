@@ -27,7 +27,7 @@ Antes de generar, el contrato se ajusta, sin modificar el archivo:
 - Las claves de texto se entrecomillan en la URL: `Monedas('{Id}')`.
 - Las relaciones opcionales quedan tipadas como `Moneda | null`.
 - Se declaran `@odata.count` y `@odata.nextLink` en las respuestas de colecciones.
-- Se conservan las rutas de `/auth` (sesión y cuentas).
+- Se conservan las rutas de `/auth` (sesión y cuentas) y `/mantenimientos-proximos` (avisos del inicio, hook `useListProximosMantenimientos`). Una ruta nueva fuera de `/simaveh` hay que agregarla en `keepPath` (`openapi/transform.ts`); si no, el transform la descarta.
 
 ## Metadata de entidades
 
@@ -50,6 +50,6 @@ Además del cliente, se genera la metadata con la que se arman las pantallas gen
 
 ## Conexión con la API
 
-- **Desarrollo**: el servidor de Vite (`http://localhost:5173`) hace de proxy de `/simaveh`, `/version` y `/auth` hacia la API (`VITE_API_PROXY_TARGET`, por defecto `https://localhost:44340`). Así se evitan los problemas de CORS y del certificado autofirmado.
+- **Desarrollo**: el servidor de Vite (`http://localhost:5173`) hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` hacia la API (`VITE_API_PROXY_TARGET`, por defecto `https://localhost:44340`). Así se evitan los problemas de CORS y del certificado autofirmado.
 - **Producción**: `VITE_API_BASE_URL` indica la URL de la API. **Sin definir**: dónde y cómo se publica el front, y la configuración de CORS de la API ([pendientes](pendientes.md)).
 - Las relaciones (`$ref`) necesitan la URL absoluta de la entidad relacionada. Se arma con la raíz del servicio que informa la propia API, no con la del proxy.

@@ -41,6 +41,7 @@ export default defineConfig(({ mode }) => {
         '/simaveh': proxy,
         '/version': proxy,
         '/auth': proxy,
+        '/mantenimientos-proximos': proxy,
       },
     },
   };

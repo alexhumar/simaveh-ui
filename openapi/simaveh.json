@@ -3,7 +3,7 @@
   "info": {
     "title": "SiMaVeh API",
     "description": "API REST OData de SiMaVeh para la administracion y el registro de mantenimientos vehiculares.\n\n- El contrato OData completo (CSDL) esta en `GET /simaveh/$metadata`.\n- Las colecciones admiten las opciones de consulta de OData indicadas en cada operacion ($filter, $select, $orderby, $top, $skip, $count y, donde corresponde, $expand).\n- Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.\n- Las operaciones `$ref` reciben en el cuerpo `{\"@odata.id\": \"<url de la entidad relacionada>\"}` y responden 501 si la navegacion no admite referencias en ese recurso.\n- Los errores de validacion se devuelven con 400 y una lista de mensajes.\n- Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).",
-    "version": "0.10.0"
+    "version": "0.12.0"
   },
   "servers": [
     {
@@ -10828,6 +10828,20 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "name": "$expand",
+            "in": "query",
+            "description": "Expand related entities",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "uniqueItems": true,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         ],
         "responses": {
@@ -17317,7 +17331,8 @@
                   "properties": {
                     "value": {
                       "type": "integer",
-                      "format": "int32"
+                      "format": "int32",
+                      "nullable": true
                     }
                   }
                 }
@@ -17413,7 +17428,8 @@
                   "properties": {
                     "value": {
                       "type": "integer",
-                      "format": "int32"
+                      "format": "int32",
+                      "nullable": true
                     }
                   }
                 }
@@ -17604,7 +17620,8 @@
                   "properties": {
                     "value": {
                       "type": "number",
-                      "format": "int64"
+                      "format": "int64",
+                      "nullable": true
                     }
                   }
                 }
@@ -17700,7 +17717,8 @@
                   "properties": {
                     "value": {
                       "type": "integer",
-                      "format": "int32"
+                      "format": "int32",
+                      "nullable": true
                     }
                   }
                 }
@@ -24500,6 +24518,20 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "name": "$expand",
+            "in": "query",
+            "description": "Expand related entities",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "uniqueItems": true,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         ],
         "responses": {
@@ -25231,6 +25263,20 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "uniqueItems": true,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "$expand",
+            "in": "query",
+            "description": "Expand related entities",
             "style": "form",
             "explode": false,
             "schema": {
@@ -30180,6 +30226,20 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "name": "$expand",
+            "in": "query",
+            "description": "Expand related entities",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "uniqueItems": true,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         ],
         "responses": {
@@ -30499,6 +30559,16 @@
           },
           "401": {
             "description": "Credenciales invalidas o cuenta bloqueada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiados intentos desde la misma IP: esperar lo que indica Retry-After.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30904,6 +30974,53 @@
         ],
         "x-simaveh-roles": [
           "Administrador"
+        ]
+      }
+    },
+    "/mantenimientos-proximos": {
+      "get": {
+        "tags": [
+          "ProximosMantenimientos"
+        ],
+        "summary": "Proximos mantenimientos de los vehiculos de la cuenta (el Administrador ve los de todos), ordenados por urgencia.",
+        "description": "Se calculan en el momento a partir del kilometraje, los reemplazos hechos y la periodicidad de cada repuesto: vence por kilometros o por tiempo, lo que ocurra primero. Ver specs/02-dominio/mantenimiento.md.",
+        "operationId": "ProximosMantenimientos.ListProximosMantenimientos",
+        "parameters": [
+          {
+            "name": "vehiculoId",
+            "in": "query",
+            "description": "Solo los proximos mantenimientos de este vehiculo.",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proximos mantenimientos: primero los vencidos, despues los proximos y al final los que estan al dia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProximoMantenimiento"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token o no es valido (sesion vencida o cuenta modificada)."
+          },
+          "404": {
+            "description": "No existe el vehiculo o no es de la cuenta."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
         ]
       }
     }
@@ -31628,25 +31745,29 @@
         "properties": {
           "Kilometros": {
             "type": "number",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "Dias": {
             "maximum": 2147483647,
             "minimum": -2147483648,
             "type": "number",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
           },
           "Meses": {
             "maximum": 2147483647,
             "minimum": -2147483648,
             "type": "number",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
           },
           "Anios": {
             "maximum": 2147483647,
             "minimum": -2147483648,
             "type": "number",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
           },
           "EsDefault": {
             "type": "boolean"
@@ -32905,6 +33026,97 @@
         "properties": {
           "password": {
             "type": "string"
+          }
+        }
+      },
+      "EstadoProximoMantenimiento": {
+        "enum": [
+          "Vencido",
+          "Proximo",
+          "AlDia"
+        ],
+        "type": "string",
+        "description": "Vencido: se alcanzo el kilometraje o la fecha de vencimiento. Proximo: faltan pocos kilometros o dias. AlDia: todavia falta."
+      },
+      "ProximoMantenimiento": {
+        "required": [
+          "vehiculoId",
+          "vehiculo",
+          "repuestoId",
+          "repuesto",
+          "estado",
+          "kilometrajeActual",
+          "sinHistorial"
+        ],
+        "type": "object",
+        "properties": {
+          "vehiculoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vehiculo": {
+            "type": "string",
+            "description": "Patente del vehiculo."
+          },
+          "repuestoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "repuesto": {
+            "type": "string",
+            "description": "Codigo identificador del repuesto."
+          },
+          "targetMantenimiento": {
+            "type": "string",
+            "description": "Lo que se mantiene (pieza, aceite o fluido).",
+            "nullable": true
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoProximoMantenimiento"
+          },
+          "kilometrajeActual": {
+            "type": "number",
+            "description": "Mayor kilometraje conocido: el del vehiculo o el de sus servicios.",
+            "format": "decimal"
+          },
+          "sinHistorial": {
+            "type": "boolean",
+            "description": "Nunca se reemplazo: se cuenta desde 0 km y el 1/1 del anio de fabricacion."
+          },
+          "kilometrajeUltimoReemplazo": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "fechaUltimoReemplazo": {
+            "type": "string",
+            "description": "Fecha de fin del servicio del ultimo reemplazo.",
+            "format": "date",
+            "nullable": true
+          },
+          "kilometrajeVencimiento": {
+            "type": "number",
+            "description": "Vacio si la periodicidad no tiene kilometros.",
+            "format": "decimal",
+            "nullable": true
+          },
+          "fechaVencimiento": {
+            "type": "string",
+            "description": "Vacia si la periodicidad no tiene plazo de tiempo.",
+            "format": "date",
+            "nullable": true
+          },
+          "kilometrosRestantes": {
+            "type": "number",
+            "description": "Negativo si ya vencio.",
+            "format": "decimal",
+            "nullable": true
+          },
+          "diasRestantes": {
+            "type": "integer",
+            "description": "Negativo si ya vencio.",
+            "format": "int32",
+            "nullable": true
           }
         }
       }

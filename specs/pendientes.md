@@ -19,4 +19,5 @@ Lo que está sin definir, sin probar o se sabe que no funciona como debería en 
 ## Sin definir
 
 - **Tests automatizados**: no hay. Si se agregan, Vitest y Testing Library.
-- **Publicación**: dónde se publica el front, con qué URL de API y con qué CORS.
+- **Publicación**: dónde se publica el front, con qué URL de API y con qué CORS. El servidor que publique el front tiene que reenviar a la API también `/mantenimientos-proximos`, además de `/simaveh`, `/version` y `/auth`.
+- **Próximos mantenimientos**: si el Administrador necesita filtrar la lista del inicio (por vehículo o por estado) cuando tenga muchos vehículos, y si hace falta una vista por vehículo en el detalle del automóvil (la API ya acepta `vehiculoId`).

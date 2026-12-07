@@ -1146,26 +1146,26 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Kilometros",
-        "nullable": false,
+        "nullable": true,
         "kind": "integer"
       },
       {
         "name": "Dias",
-        "nullable": false,
+        "nullable": true,
         "kind": "integer",
         "min": -2147483648,
         "max": 2147483647
       },
       {
         "name": "Meses",
-        "nullable": false,
+        "nullable": true,
         "kind": "integer",
         "min": -2147483648,
         "max": 2147483647
       },
       {
         "name": "Anios",
-        "nullable": false,
+        "nullable": true,
         "kind": "integer",
         "min": -2147483648,
         "max": 2147483647
