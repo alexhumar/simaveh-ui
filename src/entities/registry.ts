@@ -28,8 +28,7 @@ const tieneAlguno = (permitidos: readonly string[], roles: readonly string[]) =>
   permitidos.some((r) => roles.includes(r));
 
 /** Puede crear con POST /Set. */
-export const puedeCrearSuelto = (definition: EntityMeta, roles: readonly string[]) =>
-  tieneAlguno(definition.rolesAlta, roles);
+const puedeCrearSuelto = (definition: EntityMeta, roles: readonly string[]) => tieneAlguno(definition.rolesAlta, roles);
 
 /**
  * Alta desde el padre que corresponde usar: solo cuando no puede crear suelto pero si a traves de un padre
@@ -92,7 +91,7 @@ export function searchFilter(definition: EntityDefinition, text: string): string
   const clauses = searchFieldsOf(definition)
     .map((field) => containsFilter(field, term))
     .filter(Boolean);
-  if (definition.key.kind === 'number' && /^\d+$/.test(term)) clauses.push(`Id eq ${term}`);
+  if (definition.key.kind === 'number' && /^\d+$/.test(term)) clauses.push(`${definition.key.name} eq ${term}`);
   return clauses.length ? clauses.map((c) => `(${c})`).join(' or ') : 'false';
 }
 
@@ -137,7 +136,6 @@ const WORDS: Record<string, string> = {
   Camion: 'Camión',
   Reparacion: 'Reparación',
   Kilometros: 'Kilómetros',
-  Periodicidad: 'Periodicidad',
 };
 
 /** `NumeroDocumento` -> `Número documento`. */

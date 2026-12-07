@@ -33,8 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Otra pestaña cerro sesion: se cierra aca. Inicio sesion (o la renovo): se lee la cuenta con el token nuevo.
     const dejarDeEscuchar = escucharOtrasPestanas((sesion) => {
       if (!sesion) {
-        queryClient.clear();
-        setCuenta(null);
+        cerrarSesion();
         return;
       }
       me()

@@ -16,7 +16,7 @@ import { DateTimePicker } from '@mantine/dates';
 import { notifications } from '@mantine/notifications';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
-import { Controller, useForm, type Resolver } from 'react-hook-form';
+import { Controller, useForm, type Control, type Resolver } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import type { EntitySet } from '../../api/generated/entities';
@@ -244,7 +244,7 @@ function EntityFormBody({
                     if (esPadre) setFaltaPadre(false);
                   }}
                   withAsterisk={esPadre}
-                  error={esPadre && faltaPadre ? 'Campo obligatorio.' : undefined}
+                  error={esPadre && faltaPadre ? REQUIRED : undefined}
                   // La API no permite quitar una relacion simple ya asignada (no hay DELETE $ref).
                   clearable={!initialNavs[n.name] && !esPadre}
                 />
@@ -274,15 +274,7 @@ function EntityFormBody({
   );
 }
 
-function FieldInput({
-  field,
-  control,
-  isKey,
-}: {
-  field: FieldMeta;
-  control: ReturnType<typeof useForm<FormValues>>['control'];
-  isKey: boolean;
-}) {
+function FieldInput({ field, control, isKey }: { field: FieldMeta; control: Control<FormValues>; isKey: boolean }) {
   const label = fieldLabel(field.name);
   const required = isKey || (!field.nullable && field.kind !== 'boolean');
 

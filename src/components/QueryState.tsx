@@ -11,7 +11,7 @@ export function PageLoader() {
 
 export function ApiErrorAlert({
   error,
-  title = 'No se pudo completar la operacion',
+  title = 'No se pudo completar la operación',
 }: {
   error: unknown;
   title?: string;

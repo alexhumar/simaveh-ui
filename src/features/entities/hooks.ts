@@ -17,12 +17,11 @@ const entityApi = (set: EntitySet) => ENTITY_API[set];
 /** Segmento OData de una entidad: `Marcas(1)`, `Monedas('ARS')`. */
 export const entityUrl = (set: EntitySet, key: EntityKey) => `${set}(${formatKey(ENTITIES[set], key)})`;
 
-export function useEntityList(set: EntitySet, params: ODataListParams, options?: { enabled?: boolean }) {
+export function useEntityList(set: EntitySet, params: ODataListParams) {
   return useQuery({
     queryKey: [`/simaveh/${set}`, params],
     queryFn: ({ signal }) => entityApi(set).list(params, undefined, signal),
     placeholderData: keepPreviousData,
-    enabled: options?.enabled,
   });
 }
 

@@ -5,7 +5,7 @@ Especificación funcional del **front de SiMaVeh**: qué pantallas hay, cómo se
 - El **dominio y la API** (entidades, reglas de validación, permisos, cuentas, datos iniciales) se especifican en el repositorio de la API: `simaveh/specs/` ([en GitHub](https://github.com/alexhumar/simaveh/tree/main/specs), o en la copia local `../simaveh/specs/` si los dos repositorios están clonados uno al lado del otro). Estas specs remiten allá en lugar de repetirlo.
 - El **cómo** está implementado (estructura, hooks, comandos) está en [AGENTS.md](../AGENTS.md).
 
-Versión vigente: **UI 0.5.0**. Requiere la **API 0.10.0** o posterior (ver [historial](11-versionado.md)).
+Versión vigente: **UI 0.5.1**. Requiere la **API 0.10.0** o posterior (ver [historial](11-versionado.md)).
 
 ## Índice
 
