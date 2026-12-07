@@ -2,6 +2,14 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-07 — Próximos mantenimientos en el inicio (UI 0.6.0)
+
+- **Los avisos van en el panel de inicio** (pedido del usuario), en una tarjeta propia arriba de los totales. Las reglas del cálculo son de dominio y están en `simaveh/specs/decisiones.md`.
+- **Solo vencidos y próximos**: la API también devuelve los que están al día, pero en el inicio serían ruido. Quedan disponibles para una vista por vehículo más adelante.
+- **El front no calcula nada**: muestra lo que devuelve la API, en su orden. Así la regla vive en un solo lugar.
+- **Datos derivados al día**: la API sube el kilometraje del automóvil al guardar un servicio reparador (decisión de dominio en `simaveh/specs/decisiones.md`). Por eso, guardar un servicio también vuelve a leer los automóviles, aunque no se haya cambiado la relación. Además, cualquier escritura del CRUD genérico vuelve a calcular los próximos mantenimientos. Se resuelve en un solo lugar (`invalidarEscritura` en `features/entities/hooks.ts`), con un mapa de los sets que la API modifica como efecto de otros.
+- **Sin paginación**: la lista tiene alto máximo con desplazamiento. Para un Usuario son pocos elementos; para el Administrador puede ser larga, y queda [pendiente](pendientes.md) si hace falta filtrar.
+
 ## 2026-12-04 — Etapa 2 de roles (UI 0.5.0)
 
 - **Alta desde el padre en el formulario genérico**. Si la cuenta no puede crear suelto pero sí a través de un padre, la relación con el padre se vuelve obligatoria y el alta va por el padre. No se hicieron pantallas especiales para el Usuario.
