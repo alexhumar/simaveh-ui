@@ -44,37 +44,39 @@ export function CambiarPasswordModal({ onClose }: { onClose: () => void }) {
   );
 
   return (
-    <Modal opened onClose={onClose} title="Cambiar contraseña" centered>
-      <Stack component="form" onSubmit={onSubmit}>
-        <PasswordInput
-          label="Contraseña actual"
-          autoComplete="current-password"
-          {...form.register('passwordActual')}
-          error={form.formState.errors.passwordActual?.message}
-        />
-        <PasswordInput
-          label="Contraseña nueva"
-          description={POLITICA_PASSWORD}
-          autoComplete="new-password"
-          {...form.register('passwordNueva')}
-          error={form.formState.errors.passwordNueva?.message}
-        />
-        <PasswordInput
-          label="Repetir contraseña nueva"
-          autoComplete="new-password"
-          {...form.register('confirmacion')}
-          error={form.formState.errors.confirmacion?.message}
-        />
-        {cambiar.error && <ApiErrorAlert error={cambiar.error} title="No se pudo cambiar la contraseña" />}
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button type="submit" loading={cambiar.isPending}>
-            Guardar
-          </Button>
-        </Group>
-      </Stack>
+    <Modal opened onClose={onClose} title="Cambiar contraseña">
+      <form onSubmit={onSubmit} noValidate>
+        <Stack>
+          <PasswordInput
+            label="Contraseña actual"
+            autoComplete="current-password"
+            {...form.register('passwordActual')}
+            error={form.formState.errors.passwordActual?.message}
+          />
+          <PasswordInput
+            label="Contraseña nueva"
+            description={POLITICA_PASSWORD}
+            autoComplete="new-password"
+            {...form.register('passwordNueva')}
+            error={form.formState.errors.passwordNueva?.message}
+          />
+          <PasswordInput
+            label="Repetir contraseña nueva"
+            autoComplete="new-password"
+            {...form.register('confirmacion')}
+            error={form.formState.errors.confirmacion?.message}
+          />
+          {cambiar.error && <ApiErrorAlert error={cambiar.error} title="No se pudo cambiar la contraseña" />}
+          <Group justify="flex-end">
+            <Button variant="default" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={cambiar.isPending}>
+              Guardar
+            </Button>
+          </Group>
+        </Stack>
+      </form>
     </Modal>
   );
 }

@@ -8,14 +8,19 @@ import {
   Table,
   Text,
   TextInput,
-  Title,
   UnstyledButton,
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { useEffect, useMemo } from 'react';
+import IconChevronDown from '@tabler/icons-react/icons/IconChevronDown';
+import IconChevronUp from '@tabler/icons-react/icons/IconChevronUp';
+import IconPlus from '@tabler/icons-react/icons/IconPlus';
+import IconSearch from '@tabler/icons-react/icons/IconSearch';
+import IconSelector from '@tabler/icons-react/icons/IconSelector';
+import { useEffect, useEffectEvent, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usePermisos } from '../../auth/AuthContext';
 import { NotFound } from '../../components/NotFound';
+import { PageHeader } from '../../components/PageHeader';
 import { ApiErrorAlert, PageLoader } from '../../components/QueryState';
 import {
   displayEntity,
@@ -25,6 +30,7 @@ import {
   keyOf,
   searchFieldsOf,
   searchFilter,
+  textoNuevo,
   type EntityDefinition,
 } from '../../entities/registry';
 import type { EntityRecord } from '../../entities/types';
@@ -91,27 +97,34 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
   const totalPages = Math.max(1, Math.ceil(total / top));
   // Pagina que ya no existe (URL vieja, o se borro el ultimo registro de la ultima): pasar a la ultima.
   const fueraDeRango = data !== undefined && total > 0 && pagina > totalPages;
+  // Efecto de evento: setPagina cambia en cada render y no tiene que volver a disparar el efecto.
+  const irAUltimaPagina = useEffectEvent(() => setPagina(totalPages, true));
   useEffect(() => {
-    if (fueraDeRango) setPagina(totalPages, true);
-  }, [fueraDeRango, totalPages, setPagina]);
-  const canSearch = searchFieldsOf(definition).length > 0 || definition.key.kind === 'number';
-  const sortIndicator = (field: string) => (orden.field === field ? (orden.desc ? ' ▼' : ' ▲') : '');
+    if (fueraDeRango) irAUltimaPagina();
+  }, [fueraDeRango, totalPages]);
+  const hayCamposDeTexto = searchFieldsOf(definition).length > 0;
+  const canSearch = hayCamposDeTexto || definition.key.kind === 'number';
+  const puedeCrearEntidad = puedeCrear(definition.set);
+  const rutaNueva = `${entityPath(definition.set)}/nueva`;
 
   return (
     <Stack>
-      <Group justify="space-between">
-        <Title order={2}>{definition.plural}</Title>
-        {puedeCrear(definition.set) && (
-          <Button component={Link} to={`${entityPath(definition.set)}/nueva`}>
-            {definition.femenino ? 'Nueva' : 'Nuevo'} {definition.singular.toLowerCase()}
-          </Button>
-        )}
-      </Group>
+      <PageHeader
+        title={definition.plural}
+        actions={
+          puedeCrearEntidad && (
+            <Button component={Link} to={rutaNueva} leftSection={<IconPlus size={18} aria-hidden="true" />}>
+              {textoNuevo(definition)}
+            </Button>
+          )
+        }
+      />
 
       <Group>
         {canSearch && (
           <TextInput
-            placeholder={searchFieldsOf(definition).length ? 'Buscar...' : 'Buscar por Id...'}
+            placeholder={hayCamposDeTexto ? 'Buscar...' : 'Buscar por Id...'}
+            leftSection={<IconSearch size={16} aria-hidden="true" />}
             value={busqueda}
             onChange={(e) => setBusqueda(e.currentTarget.value)}
             aria-label={`Buscar ${definition.plural.toLowerCase()}`}
@@ -137,18 +150,28 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
           <Table striped highlightOnHover style={{ opacity: isFetching ? 0.6 : 1 }}>
             <Table.Thead>
               <Table.Tr>
-                {columns.map((c) => (
-                  <Table.Th key={c.name}>
-                    {c.sortable ? (
-                      <UnstyledButton fw={700} fz="sm" onClick={() => alternarOrden(c.name)}>
-                        {c.label}
-                        {sortIndicator(c.name)}
-                      </UnstyledButton>
-                    ) : (
-                      c.label
-                    )}
-                  </Table.Th>
-                ))}
+                {columns.map((c) => {
+                  const ordenada = orden.field === c.name;
+                  return (
+                    <Table.Th
+                      key={c.name}
+                      aria-sort={
+                        c.sortable ? (ordenada ? (orden.desc ? 'descending' : 'ascending') : 'none') : undefined
+                      }
+                    >
+                      {c.sortable ? (
+                        <UnstyledButton fw={700} fz="sm" onClick={() => alternarOrden(c.name)}>
+                          <Group gap={4} wrap="nowrap">
+                            {c.label}
+                            <IconoOrden ordenada={ordenada} desc={orden.desc} />
+                          </Group>
+                        </UnstyledButton>
+                      ) : (
+                        c.label
+                      )}
+                    </Table.Th>
+                  );
+                })}
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -183,9 +206,21 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
               {data?.value?.length === 0 && (
                 <Table.Tr>
                   <Table.Td colSpan={columns.length}>
-                    <Text c="dimmed" ta="center" py="md">
-                      {busqueda ? 'No hay resultados para la búsqueda.' : 'Todavía no hay registros.'}
-                    </Text>
+                    <Stack align="center" gap="sm" py="md">
+                      <Text c="dimmed">
+                        {busqueda ? 'No hay resultados para la búsqueda.' : 'Todavía no hay registros.'}
+                      </Text>
+                      {!busqueda && puedeCrearEntidad && (
+                        <Button
+                          component={Link}
+                          to={rutaNueva}
+                          variant="light"
+                          leftSection={<IconPlus size={18} aria-hidden="true" />}
+                        >
+                          {textoNuevo(definition)}
+                        </Button>
+                      )}
+                    </Stack>
                   </Table.Td>
                 </Table.Tr>
               )}
@@ -202,4 +237,10 @@ function EntityList({ definition }: { definition: EntityDefinition }) {
       </Group>
     </Stack>
   );
+}
+
+/** Indicador de orden de una columna: flecha si esta ordenada, o un selector tenue si se puede ordenar. */
+function IconoOrden({ ordenada, desc }: { ordenada: boolean; desc: boolean }) {
+  if (!ordenada) return <IconSelector size={14} opacity={0.45} aria-hidden="true" />;
+  return desc ? <IconChevronDown size={14} aria-hidden="true" /> : <IconChevronUp size={14} aria-hidden="true" />;
 }

@@ -31,6 +31,7 @@ export default defineConfig(({ mode }) => {
               { name: 'tanstack', test: /node_modules[\\/]@tanstack[\\/]/ },
               { name: 'formularios', test: /node_modules[\\/](zod|react-hook-form|@hookform)[\\/]/ },
               { name: 'utilidades', test: /node_modules[\\/](axios|dayjs)[\\/]/ },
+              { name: 'iconos', test: /node_modules[\\/]@tabler[\\/]/ },
             ],
           },
         },

@@ -4,8 +4,9 @@ Pantalla `/:slug/:id`, común a las 33 entidades.
 
 ## Encabezado
 
-- Arriba, el nombre de la entidad en singular ("Grupo de modelo"). Como título, el texto que la representa ([09](09-presentacion-por-entidad.md#representación-de-una-entidad)), ej. "206".
-- Botones:
+- Arriba, las migas: el nombre de la entidad en plural ("Grupos de modelo"), con link al listado (con su búsqueda y página si se venía de ahí).
+- Como título, el texto que la representa ([09](09-presentacion-por-entidad.md#representación-de-una-entidad)), ej. "206". En un automóvil, la patente como placa ([09](09-presentacion-por-entidad.md#patente-como-placa)).
+- Botones, con ícono:
   - **Volver**: al listado, con su búsqueda y página si se venía de ahí.
   - **Editar**: si la cuenta puede modificar.
   - **Eliminar**: si puede borrar.

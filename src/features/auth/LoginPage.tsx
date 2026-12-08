@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Card, Center, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Button, Card, Center, Group, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { useAuth } from '../../auth/AuthContext';
 import { ColorSchemeToggle } from '../../components/ColorSchemeToggle';
+import { Logo } from '../../components/Logo';
 import { ApiErrorAlert } from '../../components/QueryState';
 
 const loginSchema = z.object({
@@ -42,14 +43,19 @@ export function LoginPage() {
       <div style={{ position: 'absolute', top: 16, right: 16 }}>
         <ColorSchemeToggle />
       </div>
-      <Card withBorder shadow="sm" w={380} p="xl" component="form" onSubmit={onSubmit} noValidate>
+      <Card shadow="sm" w={380} maw="100%" p="xl" component="form" onSubmit={onSubmit} noValidate>
         <Stack>
-          <div>
-            <Title order={2}>SiMaVeh</Title>
-            <Text size="sm" c="dimmed">
-              Registro de mantenimientos vehiculares
-            </Text>
-          </div>
+          <Group gap="sm" wrap="nowrap">
+            <Logo size={44} />
+            <div>
+              <Title order={2} fw={700}>
+                SiMaVeh
+              </Title>
+              <Text size="sm" c="dimmed">
+                Registro de mantenimientos vehiculares
+              </Text>
+            </div>
+          </Group>
           <TextInput
             label="Usuario"
             autoComplete="username"

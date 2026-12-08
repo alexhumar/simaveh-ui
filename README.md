@@ -66,4 +66,4 @@ Para cambiar como se muestra una entidad, editar `src/entities/config.ts`. Mas d
 
 ## Scripts
 
-`dev`, `build`, `preview`, `typecheck`, `lint` (oxlint), `format` (prettier), `api:sync`, `api:gen`.
+`dev`, `build`, `preview`, `typecheck`, `lint` (oxlint), `test` (vitest), `format` (prettier), `api:sync`, `api:gen`.

@@ -34,7 +34,8 @@ axiosInstance.interceptors.response.use(undefined, (error: AxiosError) => {
   return Promise.reject(error);
 });
 
-function serializeODataParams(params: Record<string, unknown>): string {
+/** Serializa los parametros: las listas separadas por coma y sin los vacios (`undefined`, `null`, `''` o lista vacia). */
+export function serializeODataParams(params: Record<string, unknown>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === null || value === '') continue;

@@ -2,6 +2,19 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-07 — Revisión de calidad y estética propia (UI 0.7.0)
+
+Revisión con los skills `vercel-react-best-practices` y `frontend-design`. No cambian la funcionalidad, los permisos, las rutas ni los flujos.
+
+- **Estética "señalética vial"** (elegida por el usuario): tipografía Barlow, color principal azul petróleo y un logo propio, que reemplaza al favicon de Vite. Todo con el tema de Mantine, sin hojas de estilo propias.
+- **La patente como placa Mercosur** (elegida por el usuario). Es el único elemento "de marca", para que el resto quede sobrio. Se activa por entidad desde `config.ts` (`tituloComo`).
+- **Íconos de Tabler** (`@tabler/icons-react`, elegidos por el usuario; es el set que recomienda Mantine). Se importan de a uno (`@tabler/icons-react/icons/IconX`), no desde el índice del paquete, y van en un chunk propio.
+- **Migas de pan** en el detalle y el formulario. Reemplazan el singular que iba arriba del título del detalle. El botón "Volver" se mantiene.
+- **Vitest para la lógica pura** (elegido por el usuario): textos, búsqueda, claves, errores de la API, serialización OData, estado del listado y patentes. Los tests de componentes quedan [pendientes](pendientes.md).
+- **Los `PUT $ref` del guardado siguen en serie**. En paralelo serían más rápidos, pero las escrituras todavía no se probaron contra la API real. En serie se conservan el orden y el reporte de lo que falló.
+- **Las personas vinculadas de Cuentas se piden por tanda** (`Id eq 1 or Id eq 2 …`, de a 25, el límite de la API por respuesta), en lugar de un pedido por cuenta.
+- **El modelo generado se importa por archivo**, no desde `model/index.ts`. El índice arrastra los ~260 módulos del modelo al dev server.
+
 ## 2026-12-07 — Próximos mantenimientos en el inicio (UI 0.6.0)
 
 - **Los avisos van en el panel de inicio** (pedido del usuario), en una tarjeta propia arriba de los totales. Las reglas del cálculo son de dominio y están en `simaveh/specs/decisiones.md`.
