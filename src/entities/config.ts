@@ -16,6 +16,8 @@ export interface EntityConfig {
   searchFields?: string[];
   /** Orden inicial del listado (por defecto: el primer campo a mostrar, o Id). */
   defaultSort?: string;
+  /** Presentacion especial del titulo del detalle: `patente` lo muestra como una placa. */
+  tituloComo?: 'patente';
 }
 
 export const MENU_GROUPS = [
@@ -32,7 +34,13 @@ export type MenuGroup = (typeof MENU_GROUPS)[number];
 
 export const ENTITY_CONFIG = {
   // Vehiculos
-  Automoviles: { singular: 'Automóvil', plural: 'Automóviles', group: 'Vehículos', defaultSort: 'Patente' },
+  Automoviles: {
+    singular: 'Automóvil',
+    plural: 'Automóviles',
+    group: 'Vehículos',
+    defaultSort: 'Patente',
+    tituloComo: 'patente',
+  },
   ModelosVehiculo: {
     singular: 'Modelo de vehículo',
     plural: 'Modelos de vehículo',

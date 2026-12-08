@@ -2,7 +2,9 @@ import { Anchor, Badge, Card, Group, ScrollArea, Stack, Table, Text, Title, Tool
 import dayjs from 'dayjs';
 import { Link } from 'react-router-dom';
 import { useListProximosMantenimientos } from '../../api/generated/endpoints/proximos-mantenimientos/proximos-mantenimientos';
-import { EstadoProximoMantenimiento, type ProximoMantenimiento } from '../../api/generated/model';
+import { EstadoProximoMantenimiento } from '../../api/generated/model/estadoProximoMantenimiento';
+import type { ProximoMantenimiento } from '../../api/generated/model/proximoMantenimiento';
+import { Patente } from '../../components/Patente';
 import { ApiErrorAlert, PageLoader } from '../../components/QueryState';
 import { entityPath } from '../../entities/registry';
 
@@ -24,7 +26,7 @@ export function ProximosMantenimientosCard() {
   const proximos = avisos.length - vencidos;
 
   return (
-    <Card withBorder>
+    <Card>
       <Group justify="space-between" mb="sm">
         <Title order={4}>Próximos mantenimientos</Title>
         {avisos.length > 0 && (
@@ -93,8 +95,12 @@ function FilaAviso({ aviso }: { aviso: ProximoMantenimiento }) {
         </Group>
       </Table.Td>
       <Table.Td>
-        <Anchor component={Link} to={entityPath('Automoviles', aviso.vehiculoId)} size="sm">
-          {aviso.vehiculo}
+        <Anchor
+          component={Link}
+          to={entityPath('Automoviles', aviso.vehiculoId)}
+          aria-label={`Automóvil ${aviso.vehiculo}`}
+        >
+          <Patente valor={aviso.vehiculo} />
         </Anchor>
       </Table.Td>
       <Table.Td>

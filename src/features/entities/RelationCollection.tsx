@@ -1,5 +1,7 @@
 import { ActionIcon, Anchor, Button, Card, Group, Pagination, Stack, Table, Text, Title, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import IconPlus from '@tabler/icons-react/icons/IconPlus';
+import IconX from '@tabler/icons-react/icons/IconX';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { EntitySet } from '../../api/generated/entities';
@@ -46,11 +48,11 @@ export function RelationCollection({ set, entityKey, navigation }: RelationColle
   const items = (data?.value ?? []).map((entity) => {
     const targetSet = setOfEntity(entity, targetSets);
     const key = targetSet ? keyOf(ENTITIES[targetSet], entity) : (entity.Id as EntityKey);
-    return { entity, targetSet, key };
+    return { entity, targetSet, key, texto: displayEntity(entity, navigation.targetType) };
   });
 
   return (
-    <Card withBorder>
+    <Card>
       <Stack gap="sm">
         <Group justify="space-between">
           <Title order={4}>{fieldLabel(navigation.name)}</Title>
@@ -71,6 +73,7 @@ export function RelationCollection({ set, entityKey, navigation }: RelationColle
               />
             </div>
             <Button
+              leftSection={<IconPlus size={18} aria-hidden="true" />}
               disabled={!toAdd}
               loading={add.isPending}
               onClick={() =>
@@ -92,15 +95,15 @@ export function RelationCollection({ set, entityKey, navigation }: RelationColle
         {items.length > 0 && (
           <Table>
             <Table.Tbody>
-              {items.map(({ entity, targetSet, key }) => (
+              {items.map(({ targetSet, key, texto }) => (
                 <Table.Tr key={`${targetSet}-${String(key)}`}>
                   <Table.Td>
                     {targetSet ? (
                       <Anchor component={Link} to={entityPath(targetSet, key)}>
-                        {displayEntity(entity, navigation.targetType)}
+                        {texto}
                       </Anchor>
                     ) : (
-                      displayEntity(entity, navigation.targetType)
+                      texto
                     )}
                   </Table.Td>
                   {canRemove && targetSet && (
@@ -109,7 +112,7 @@ export function RelationCollection({ set, entityKey, navigation }: RelationColle
                         <ActionIcon
                           variant="subtle"
                           color="red"
-                          aria-label="Quitar"
+                          aria-label={`Quitar ${texto}`}
                           loading={remove.isPending && remove.variables?.targetKey === key}
                           onClick={() =>
                             remove.mutate(
@@ -124,7 +127,7 @@ export function RelationCollection({ set, entityKey, navigation }: RelationColle
                             )
                           }
                         >
-                          ✕
+                          <IconX size={16} aria-hidden="true" />
                         </ActionIcon>
                       </Tooltip>
                     </Table.Td>

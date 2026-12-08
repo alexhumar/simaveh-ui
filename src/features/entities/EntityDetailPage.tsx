@@ -1,12 +1,18 @@
-import { Anchor, Button, Card, Group, Modal, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Anchor, Button, Card, Group, Modal, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
+import IconArrowLeft from '@tabler/icons-react/icons/IconArrowLeft';
+import IconPencil from '@tabler/icons-react/icons/IconPencil';
+import IconTrash from '@tabler/icons-react/icons/IconTrash';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { usePermisos } from '../../auth/AuthContext';
 import { NotFound } from '../../components/NotFound';
+import { PageHeader } from '../../components/PageHeader';
+import { Patente } from '../../components/Patente';
 import { ApiErrorAlert, PageLoader } from '../../components/QueryState';
 import {
   ENTITIES,
+  concordar,
   displayEntity,
   entityPath,
   fieldLabel,
@@ -52,7 +58,7 @@ function EntityDetail({ definition, entityKey }: { definition: EntityDefinition;
       onSuccess: () => {
         notifications.show({
           color: 'green',
-          message: `${definition.singular} eliminad${definition.femenino ? 'a' : 'o'}.`,
+          message: `${definition.singular} ${concordar(definition, 'eliminad')}.`,
         });
         navigate(listado);
       },
@@ -60,31 +66,43 @@ function EntityDetail({ definition, entityKey }: { definition: EntityDefinition;
 
   return (
     <Stack maw={960}>
-      <Group justify="space-between" align="flex-start">
-        <div>
-          <Text size="sm" c="dimmed">
-            {definition.singular}
-          </Text>
-          <Title order={2}>{title}</Title>
-        </div>
-        <Group>
-          <Button variant="default" component={Link} to={listado}>
-            Volver
-          </Button>
-          {puedeModificar(definition.set) && (
-            <Button component={Link} to={`${entityPath(definition.set, entityKey)}/editar`}>
-              Editar
+      <PageHeader
+        migas={[{ label: definition.plural, to: listado }]}
+        title={definition.tituloComo === 'patente' ? <Patente valor={title} size="lg" /> : title}
+        actions={
+          <>
+            <Button
+              variant="default"
+              component={Link}
+              to={listado}
+              leftSection={<IconArrowLeft size={18} aria-hidden="true" />}
+            >
+              Volver
             </Button>
-          )}
-          {puedeBorrar(definition.set) && (
-            <Button color="red" variant="light" onClick={confirm.open}>
-              Eliminar
-            </Button>
-          )}
-        </Group>
-      </Group>
+            {puedeModificar(definition.set) && (
+              <Button
+                component={Link}
+                to={`${entityPath(definition.set, entityKey)}/editar`}
+                leftSection={<IconPencil size={18} aria-hidden="true" />}
+              >
+                Editar
+              </Button>
+            )}
+            {puedeBorrar(definition.set) && (
+              <Button
+                color="red"
+                variant="light"
+                onClick={confirm.open}
+                leftSection={<IconTrash size={18} aria-hidden="true" />}
+              >
+                Eliminar
+              </Button>
+            )}
+          </>
+        }
+      />
 
-      <Card withBorder>
+      <Card>
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
           {definition.fields.map((f) => (
             <div key={f.name}>
@@ -123,12 +141,7 @@ function EntityDetail({ definition, entityKey }: { definition: EntityDefinition;
         </SimpleGrid>
       )}
 
-      <Modal
-        opened={confirmOpened}
-        onClose={confirm.close}
-        title={`Eliminar ${definition.singular.toLowerCase()}`}
-        centered
-      >
+      <Modal opened={confirmOpened} onClose={confirm.close} title={`Eliminar ${definition.singular.toLowerCase()}`}>
         <Stack>
           <Text>
             ¿Eliminar <b>{title}</b>? Esta acción no se puede deshacer.

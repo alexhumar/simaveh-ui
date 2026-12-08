@@ -24,16 +24,14 @@ export function rutaListado(set: EntitySet, location: Location): string {
 }
 
 /**
- * Estado de un listado guardado en la URL: `?q=texto&pagina=2&tam=50&orden=-Nombre`.
- * Asi se conserva al volver del detalle y funciona con atras/adelante del navegador.
- * Cambiar busqueda, filas u orden vuelve a la pagina 1.
+ * Lee el estado del listado de la query string. Los valores invalidos (editados a mano) pasan a los por defecto:
+ * pagina 1, 25 filas y el orden inicial de la entidad.
  */
-export function useEstadoListado(definition: EntityDefinition) {
-  const [params, setParams] = useSearchParams();
-
+export function leerEstadoListado(params: URLSearchParams, definition: EntityDefinition) {
   const busqueda = params.get('q') ?? '';
   const pagina = Math.max(1, Math.trunc(Number(params.get('pagina'))) || 1);
-  const tam = TAMANIOS_PAGINA.includes(params.get('tam') ?? '') ? params.get('tam')! : TAMANIO_POR_DEFECTO;
+  const tamUrl = params.get('tam') ?? '';
+  const tam = TAMANIOS_PAGINA.includes(tamUrl) ? tamUrl : TAMANIO_POR_DEFECTO;
 
   // Solo se acepta ordenar por un campo de la entidad (evita un $orderby invalido si la URL se edita a mano).
   const ordenUrl = params.get('orden') ?? '';
@@ -41,6 +39,18 @@ export function useEstadoListado(definition: EntityDefinition) {
   const orden: OrdenListado = definition.fields.some((f) => f.name === campoUrl)
     ? { field: campoUrl, desc: ordenUrl.startsWith('-') }
     : { field: defaultSortOf(definition), desc: false };
+
+  return { busqueda, pagina, tam, orden };
+}
+
+/**
+ * Estado de un listado guardado en la URL: `?q=texto&pagina=2&tam=50&orden=-Nombre`.
+ * Asi se conserva al volver del detalle y funciona con atras/adelante del navegador.
+ * Cambiar busqueda, filas u orden vuelve a la pagina 1.
+ */
+export function useEstadoListado(definition: EntityDefinition) {
+  const [params, setParams] = useSearchParams();
+  const { busqueda, pagina, tam, orden } = leerEstadoListado(params, definition);
 
   const actualizar = (cambios: Record<string, string | null>, reemplazar = false) => {
     setParams(

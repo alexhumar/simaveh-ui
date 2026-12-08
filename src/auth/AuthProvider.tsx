@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { login as loginApi, me } from '../api/generated/endpoints/auth/auth';
-import type { Cuenta, RespuestaLogin } from '../api/generated/model';
+import type { Cuenta } from '../api/generated/model/cuenta';
+import type { RespuestaLogin } from '../api/generated/model/respuestaLogin';
 import { AuthContext, type AuthContextValue } from './AuthContext';
 import { alInvalidarSesion, borrarSesion, escucharOtrasPestanas, guardarSesion, leerSesion } from './session';
 
