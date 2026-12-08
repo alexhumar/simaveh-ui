@@ -61,6 +61,13 @@ Reglas:
 - Para los **tipos abstractos** se usa el tipo concreto que informa la API (un `Recambio` se muestra como Repuesto, con su código, o como Kit, con su nombre). Si no viene el tipo concreto: `Persona` → Apellido, Nombre; `Vehiculo` → Patente; `Recambio` → código identificador o nombre.
 - Sin valor: "—".
 
+### Patente como placa
+
+Los Automóviles se configuran con `tituloComo: 'patente'`: el título de su detalle se muestra como una **placa Mercosur** (fondo blanco, franja azul arriba, caracteres negros en negrita, igual en modo claro y oscuro). La tarjeta de próximos mantenimientos del inicio también muestra así la patente de cada vehículo ([02](02-navegacion-y-layout.md#próximos-mantenimientos)).
+
+- Solo al mostrarla, la patente se separa en grupos: `AB123CD` → "AB 123 CD" (Mercosur) y `ABC123` → "ABC 123" (formato anterior). Un texto con otro formato se muestra tal cual.
+- En los listados, selectores y relaciones la patente sigue siendo texto.
+
 ## Etiquetas de los campos
 
 Las etiquetas salen del nombre de la propiedad separado en palabras, con tildes: `NumeroDocumento` → "Número documento", `AnioFabricacion` → "Año fabricación". Los casos que no salen bien así están escritos a mano:
@@ -80,4 +87,4 @@ Las etiquetas salen del nombre de la propiedad separado en palabras, con tildes:
 
 ## Cambiar la presentación
 
-Para cambiar textos, grupo, orden, columnas o campos de búsqueda de una entidad, se edita `src/entities/config.ts`. Una entidad nueva de la API que no esté configurada hace **fallar la compilación**: así no queda una entidad sin nombre en el menú.
+Para cambiar textos, grupo, orden, columnas, campos de búsqueda o la presentación del título de una entidad, se edita `src/entities/config.ts`. Una entidad nueva de la API que no esté configurada hace **fallar la compilación**: así no queda una entidad sin nombre en el menú.

@@ -23,7 +23,7 @@ Un mismo modal, "Nueva cuenta" o "Editar cuenta _usuario_":
 | Campo                           | Alta | Edición                  | Reglas en la interfaz                                                                                                   |
 | ------------------------------- | ---- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | Usuario                         | Sí   | No (no se puede cambiar) | Obligatorio                                                                                                             |
-| Email                           | Sí   | Sí                       | Opcional                                                                                                                |
+| Email                           | Sí   | Sí                       | Opcional. Si se carga, tiene que ser válido: "Ingresá un email válido."                                                 |
 | Contraseña inicial y repetición | Sí   | No                       | Obligatoria y coincidentes. Ayuda: "Al menos 8 caracteres, con un número y una minúscula. El titular deberá cambiarla." |
 | Rol                             | Sí   | Sí                       | Por defecto, Usuario                                                                                                    |
 | Persona vinculada               | Sí   | Sí                       | Ver abajo                                                                                                               |
