@@ -21,14 +21,14 @@
 
 ## Header
 
-- Botón de menú (solo en pantallas chicas) y el título **SiMaVeh**, que lleva al inicio.
-- Versiones: `UI v0.6.0 · API v0.12.0` (se oculta en pantallas muy chicas).
+- Botón de menú (solo en pantallas chicas), el logo (un cartel vial con una ruta) y el título **SiMaVeh**, que llevan al inicio. El mismo logo es el ícono de la pestaña.
+- Versiones: `UI v0.7.0 · API v0.12.0` (se oculta en pantallas muy chicas).
 - Alternador de **modo claro / oscuro** ([abajo](#tema-claro-y-oscuro)).
-- **Menú de la cuenta**: muestra el usuario y su rol, e incluye "Cambiar contraseña" y "Cerrar sesión".
+- **Menú de la cuenta**: muestra el usuario y su rol, e incluye "Cambiar contraseña" y "Cerrar sesión", con íconos.
 
 ## Menú lateral
 
-Cambia según el rol:
+Cambia según el rol. Inicio, cada grupo y Administración llevan un ícono; en "Mis datos", cada entidad lleva el ícono de su grupo.
 
 **Administrador**
 
@@ -57,9 +57,9 @@ Aparecen arriba del contenido, en todas las pantallas:
 
 ## Inicio
 
-- Saludo con el nombre de la cuenta ("Hola, admin.").
+- Título "Inicio" y saludo con el nombre de la cuenta ("Hola, admin.").
 - Tarjeta **Próximos mantenimientos**, debajo del saludo ([abajo](#próximos-mantenimientos)).
-- Tarjetas con el **total de registros** de las entidades destacadas: Automóviles, Mantenimientos, Servicios de reparadores, Reparadores, Repuestos y Marcas. Cada tarjeta lleva a su listado.
+- Tarjetas con el **total de registros** de las entidades destacadas: Automóviles, Mantenimientos, Servicios de reparadores, Reparadores, Repuestos y Marcas. Cada tarjeta muestra el ícono del grupo de la entidad, el nombre y el total, y lleva a su listado.
 - El rol Usuario ve solo las tarjetas de lo que gestiona (sus automóviles, mantenimientos y servicios), con los totales de **sus** registros.
 
 ### Próximos mantenimientos
@@ -71,12 +71,20 @@ Avisa qué repuestos de los vehículos están vencidos o por vencer. Lo calcula 
 - Cada fila tiene:
   - el estado: insignia roja "Vencido" o amarilla "Próximo";
   - el repuesto: lo que se mantiene (por ejemplo "Filtro de aceite") con link al repuesto, y su código debajo. Si nunca se registró un reemplazo, una insignia "Sin historial" explica que se calcula desde 0 km y el año de fabricación;
-  - el vehículo: la patente, con link al automóvil;
+  - el vehículo: la patente como placa ([09](09-presentacion-por-entidad.md#patente-como-placa)), con link al automóvil;
   - el vencimiento, en kilómetros y en días, según los plazos que tenga la periodicidad: "Faltan 450 km", "Excedido en 1.200 km", "Vence en 12 días (19/12/2026)", "Venció hace 3 días (04/12/2026)".
 - Si no hay nada vencido ni próximo: "Todo al día 👍".
 - La lista tiene alto máximo, con desplazamiento: no se pagina.
 - Si la API falla, se muestra el error en la tarjeta y el resto del inicio sigue funcionando.
 - Se vuelve a calcular después de cualquier alta, edición, baja o cambio de relación hecho desde las pantallas.
+
+## Estética
+
+Estilo "señalética vial", aplicado con el tema de Mantine:
+
+- Tipografía **Barlow**, inspirada en los carteles de ruta, incluida en la aplicación (no se descarga de un servicio externo). Las cifras de tablas y totales usan números tabulares, para que queden alineadas.
+- Color principal **azul petróleo**. Los estados usan sus colores habituales: rojo (vencido, eliminar, error), amarillo (próximo, avisos) y verde (activo, éxito).
+- El único elemento "de marca" es la patente como placa ([09](09-presentacion-por-entidad.md#patente-como-placa)). El resto de la interfaz es sobria.
 
 ## Tema claro y oscuro
 

@@ -153,6 +153,14 @@ export function humanize(name: string): string {
 export const fieldLabel = (name: string) => FIELD_LABELS[name] ?? humanize(name);
 export const enumLabel = (value: string) => humanize(value);
 
+/** "Nueva marca" / "Nuevo automóvil", segun el genero de la entidad. */
+export const textoNuevo = (definition: Pick<EntityConfig, 'singular' | 'femenino'>) =>
+  `${definition.femenino ? 'Nueva' : 'Nuevo'} ${definition.singular.toLowerCase()}`;
+
+/** Concuerda un participio con el genero de la entidad: `concordar(marca, 'cread')` -> "creada". */
+export const concordar = (definition: Pick<EntityConfig, 'femenino'>, raiz: string) =>
+  `${raiz}${definition.femenino ? 'a' : 'o'}`;
+
 // ---- Representacion de entidades ----
 
 export function displayFieldsOf(type: string, fields?: FieldMeta[]): string[] {

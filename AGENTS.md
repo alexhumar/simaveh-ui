@@ -6,7 +6,7 @@ Guia para agentes de IA (y personas) que trabajan en este repositorio. Complemen
 
 Front-End de **SiMaVeh**, API REST **OData** (ASP.NET) para administrar y registrar mantenimientos vehiculares.
 
-Stack: React 19, Vite 8, TypeScript 7, Mantine 9 (UI), TanStack Query 5 (estado del servidor), React Router 7, react-hook-form + zod 4 (formularios), axios, orval (generacion del cliente), oxlint, Prettier.
+Stack: React 19, Vite 8, TypeScript 7, Mantine 9 (UI), Tabler Icons (`@tabler/icons-react`), Barlow (`@fontsource/barlow`), TanStack Query 5 (estado del servidor), React Router 7, react-hook-form + zod 4 (formularios), axios, orval (generacion del cliente), Vitest, oxlint, Prettier.
 
 Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres de entidades y propiedades respetan los de la API (`Marca`, `Nombre`, `ServicioReparador`, ...).
 
@@ -18,11 +18,12 @@ Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres 
 | `npm run build`     | Regenera el cliente, type-check y build de produccion         |
 | `npm run typecheck` | `tsc -b` (app + archivos de configuracion)                    |
 | `npm run lint`      | oxlint                                                        |
+| `npm run test`      | Vitest (logica pura: `src/**/*.test.ts`)                      |
 | `npm run format`    | Prettier                                                      |
 | `npm run api:sync`  | Descarga el contrato desde la API (requiere la API levantada) |
 | `npm run api:gen`   | Genera `src/api/generated/` (orval + metadata de entidades)   |
 
-**Para validar un cambio**: `npm run typecheck && npm run lint && npm run build`. Todavia no hay tests automatizados. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
+**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, odata, http, estado del listado, patente); todavia no hay tests de componentes. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
 
 ## Specs
 
@@ -45,6 +46,7 @@ Es la regla mas importante del repo:
 - Si el contrato necesita ajustes para generar mejor codigo, se hacen en `openapi/transform.ts` (transformacion previa a orval), no en el JSON.
 - Cuando cambia la API: `npm run api:sync && npm run api:gen && npm run typecheck`, y corregir lo que marque TypeScript.
 - El spec pesa ~800 KB: para explorarlo usar `node -e` o grep (paths, `components.schemas`), no leerlo entero.
+- Los tipos y enums del modelo se importan **por archivo** (`../api/generated/model/cuentaRolesItem`), no desde `model/index.ts`: el indice arrastra los ~260 modulos del modelo.
 
 `npm run api:gen` produce:
 
@@ -92,7 +94,8 @@ src/
   api/generated/         cliente y metadata generados (no editar)
   app/                   providers (Mantine, Dates, React Query, AuthProvider) y router
   auth/                  sesion: token (session.ts), AuthProvider, useAuth/usePermisos, RequireAuth
-  components/            layout (AppLayout), QueryState (PageLoader, ApiErrorAlert), NotFound, SinAcceso
+  components/            layout (AppLayout), PageHeader, QueryState (PageLoader, ApiErrorAlert), Logo, Patente,
+                         menuIcons (icono por grupo), ColorSchemeToggle, NotFound, SinAcceso
   entities/types.ts      tipos de la metadata y de EntityApi
   entities/config.ts     presentacion por entidad (a mano)
   entities/registry.ts   une metadata + config; helpers de textos, claves, busqueda y formato
@@ -101,6 +104,7 @@ src/
   features/auth/         login, menu de cuenta, cambio de contrasena
   features/cuentas/      administracion de cuentas (solo Administrador)
   lib/odata.ts           helpers OData
+  lib/patente.ts         formato de patentes para mostrar
 ```
 
 ### Sesion y permisos
@@ -147,7 +151,7 @@ src/
 - Menu: se arma con `MENU` (registry), agrupado segun `group` de `config.ts`.
 - `src/entities/config.ts` es lo unico que se escribe a mano por entidad:
   - `singular`, `plural`, `femenino` (para "Nuevo"/"Nueva") y `group`.
-  - Opcionales: `listColumns`, `searchFields` y `defaultSort`.
+  - Opcionales: `listColumns`, `searchFields`, `defaultSort` y `tituloComo` (`'patente'`: el titulo del detalle como placa).
   - `TYPE_DISPLAY_FIELDS`: como se muestra una entidad cuando aparece como relacion o en un selector.
   - `FIELD_LABELS`: etiquetas que no salen bien al separar el PascalCase. Las demas se humanizan con tildes (diccionario `WORDS` en registry).
   - `satisfies Record<EntitySet, EntityConfig>` hace que falle la compilacion si aparece un entity set nuevo sin configurar.
@@ -174,7 +178,10 @@ src/
 - Hooks genericos (`useEntityList`, `useEntity`, `useNavigationCollection`, `useSaveEntity`, `useDeleteEntity`, `useCollectionReference`): usan `ENTITY_API` (funciones de orval) con query keys en el formato de orval (la URL). Asi `invalidateEntitySet` invalida tanto lo generico como lo generado.
 - Despues de una mutacion: llamar a `invalidateEntitySet` (los hooks genericos ya lo hacen, con `invalidarEscritura`: invalidan tambien los sets que la API modifica como efecto, por ejemplo `Automoviles` al guardar un servicio reparador porque sube su kilometraje, y los proximos mantenimientos) y mostrar una notificacion (`@mantine/notifications`).
 - Errores y carga: usar `PageLoader` y `ApiErrorAlert`, no reinventarlos.
+- Encabezado de cada pantalla con `PageHeader` (titulo, migas y acciones). Textos con genero con `textoNuevo` y `concordar` (registry), no con `femenino ? 'a' : 'o'`.
 - UI con componentes de Mantine. Evitar CSS propio salvo que haga falta.
+- **Estetica** (spec 02, "Estetica"): Barlow, primario `petroleo` (paleta propia en `src/app/providers.tsx`) y defaults de componentes en el tema (`Card` con borde, `Modal` centrado: no repetirlos). La placa de la patente es el unico elemento "de marca".
+- **Iconos**: Tabler, importados de a uno con export default (`import IconPlus from '@tabler/icons-react/icons/IconPlus'`), nunca desde `@tabler/icons-react` (salvo `import type`). Decorativos con `aria-hidden`; si un boton solo tiene icono, `aria-label`.
 - Prettier: comillas simples, ancho 120.
 
 ## Entorno local
@@ -211,7 +218,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.6.0** (proximos mantenimientos en el inicio; requiere la API 0.12.0 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.7.0** (revision de calidad y estetica propia; requiere la API 0.12.0 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.
@@ -219,11 +226,11 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 - `src/api/generated/` **se versiona en git** para que los diffs muestren los cambios de contrato. Se regenera y se commitea en el mismo commit que actualiza `openapi/simaveh.json`.
   - Los generados llevan un **encabezado fijo**, sin la version ni la descripcion de la API (`override.header` en `orval.config.ts`). Asi, un cambio de version o de descripcion de la API solo modifica `openapi/simaveh.json`, y el diff de los generados muestra unicamente cambios reales del contrato. No volver al encabezado por defecto de orval; lo mismo vale para el que escribe `scripts/gen-entity-metadata.ts`.
 - **Fin de linea**: `.gitattributes` fija LF (`* text=auto eol=lf`), igual que Prettier y orval, asi no aparecen avisos LF/CRLF ni archivos "modificados" sin cambios.
-- **Bundle**: `vite.config.ts` separa las dependencias en chunks propios (`react`, `mantine`, `tanstack`, `formularios`, `utilidades`) con `build.rolldownOptions.output.codeSplitting`. Las pantallas se cargan en diferido y `formularios` (zod, react-hook-form) solo con ellas.
+- **Bundle**: `vite.config.ts` separa las dependencias en chunks propios (`react`, `mantine`, `tanstack`, `formularios`, `utilidades`, `iconos`) con `build.rolldownOptions.output.codeSplitting`. Las pantallas se cargan en diferido y `formularios` (zod, react-hook-form) solo con ellas.
 
 ## Pendientes conocidos
 
 La lista completa esta en [specs/pendientes.md](specs/pendientes.md). Los que mas afectan al trabajo con el codigo:
 
 - Las escrituras (alta, edicion, baja, `$ref`) del CRUD generico todavia no se probaron contra la API real. Las lecturas de las 33 entidades si.
-- Tests: todavia no hay. Si se agregan, usar Vitest y Testing Library.
+- Tests: hay de la logica pura (Vitest, entorno node); faltan los de componentes (Testing Library).

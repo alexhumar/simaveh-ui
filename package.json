@@ -1,12 +1,13 @@
 {
   "name": "simaveh-ui",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "vitest run",
     "preview": "vite preview",
     "api:sync": "node scripts/sync-openapi.mjs",
     "api:gen": "orval && node scripts/gen-entity-metadata.ts",
@@ -16,11 +17,13 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
     "@hookform/resolvers": "^7.0.9",
     "@mantine/core": "^9.8.2",
     "@mantine/dates": "^9.8.2",
     "@mantine/hooks": "^9.8.2",
     "@mantine/notifications": "^9.8.2",
+    "@tabler/icons-react": "^3.56.0",
     "@tanstack/react-query": "^5.108.4",
     "axios": "^1.21.1",
     "dayjs": "^1.11.23",
@@ -40,6 +43,7 @@
     "oxlint": "^1.94.0",
     "prettier": "^3.10.1",
     "typescript": "~7.0.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }

@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Card,
+  Divider,
   Group,
   NumberInput,
   Select,
@@ -10,7 +11,6 @@ import {
   Stack,
   Switch,
   TextInput,
-  Title,
 } from '@mantine/core';
 import { DateTimePicker } from '@mantine/dates';
 import { notifications } from '@mantine/notifications';
@@ -22,16 +22,19 @@ import { z } from 'zod';
 import type { EntitySet } from '../../api/generated/entities';
 import { usePermisos } from '../../auth/AuthContext';
 import { NotFound } from '../../components/NotFound';
+import { PageHeader, type Miga } from '../../components/PageHeader';
 import { SinAcceso } from '../../components/SinAcceso';
 import { ApiErrorAlert, PageLoader } from '../../components/QueryState';
 import {
   ENTITIES,
+  concordar,
   displayEntity,
   entityPath,
   enumLabel,
   fieldLabel,
   keyOf,
   setOfEntity,
+  textoNuevo,
   type EntityDefinition,
 } from '../../entities/registry';
 import type { EntityKey, EntityRecord, FieldMeta, NavigationMeta } from '../../entities/types';
@@ -198,7 +201,7 @@ function EntityFormBody({
         onSuccess: (savedKey) => {
           notifications.show({
             color: 'green',
-            message: `${definition.singular} ${isEdit ? 'actualizad' : 'cread'}${definition.femenino ? 'a' : 'o'}.`,
+            message: `${definition.singular} ${concordar(definition, isEdit ? 'actualizad' : 'cread')}.`,
           });
           navigate(detailPath(savedKey));
         },
@@ -207,7 +210,7 @@ function EntityFormBody({
           if (error instanceof ReferenceAssignmentError && !isEdit) {
             notifications.show({
               color: 'yellow',
-              title: `${definition.singular} guardad${definition.femenino ? 'a' : 'o'}`,
+              title: `${definition.singular} ${concordar(definition, 'guardad')}`,
               message: `No se pudo asignar: ${error.failed.map((f) => fieldLabel(f.navigation)).join(', ')}.`,
             });
             navigate(`${detailPath(error.key)}/editar`, { replace: true });
@@ -217,40 +220,47 @@ function EntityFormBody({
     );
   });
 
-  const title = isEdit
-    ? `Editar ${definition.singular.toLowerCase()}`
-    : `${definition.femenino ? 'Nueva' : 'Nuevo'} ${definition.singular.toLowerCase()}`;
+  const title = isEdit ? `Editar ${definition.singular.toLowerCase()}` : textoNuevo(definition);
+  const migas: Miga[] = [{ label: definition.plural, to: entityPath(definition.set) }];
+  if (isEdit) migas.push({ label: displayEntity(entity, definition.type), to: detailPath(entityKey) });
   const saveError = save.error instanceof ReferenceAssignmentError ? save.error.failed[0]?.error : save.error;
 
   return (
     <Stack maw={860}>
-      <Title order={2}>{title}</Title>
-      <Card withBorder component="form" onSubmit={onSubmit} noValidate>
+      <PageHeader migas={migas} title={title} />
+      <Card component="form" onSubmit={onSubmit} noValidate>
         <Stack>
-          <SimpleGrid cols={{ base: 1, sm: 2 }}>
-            {fields.map((f) => (
-              <FieldInput key={f.name} field={f} control={form.control} isKey={f.name === definition.key.name} />
-            ))}
-            {navigations.map((n) => {
-              const esPadre = n.name === alta?.navegacionHijo;
-              return (
-                <EntitySelect
-                  key={n.name}
-                  label={fieldLabel(n.name)}
-                  sets={n.targetSets as EntitySet[]}
-                  value={navValues[n.name]}
-                  onChange={(value) => {
-                    setNavValues((v) => ({ ...v, [n.name]: value }));
-                    if (esPadre) setFaltaPadre(false);
-                  }}
-                  withAsterisk={esPadre}
-                  error={esPadre && faltaPadre ? REQUIRED : undefined}
-                  // La API no permite quitar una relacion simple ya asignada (no hay DELETE $ref).
-                  clearable={!initialNavs[n.name] && !esPadre}
-                />
-              );
-            })}
-          </SimpleGrid>
+          {fields.length > 0 && (
+            <SimpleGrid cols={{ base: 1, sm: 2 }}>
+              {fields.map((f) => (
+                <FieldInput key={f.name} field={f} control={form.control} isKey={f.name === definition.key.name} />
+              ))}
+            </SimpleGrid>
+          )}
+          {fields.length > 0 && navigations.length > 0 && <Divider label="Relaciones" labelPosition="left" />}
+          {navigations.length > 0 && (
+            <SimpleGrid cols={{ base: 1, sm: 2 }}>
+              {navigations.map((n) => {
+                const esPadre = n.name === alta?.navegacionHijo;
+                return (
+                  <EntitySelect
+                    key={n.name}
+                    label={fieldLabel(n.name)}
+                    sets={n.targetSets as EntitySet[]}
+                    value={navValues[n.name]}
+                    onChange={(value) => {
+                      setNavValues((v) => ({ ...v, [n.name]: value }));
+                      if (esPadre) setFaltaPadre(false);
+                    }}
+                    withAsterisk={esPadre}
+                    error={esPadre && faltaPadre ? REQUIRED : undefined}
+                    // La API no permite quitar una relacion simple ya asignada (no hay DELETE $ref).
+                    clearable={!initialNavs[n.name] && !esPadre}
+                  />
+                );
+              })}
+            </SimpleGrid>
+          )}
 
           {save.error instanceof ReferenceAssignmentError && (
             <Alert color="yellow" title="Relaciones sin asignar">

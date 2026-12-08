@@ -5,7 +5,7 @@ Pantalla `/:slug`, común a las 33 entidades.
 ## Encabezado
 
 - Título: el nombre en plural ("Marcas").
-- Botón **"Nuevo …" / "Nueva …"** (según el género de la entidad, ej. "Nueva marca") si la cuenta puede crear ([04](04-permisos-en-la-ui.md)).
+- Botón **"Nuevo …" / "Nueva …"** con ícono "+" (según el género de la entidad, ej. "Nueva marca") si la cuenta puede crear ([04](04-permisos-en-la-ui.md)).
 
 ## Columnas
 
@@ -25,16 +25,17 @@ Pantalla `/:slug`, común a las 33 entidades.
 
 ## Búsqueda
 
-- Un cuadro "Buscar..." filtra mientras se escribe (se aplica 300 ms después de la última tecla).
+- Un cuadro "Buscar..." (con ícono de lupa) filtra mientras se escribe (se aplica 300 ms después de la última tecla).
 - Busca el texto, **sin distinguir mayúsculas**, en los campos de texto de la entidad (o en los que defina la configuración). Una fila aparece si **alguno** de esos campos contiene el texto.
 - Si el texto es un **número entero** y la clave de la entidad es numérica, además busca por `Id` igual a ese número. Así, las entidades sin campos de texto (por ejemplo, Presiones de neumático) se pueden buscar por Id: el cuadro dice "Buscar por Id...", y un texto no numérico no da resultados.
 - No se busca por los campos numéricos, de fecha ni de relaciones (ej. un servicio no se busca por la patente de su vehículo).
 - Las comillas simples del texto se escapan: buscar `O'Higgins` funciona.
-- Sin resultados: "No hay resultados para la búsqueda.". Lista vacía sin búsqueda: "Todavía no hay registros.".
+- Sin resultados: "No hay resultados para la búsqueda.". Lista vacía sin búsqueda: "Todavía no hay registros." y, si la cuenta puede crear, el botón "Nuevo …" / "Nueva …" debajo.
 
 ## Orden
 
-- Cada columna de propiedad simple ordena con un click: el primer click ascendente (▲), el siguiente descendente (▼). Las columnas de relaciones no ordenan.
+- Cada columna de propiedad simple ordena con un click: el primer click ascendente (flecha hacia arriba), el siguiente descendente (flecha hacia abajo). Las columnas que se pueden ordenar y no están ordenadas muestran un indicador tenue. Las columnas de relaciones no ordenan.
+- Los lectores de pantalla anuncian el orden de cada columna (`aria-sort`).
 - Orden inicial: el que defina la configuración de la entidad; si no, el primer campo con el que se representa a la entidad (ej. Nombre); si no, el Id. Ver [09](09-presentacion-por-entidad.md).
 
 ## Paginación

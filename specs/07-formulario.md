@@ -1,6 +1,6 @@
 # 07 - Formulario (alta y edición)
 
-Pantallas `/:slug/nueva` (alta) y `/:slug/:id/editar` (edición), comunes a las 33 entidades. Título: "Nuevo/Nueva _entidad_" o "Editar _entidad_".
+Pantallas `/:slug/nueva` (alta) y `/:slug/:id/editar` (edición), comunes a las 33 entidades. Título: "Nuevo/Nueva _entidad_" o "Editar _entidad_". Arriba, las migas: el plural de la entidad (link al listado) y, en la edición, el registro (link a su detalle).
 
 Requieren permiso de alta o de modificación ([04](04-permisos-en-la-ui.md)). Sin permiso, se muestra "Sin acceso".
 
@@ -23,6 +23,7 @@ Se muestran todas las propiedades simples de la entidad, con un input según su 
 
 ## Relaciones simples
 
+- Van en un bloque propio, debajo de los campos, separado con la etiqueta "Relaciones" (si la entidad tiene campos y relaciones).
 - Cada relación simple que la API permite asignar aparece como un **selector con búsqueda** (ej. "Marca" en un Grupo de modelo):
   - Busca en la API mientras se escribe, con los mismos criterios que el listado ([05](05-listado.md#búsqueda)).
   - Muestra hasta 20 opciones, ordenadas como el listado.
