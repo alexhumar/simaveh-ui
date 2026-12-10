@@ -11,11 +11,7 @@ import { ColorScheme } from '../app/color-scheme';
   selector: 'app-color-scheme-toggle',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatIconButton, MatTooltip, TablerIconComponent],
-  template: `
-    <button matIconButton type="button" [matTooltip]="label()" [attr.aria-label]="label()" (click)="esquema.alternar()">
-      <tabler-icon [icon]="esquema.esOscuro() ? IconSun : IconMoon" [size]="18" [stroke]="1.8" aria-hidden="true" />
-    </button>
-  `,
+  templateUrl: './color-scheme-toggle.html',
 })
 export class ColorSchemeToggle {
   protected readonly esquema = inject(ColorScheme);

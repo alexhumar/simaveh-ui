@@ -7,22 +7,7 @@ import { RouterLink } from '@angular/router';
   selector: 'app-sin-acceso',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButton, RouterLink],
-  template: `
-    <h2>Sin acceso</h2>
-    <p class="tenue">Tu cuenta no tiene permiso para realizar esta acción.</p>
-    <a matButton="filled" routerLink="/">Volver al inicio</a>
-  `,
-  styles: `
-    :host {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      padding: 32px 0;
-    }
-    p {
-      margin: 0;
-    }
-  `,
+  templateUrl: './sin-acceso.html',
+  styleUrl: './sin-acceso.css',
 })
 export class SinAcceso {}

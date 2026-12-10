@@ -37,62 +37,8 @@ import { ErroresAlEnviar } from '../lib/formularios';
     MatTimepickerToggle,
     TablerIconComponent,
   ],
-  template: `
-    <div class="fila">
-      <mat-form-field class="fecha">
-        <mat-label>{{ label() }}</mat-label>
-        <input
-          matInput
-          [matDatepicker]="calendario"
-          [required]="required()"
-          [errorStateMatcher]="matcher"
-          [value]="fecha()"
-          (dateChange)="setFecha($event.value)"
-          (blur)="touch.emit()"
-          placeholder="dd/mm/aaaa"
-        />
-        <mat-datepicker-toggle matSuffix [for]="calendario" />
-        <mat-datepicker #calendario />
-        <mat-error>{{ mensaje() }}</mat-error>
-      </mat-form-field>
-      <mat-form-field class="hora">
-        <mat-label>Hora</mat-label>
-        <input
-          matInput
-          [matTimepicker]="reloj"
-          [value]="fecha()"
-          (valueChange)="setHora($event)"
-          [errorStateMatcher]="matcher"
-          (blur)="touch.emit()"
-        />
-        <mat-timepicker-toggle matSuffix [for]="reloj" />
-        <mat-timepicker #reloj />
-      </mat-form-field>
-      @if (clearable() && value()) {
-        <button matIconButton type="button" class="limpiar" aria-label="Borrar fecha" (click)="value.set(null)">
-          <tabler-icon [icon]="IconX" [size]="16" aria-hidden="true" />
-        </button>
-      }
-    </div>
-  `,
-  styles: `
-    .fila {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .fecha {
-      flex: 3;
-      min-width: 0;
-    }
-    .hora {
-      flex: 2;
-      min-width: 0;
-    }
-    .limpiar {
-      margin-top: 4px;
-    }
-  `,
+  templateUrl: './datetime-input.html',
+  styleUrl: './datetime-input.css',
 })
 export class DateTimeInput implements FormValueControl<string | null> {
   private readonly errores = inject(ErroresAlEnviar, { optional: true });

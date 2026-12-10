@@ -1,0 +1,16 @@
+.fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.fecha {
+  flex: 3;
+  min-width: 0;
+}
+.hora {
+  flex: 2;
+  min-width: 0;
+}
+.limpiar {
+  margin-top: 4px;
+}

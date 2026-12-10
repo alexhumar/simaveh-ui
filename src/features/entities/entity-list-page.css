@@ -1,0 +1,24 @@
+.busqueda {
+  flex: 1;
+}
+.filas {
+  width: 90px;
+  margin-left: auto;
+}
+table {
+  min-width: 600px;
+  transition: opacity 150ms;
+}
+table.recargando {
+  opacity: 0.6;
+}
+tr.mat-mdc-row {
+  cursor: pointer;
+}
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+}

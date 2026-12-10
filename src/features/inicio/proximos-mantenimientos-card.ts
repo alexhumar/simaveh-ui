@@ -8,7 +8,8 @@ import { EstadoProximoMantenimiento } from '../../api/generated/model/estadoProx
 import type { ColorEstado } from '../../components/alert';
 import { Badge } from '../../components/badge';
 import { Patente } from '../../components/patente';
-import { ApiErrorAlert, PageLoader } from '../../components/query-state';
+import { ApiErrorAlert } from '../../components/api-error-alert';
+import { PageLoader } from '../../components/page-loader';
 import { entityPath } from '../../entities/registry';
 
 const kilometros = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
@@ -26,107 +27,8 @@ const ESTADOS: Partial<Record<EstadoProximoMantenimiento, { texto: string; color
   selector: 'app-proximos-mantenimientos-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatCard, MatTooltip, RouterLink, Badge, Patente, ApiErrorAlert, PageLoader],
-  template: `
-    <mat-card class="tarjeta">
-      <div class="group-between encabezado">
-        <h4>Próximos mantenimientos</h4>
-        @if (avisos().length > 0) {
-          <span class="tenue texto-chico">{{ resumen() }}</span>
-        }
-      </div>
-      @if (consulta.isPending()) {
-        <app-page-loader />
-      } @else if (consulta.error(); as error) {
-        <app-api-error-alert [error]="error" title="No se pudieron calcular los próximos mantenimientos" />
-      } @else if (avisos().length === 0) {
-        <div class="tenue">Todo al día 👍</div>
-      } @else {
-        <div class="desplazable">
-          <table class="tabla rayada">
-            <thead>
-              <tr>
-                <th>Estado</th>
-                <th>Repuesto</th>
-                <th>Vehículo</th>
-                <th>Vencimiento</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (a of avisos(); track a.vehiculoId + '-' + a.repuestoId) {
-                <tr>
-                  <td>
-                    @if (estados[a.estado]; as estado) {
-                      <app-badge [color]="estado.color">{{ estado.texto }}</app-badge>
-                    }
-                  </td>
-                  <td>
-                    <a [routerLink]="rutaRepuesto(a.repuestoId)">{{ a.targetMantenimiento ?? a.repuesto }}</a>
-                    <div class="detalle">
-                      @if (a.targetMantenimiento) {
-                        <span class="tenue texto-xs">{{ a.repuesto }}</span>
-                      }
-                      @if (a.sinHistorial) {
-                        <app-badge
-                          size="xs"
-                          variant="outline"
-                          color="gray"
-                          matTooltip="No hay un reemplazo registrado: se calcula desde 0 km y el año de fabricación del vehículo."
-                        >
-                          Sin historial
-                        </app-badge>
-                      }
-                    </div>
-                  </td>
-                  <td>
-                    <a [routerLink]="rutaVehiculo(a.vehiculoId)" [attr.aria-label]="'Automóvil ' + a.vehiculo">
-                      <app-patente [valor]="a.vehiculo" />
-                    </a>
-                  </td>
-                  <td>
-                    @if (a.kilometrosRestantes != null) {
-                      <div>{{ textoKilometros(a.kilometrosRestantes) }}</div>
-                    }
-                    @if (a.diasRestantes != null) {
-                      <div>
-                        {{ textoDias(a.diasRestantes) }}
-                        @if (a.fechaVencimiento) {
-                          <span class="tenue texto-xs">({{ fecha(a.fechaVencimiento) }})</span>
-                        }
-                      </div>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-    </mat-card>
-  `,
-  styles: `
-    .tarjeta {
-      padding: 16px;
-    }
-    .encabezado {
-      margin-bottom: 12px;
-    }
-    .desplazable {
-      max-height: 440px;
-      overflow: auto;
-    }
-    table {
-      min-width: 560px;
-    }
-    td {
-      vertical-align: top;
-    }
-    .detalle {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-  `,
+  templateUrl: './proximos-mantenimientos-card.html',
+  styleUrl: './proximos-mantenimientos-card.css',
 })
 export class ProximosMantenimientosCard {
   protected readonly consulta = injectListProximosMantenimientos();

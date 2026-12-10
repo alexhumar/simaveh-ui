@@ -1,0 +1,71 @@
+@if (!definition() || entityKey() === undefined) {
+  <app-not-found />
+} @else if (entity.isPending()) {
+  <app-page-loader />
+} @else if (entity.error(); as error) {
+  <app-api-error-alert [error]="error" [title]="'No se pudo cargar ' + definition()!.singular.toLowerCase()" />
+} @else {
+  @let def = definition()!;
+  @let data = entity.data()!;
+  <div class="stack detalle">
+    <app-page-header
+      [title]="def.tituloComo === 'patente' ? '' : titulo()"
+      [migas]="[{ label: def.plural, to: listado() }]"
+    >
+      @if (def.tituloComo === 'patente') {
+        <app-patente titulo [valor]="titulo()" size="lg" />
+      }
+      <ng-container acciones>
+        <a matButton="outlined" [routerLink]="listadoUrl()">
+          <tabler-icon [icon]="IconArrowLeft" [size]="18" aria-hidden="true" />
+          Volver
+        </a>
+        @if (permisos().puedeModificar(def.set)) {
+          <a matButton="filled" [routerLink]="rutaEditar()">
+            <tabler-icon [icon]="IconPencil" [size]="18" aria-hidden="true" />
+            Editar
+          </a>
+        }
+        @if (permisos().puedeBorrar(def.set)) {
+          <button matButton="tonal" type="button" class="boton-peligro" (click)="confirmarBorrado()">
+            <tabler-icon [icon]="IconTrash" [size]="18" aria-hidden="true" />
+            Eliminar
+          </button>
+        }
+      </ng-container>
+    </app-page-header>
+
+    <mat-card class="tarjeta">
+      <div class="grid-2">
+        @for (f of def.fields; track f.name) {
+          <div>
+            <div class="tenue texto-chico">{{ etiqueta(f.name) }}</div>
+            <div>{{ formatear(data[f.name], f) }}</div>
+          </div>
+        }
+        @for (n of simples(); track n.name) {
+          @let relacionada = relacion(data, n.name);
+          @let setRelacionado = relacionada ? setDe(relacionada, n.targetSets) : undefined;
+          <div>
+            <div class="tenue texto-chico">{{ etiqueta(n.name) }}</div>
+            @if (relacionada && setRelacionado) {
+              <a [routerLink]="rutaRelacionada(setRelacionado, relacionada)">{{
+                mostrar(relacionada, n.targetType)
+              }}</a>
+            } @else {
+              <div>{{ mostrar(relacionada, n.targetType) }}</div>
+            }
+          </div>
+        }
+      </div>
+    </mat-card>
+
+    @if (colecciones().length > 0) {
+      <div class="grid-2-md">
+        @for (n of colecciones(); track n.name) {
+          <app-relation-collection [set]="def.set" [entityKey]="entityKey()!" [navigation]="n" />
+        }
+      </div>
+    }
+  </div>
+}

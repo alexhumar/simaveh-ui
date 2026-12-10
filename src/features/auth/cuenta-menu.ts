@@ -11,50 +11,8 @@ import { AuthService } from '../../auth/auth.service';
   selector: 'app-cuenta-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatDivider, MatMenu, MatMenuItem, MatMenuTrigger, TablerIconComponent],
-  template: `
-    @if (auth.cuenta(); as cuenta) {
-      <button type="button" class="avatar" aria-label="Cuenta" [matMenuTriggerFor]="menu">{{ iniciales() }}</button>
-      <mat-menu #menu="matMenu" xPosition="before">
-        <div class="etiqueta">{{ cuenta.usuario }} · {{ cuenta.roles.join(', ') || 'sin rol' }}</div>
-        <button mat-menu-item type="button" (click)="cambiarPassword.emit()">
-          <tabler-icon [icon]="IconKey" [size]="16" aria-hidden="true" />
-          <span>Cambiar contraseña</span>
-        </button>
-        <mat-divider />
-        <button mat-menu-item type="button" class="item-peligro" (click)="auth.logout()">
-          <tabler-icon [icon]="IconLogout" [size]="16" aria-hidden="true" />
-          <span>Cerrar sesión</span>
-        </button>
-      </mat-menu>
-    }
-  `,
-  styles: `
-    .avatar {
-      width: 38px;
-      height: 38px;
-      border: none;
-      border-radius: 50%;
-      background: var(--mat-sys-primary-container);
-      color: var(--mat-sys-on-primary-container);
-      font: inherit;
-      font-weight: 700;
-      font-size: 0.875rem;
-      cursor: pointer;
-    }
-    .avatar:focus-visible {
-      outline: 2px solid var(--mat-sys-primary);
-      outline-offset: 2px;
-    }
-    .etiqueta {
-      padding: 8px 16px 4px;
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--texto-tenue);
-    }
-    .mat-mdc-menu-item tabler-icon {
-      margin-right: 12px;
-    }
-  `,
+  templateUrl: './cuenta-menu.html',
+  styleUrl: './cuenta-menu.css',
 })
 export class CuentaMenu {
   protected readonly auth = inject(AuthService);

@@ -25,7 +25,8 @@ import { AuthService } from '../../auth/auth.service';
 import { NotFound } from '../../components/not-found';
 import { PageHeader } from '../../components/page-header';
 import { Paginacion } from '../../components/paginacion';
-import { ApiErrorAlert, PageLoader } from '../../components/query-state';
+import { ApiErrorAlert } from '../../components/api-error-alert';
+import { PageLoader } from '../../components/page-loader';
 import {
   ENTITIES,
   displayEntity,
@@ -108,32 +109,7 @@ function columnsOf(definition: EntityDefinition): Column[] {
     Paginacion,
   ],
   templateUrl: './entity-list-page.html',
-  styles: `
-    .busqueda {
-      flex: 1;
-    }
-    .filas {
-      width: 90px;
-      margin-left: auto;
-    }
-    table {
-      min-width: 600px;
-      transition: opacity 150ms;
-    }
-    table.recargando {
-      opacity: 0.6;
-    }
-    tr.mat-mdc-row {
-      cursor: pointer;
-    }
-    .vacio {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 0;
-    }
-  `,
+  styleUrl: './entity-list-page.css',
 })
 export class EntityListPage {
   private readonly router = inject(Router);

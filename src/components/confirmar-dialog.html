@@ -1,0 +1,19 @@
+<h2 mat-dialog-title>{{ data.titulo }}</h2>
+<mat-dialog-content class="stack">
+  <p>
+    {{ data.antes }}<b>{{ data.destacado }}</b
+    >{{ data.despues }}
+  </p>
+  @if (error() !== null) {
+    <app-api-error-alert [error]="error()" [title]="data.tituloError ?? 'No se pudo completar la operación'" />
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton="outlined" type="button" (click)="ref.close(false)">Cancelar</button>
+  <button matButton="filled" class="boton-peligro" type="button" [disabled]="pendiente()" (click)="confirmar()">
+    @if (pendiente()) {
+      <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
+    }
+    {{ data.confirmar }}
+  </button>
+</mat-dialog-actions>

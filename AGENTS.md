@@ -99,19 +99,20 @@ src/
   api/references.ts      operaciones $ref genericas y raiz del servicio (reciben el HttpClient)
   api/generated/         cliente y metadata generados (no editar)
   app/                   app.config.ts (providers, QueryClient), app.routes.ts, reuso-rutas.ts,
-                         notificaciones.ts (snackbar), color-scheme.ts (claro/oscuro)
+                         notificaciones.ts + notificacion.ts (snackbar), color-scheme.ts (claro/oscuro)
   auth/                  sesion: token (session.ts), AuthService (cuenta, permisos), authInterceptor, guards
-  components/            AppLayout, MenuNavegacion, PageHeader, query-state (PageLoader, ApiErrorAlert), Alert,
+  components/            AppLayout, MenuNavegacion, PageHeader, PageLoader, ApiErrorAlert, Alert,
                          Badge, Paginacion, ConfirmarDialog, NumberInput, DateTimeInput, VerPassword, Logo, Patente,
                          menu-icons (icono por grupo), ColorSchemeToggle, NotFound, SinAcceso
   entities/types.ts      tipos de la metadata y de EntityApi
   entities/config.ts     presentacion por entidad (a mano)
   entities/registry.ts   une metadata + config; helpers de textos, claves, busqueda y formato
-  features/entities/     CRUD generico: lista, detalle, formulario, EntitySelect, RelationCollection,
+  features/entities/     CRUD generico: lista, detalle, formulario (entity-form-page + entity-form-body),
+                         EntitySelect, RelationCollection,
                          entity-queries (inject*), estado-listado
   features/inicio/       pagina de inicio
   features/auth/         login, menu de cuenta, cambio de contrasena
-  features/cuentas/      administracion de cuentas (solo Administrador)
+  features/cuentas/      administracion de cuentas (solo Administrador): pagina y dialogos
   lib/odata.ts           helpers OData
   lib/formularios.ts     errores de Signal Forms visibles recien al enviar (ErroresAlEnviar)
   lib/debounce.ts, lib/paginacion.ts, lib/patente.ts
@@ -126,7 +127,7 @@ src/
 - **Varias pestañas**: `AuthService` escucha el evento `storage` (`escucharOtrasPestanas`). Si otra pestaña cierra sesion, se cierra en todas; si inicia sesion o la renueva, las demas leen la cuenta con el token nuevo.
 - El rol de administrador se compara con `CuentaRolesItem.Administrador`, el enum generado del contrato, no con un string escrito a mano.
 - El token lleva el security stamp de la cuenta (API 0.9.1 o posterior). Si un administrador bloquea, borra o cambia el rol de la cuenta, o le restablece la contrasena, el proximo pedido responde 401 y la sesion se cierra sola, sin esperar al vencimiento.
-- Cambiar la contrasena propia (`POST /auth/cambiar-password`) invalida el token actual: la API responde con una `RespuestaLogin` nueva y `CambiarPasswordModal` la guarda con `actualizarSesion`, sin cerrar la sesion.
+- Cambiar la contrasena propia (`POST /auth/cambiar-password`) invalida el token actual: la API responde con una `RespuestaLogin` nueva y `CambiarPasswordDialog` la guarda con `actualizarSesion`, sin cerrar la sesion.
 - **Permisos por operacion, derivados del contrato** (`x-simaveh-roles`):
   - La metadata de cada entidad trae `rolesAlta` (POST /Set), `rolesModificacion` (PATCH, vale tambien para `$ref`), `rolesBaja` (DELETE) y `altasDesdePadre`.
   - `altasDesdePadre` sale de los POST a `/Padre({Id})/Navegacion` del contrato. Ej.: Servicio desde `Automoviles(k)/ServiciosReparadores`, vinculado por `Vehiculo`.
@@ -188,12 +189,13 @@ src/
   - `injectSaveEntity` hace POST o PATCH y despues los `PUT $ref` de las relaciones que cambiaron. Si falla un `$ref` despues de un alta, navega a la edicion del registro creado y avisa que relacion falto.
 - Personalizar una entidad puntual:
   - Primero probar con `config.ts`.
-  - Si no alcanza, crear una pagina propia en `src/features/<entidad>/` y registrar una ruta especifica (`/marcas/...`) antes de `:slug` en `src/app/router.tsx`.
+  - Si no alcanza, crear una pagina propia en `src/features/<entidad>/` y registrar una ruta especifica (`/marcas/...`) antes de `:slug` en `src/app/app.routes.ts`.
   - Reutilizar las funciones de `features/entities/entity-queries.ts` o las de orval.
 - Funciones genericas (`injectEntityList`, `injectEntity`, `injectNavigationCollection`, `injectSaveEntity`, `injectDeleteEntity`, `injectCollectionReference`, en `entity-queries.ts`): reciben getters (`() => this.set()`), asi reaccionan a los inputs; usan `ENTITY_API` (funciones de orval) con query keys en el formato de orval (la URL). Asi `invalidateEntitySet` invalida tanto lo generico como lo generado.
 - Despues de una mutacion: llamar a `invalidateEntitySet` (las funciones genericas ya lo hacen, con `invalidarEscritura`: invalidan tambien los sets que la API modifica como efecto, por ejemplo `Automoviles` al guardar un servicio reparador porque sube su kilometraje, y los proximos mantenimientos) y mostrar una notificacion (`Notificaciones.show`, `src/app/notificaciones.ts`, sobre el snackbar de Material).
 - Errores y carga: usar `PageLoader` y `ApiErrorAlert`, no reinventarlos.
 - Encabezado de cada pantalla con `PageHeader` (titulo, migas y acciones). Textos con genero con `textoNuevo` y `concordar` (registry), no con `femenino ? 'a' : 'o'`.
+- **Un componente por archivo, con la plantilla y los estilos aparte** (pedido del usuario): `nombre.ts` con `templateUrl: './nombre.html'` y `styleUrl: './nombre.css'`, los tres juntos en la misma carpeta (archivos en kebab-case). Nada de `template`/`styles` en linea, ni siquiera en componentes chicos; si no hay estilos propios, no se crea el `.css`. Lo que comparten dos componentes va a un `.ts` aparte (ej. `refrescar-cuentas.ts`).
 - Componentes standalone con `ChangeDetectionStrategy.OnPush`, `input()`/`output()`/`model()`, `inject()` y control flow (`@if`, `@for`). Estado local con signals; nada de `NgModule` ni zone.js.
 - UI con componentes de Angular Material. Evitar CSS propio salvo que haga falta: para el layout usar las utilidades de `src/styles.scss` (`.stack`, `.group`, `.group-between`, `.group-end`, `.grid-2`, `.grid-2-md`, `.tenue`, `.texto-chico`, `.tabular`, `.boton-peligro`, `table.tabla`). Material no trae alertas, insignias ni paginacion con numeros: usar `app-alert`, `app-badge` y `app-paginacion`.
 - Diálogos con `MatDialog`; para confirmar una accion destructiva, `ConfirmarDialog` (`src/components/confirmar-dialog.ts`).

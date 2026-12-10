@@ -20,11 +20,14 @@ import { AuthService } from '../../auth/auth.service';
 import { Badge } from '../../components/badge';
 import { ConfirmarDialog, type ConfirmarDialogData } from '../../components/confirmar-dialog';
 import { PageHeader } from '../../components/page-header';
-import { ApiErrorAlert, PageLoader } from '../../components/query-state';
+import { ApiErrorAlert } from '../../components/api-error-alert';
+import { PageLoader } from '../../components/page-loader';
 import { SinAcceso } from '../../components/sin-acceso';
 import { displayEntity, displayFieldsOf, entityPath } from '../../entities/registry';
 import type { EntityRecord } from '../../entities/types';
-import { CuentaFormDialog, RestablecerPasswordDialog, refrescarCuentas } from './cuenta-dialogs';
+import { CuentaFormDialog } from './cuenta-form-dialog';
+import { RestablecerPasswordDialog } from './restablecer-password-dialog';
+import { refrescarCuentas } from './refrescar-cuentas';
 
 /** La API devuelve a lo sumo 25 elementos por respuesta: los ids se piden en tandas de ese tamaño. */
 const TANDA = 25;
@@ -48,124 +51,8 @@ const TANDA = 25;
     PageLoader,
     SinAcceso,
   ],
-  template: `
-    @if (!auth.permisos().esAdmin) {
-      <app-sin-acceso />
-    } @else {
-      <div class="stack">
-        <app-page-header title="Cuentas">
-          <button acciones matButton="filled" type="button" (click)="abrirFormulario()">
-            <tabler-icon [icon]="IconPlus" [size]="18" aria-hidden="true" />
-            Nueva cuenta
-          </button>
-        </app-page-header>
-
-        @if (cuentas.error(); as error) {
-          <app-api-error-alert [error]="error" title="No se pudieron cargar las cuentas" />
-        }
-        @if (cuentas.isPending()) {
-          <app-page-loader />
-        } @else {
-          <div class="tabla-contenedor">
-            <table class="tabla rayada resaltar">
-              <thead>
-                <tr>
-                  <th>Usuario</th>
-                  <th>Email</th>
-                  <th>Rol</th>
-                  <th>Persona vinculada</th>
-                  <th>Estado</th>
-                  <th class="acciones"></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (c of cuentas.data() ?? []; track c.id) {
-                  <tr>
-                    <td>
-                      {{ c.usuario }}
-                      @if (c.id === auth.cuenta()?.id) {
-                        <span class="tenue texto-xs"> (vos)</span>
-                      }
-                    </td>
-                    <td>{{ c.email || '—' }}</td>
-                    <td>{{ c.roles.join(', ') || '—' }}</td>
-                    <td>
-                      @if (c.usuarioId != null) {
-                        <a [routerLink]="rutaUsuario(c.usuarioId)">{{
-                          nombres().get(c.usuarioId) ?? 'Usuario #' + c.usuarioId
-                        }}</a>
-                      } @else {
-                        —
-                      }
-                    </td>
-                    <td>
-                      <div class="estado">
-                        <app-badge [color]="c.bloqueada ? 'red' : 'green'">{{
-                          c.bloqueada ? 'Bloqueada' : 'Activa'
-                        }}</app-badge>
-                        @if (c.debeCambiarPassword) {
-                          <app-badge color="yellow">Debe cambiar contraseña</app-badge>
-                        }
-                      </div>
-                    </td>
-                    <td class="acciones">
-                      <button
-                        matIconButton
-                        type="button"
-                        [matMenuTriggerFor]="menu"
-                        [attr.aria-label]="'Acciones de ' + c.usuario"
-                      >
-                        <tabler-icon [icon]="IconDots" [size]="18" aria-hidden="true" />
-                      </button>
-                      <mat-menu #menu="matMenu" xPosition="before">
-                        <button mat-menu-item type="button" (click)="abrirFormulario(c)">
-                          <tabler-icon [icon]="IconPencil" [size]="16" aria-hidden="true" />
-                          <span>Editar</span>
-                        </button>
-                        <button mat-menu-item type="button" (click)="abrirRestablecer(c)">
-                          <tabler-icon [icon]="IconKey" [size]="16" aria-hidden="true" />
-                          <span>Restablecer contraseña</span>
-                        </button>
-                        <mat-divider />
-                        <button
-                          mat-menu-item
-                          type="button"
-                          class="item-peligro"
-                          [disabled]="c.id === auth.cuenta()?.id"
-                          (click)="confirmarBorrado(c)"
-                        >
-                          <tabler-icon [icon]="IconTrash" [size]="16" aria-hidden="true" />
-                          <span>Eliminar</span>
-                        </button>
-                      </mat-menu>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      </div>
-    }
-  `,
-  styles: `
-    table {
-      min-width: 700px;
-    }
-    th.acciones,
-    td.acciones {
-      width: 48px;
-      padding: 0;
-    }
-    .estado {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    .mat-mdc-menu-item tabler-icon {
-      margin-right: 12px;
-    }
-  `,
+  templateUrl: './cuentas-page.html',
+  styleUrl: './cuentas-page.css',
 })
 export class CuentasPage {
   private readonly http = inject(HttpClient);

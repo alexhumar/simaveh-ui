@@ -1,0 +1,103 @@
+<h2 mat-dialog-title>{{ cuenta ? 'Editar cuenta ' + cuenta.usuario : 'Nueva cuenta' }}</h2>
+<form (submit)="enviar($event)" novalidate>
+  <mat-dialog-content class="stack">
+    @if (!cuenta) {
+      <mat-form-field>
+        <mat-label>Usuario</mat-label>
+        <input matInput autocomplete="off" [formField]="formulario.usuario" />
+        <mat-error>{{ mensajeError(formulario.usuario) }}</mat-error>
+      </mat-form-field>
+    }
+    <mat-form-field>
+      <mat-label>Email</mat-label>
+      <input matInput type="email" [formField]="formulario.email" />
+      <mat-error>{{ mensajeError(formulario.email) }}</mat-error>
+    </mat-form-field>
+    @if (!cuenta) {
+      <mat-form-field>
+        <mat-label>Contraseña inicial</mat-label>
+        <input #pw matInput type="password" autocomplete="new-password" [formField]="formulario.password" />
+        <app-ver-password matSuffix [input]="pw" />
+        <mat-hint>{{ POLITICA_PASSWORD }} El titular deberá cambiarla.</mat-hint>
+        <mat-error>{{ mensajeError(formulario.password) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Repetir contraseña</mat-label>
+        <input #rep matInput type="password" autocomplete="new-password" [formField]="formulario.confirmacion" />
+        <app-ver-password matSuffix [input]="rep" />
+        <mat-error>{{ mensajeError(formulario.confirmacion) }}</mat-error>
+      </mat-form-field>
+    }
+    <mat-form-field>
+      <mat-label>Rol</mat-label>
+      <mat-select [formField]="formulario.rol">
+        @for (r of ROLES; track r) {
+          <mat-option [value]="r">{{ r }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (requierePersona()) {
+      <mat-button-toggle-group
+        hideSingleSelectionIndicator
+        aria-label="Persona vinculada"
+        [value]="modelo().modoPersona"
+        (change)="setModoPersona($event.value)"
+      >
+        <mat-button-toggle value="existente">Persona existente</mat-button-toggle>
+        <mat-button-toggle value="nueva">Crear persona nueva</mat-button-toggle>
+      </mat-button-toggle-group>
+    }
+    @if (requierePersona() && modelo().modoPersona === 'nueva') {
+      <div class="persona-nueva">
+        <mat-form-field>
+          <mat-label>Nombre</mat-label>
+          <input matInput [formField]="formulario.nombre" />
+          <mat-error>{{ mensajeError(formulario.nombre) }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Apellido</mat-label>
+          <input matInput [formField]="formulario.apellido" />
+          <mat-error>{{ mensajeError(formulario.apellido) }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Documento</mat-label>
+          <input matInput [formField]="formulario.numeroDocumento" />
+          <mat-error>{{ mensajeError(formulario.numeroDocumento) }}</mat-error>
+        </mat-form-field>
+      </div>
+    } @else {
+      <app-entity-select
+        label="Persona vinculada (Usuario)"
+        [sets]="['Usuarios']"
+        [value]="personaActual()"
+        (valueChange)="setPersona($event)"
+        [placeholder]="requierePersona() ? 'Elegí una persona' : 'Sin vincular'"
+        [clearable]="!requierePersona()"
+        [withAsterisk]="requierePersona()"
+        [error]="faltaPersona() ? 'Una cuenta con rol Usuario tiene que estar vinculada a una persona.' : undefined"
+      />
+    }
+    <div class="tenue texto-xs ayuda">
+      {{
+        requierePersona()
+          ? 'La cuenta ve y gestiona solo los datos de esta persona (sus vehículos, services y mantenimientos).'
+          : 'Opcional para administradores.'
+      }}
+    </div>
+    @if (cuenta) {
+      <mat-slide-toggle [formField]="formulario.bloqueada">Bloqueada (no puede iniciar sesión)</mat-slide-toggle>
+    }
+    @if (error(); as error) {
+      <app-api-error-alert [error]="error" title="No se pudo guardar" />
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="outlined" type="button" (click)="ref.close()">Cancelar</button>
+    <button matButton="filled" type="submit" [disabled]="pendiente()">
+      @if (pendiente()) {
+        <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
+      }
+      Guardar
+    </button>
+  </mat-dialog-actions>
+</form>

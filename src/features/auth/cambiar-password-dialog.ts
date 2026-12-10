@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { injectCambiarPassword } from '../../api/generated/endpoints/auth/auth';
 import { Notificaciones } from '../../app/notificaciones';
 import { AuthService } from '../../auth/auth.service';
-import { ApiErrorAlert } from '../../components/query-state';
+import { ApiErrorAlert } from '../../components/api-error-alert';
 import { VerPassword } from '../../components/ver-password';
 import { ErroresAlEnviar, mensajeError } from '../../lib/formularios';
 import { POLITICA_PASSWORD } from './politica-password';
@@ -50,50 +50,7 @@ const schema = z
     ApiErrorAlert,
     VerPassword,
   ],
-  template: `
-    <h2 mat-dialog-title>Cambiar contraseña</h2>
-    <form (submit)="enviar($event)" novalidate>
-      <mat-dialog-content class="stack">
-        <mat-form-field>
-          <mat-label>Contraseña actual</mat-label>
-          <input
-            #actual
-            matInput
-            type="password"
-            [formField]="formulario.passwordActual"
-            autocomplete="current-password"
-          />
-          <app-ver-password matSuffix [input]="actual" />
-          <mat-error>{{ mensajeError(formulario.passwordActual) }}</mat-error>
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>Contraseña nueva</mat-label>
-          <input #nueva matInput type="password" [formField]="formulario.passwordNueva" autocomplete="new-password" />
-          <app-ver-password matSuffix [input]="nueva" />
-          <mat-hint>{{ POLITICA_PASSWORD }}</mat-hint>
-          <mat-error>{{ mensajeError(formulario.passwordNueva) }}</mat-error>
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>Repetir contraseña nueva</mat-label>
-          <input #repetir matInput type="password" [formField]="formulario.confirmacion" autocomplete="new-password" />
-          <app-ver-password matSuffix [input]="repetir" />
-          <mat-error>{{ mensajeError(formulario.confirmacion) }}</mat-error>
-        </mat-form-field>
-        @if (cambiar.error(); as error) {
-          <app-api-error-alert [error]="error" title="No se pudo cambiar la contraseña" />
-        }
-      </mat-dialog-content>
-      <mat-dialog-actions align="end">
-        <button matButton="outlined" type="button" (click)="ref.close()">Cancelar</button>
-        <button matButton="filled" type="submit" [disabled]="cambiar.isPending()">
-          @if (cambiar.isPending()) {
-            <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
-          }
-          Guardar
-        </button>
-      </mat-dialog-actions>
-    </form>
-  `,
+  templateUrl: './cambiar-password-dialog.html',
 })
 export class CambiarPasswordDialog {
   protected readonly ref = inject(MatDialogRef);

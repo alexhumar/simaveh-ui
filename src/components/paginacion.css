@@ -1,0 +1,49 @@
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  --alto: 32px;
+}
+:host(.chica) nav {
+  gap: 6px;
+  --alto: 26px;
+}
+.control {
+  min-width: var(--alto);
+  height: var(--alto);
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 4px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.control:hover:not(:disabled):not(.activa) {
+  background: var(--mat-sys-surface-container-high);
+}
+.control:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.control.activa {
+  background: var(--mat-sys-primary);
+  border-color: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+.control:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 1px;
+}
+.puntos {
+  min-width: var(--alto);
+  height: var(--alto);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

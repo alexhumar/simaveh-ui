@@ -1,0 +1,11 @@
+<app-alert color="red" [title]="title()">
+  @if (messages().length === 1) {
+    {{ messages()[0] }}
+  } @else {
+    <ul>
+      @for (m of messages(); track m) {
+        <li>{{ m }}</li>
+      }
+    </ul>
+  }
+</app-alert>

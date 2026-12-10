@@ -1,0 +1,44 @@
+<ng-template #enlace let-e>
+  <a class="item" [class.activo]="e.active" [routerLink]="e.to" (click)="navegar.emit()">
+    @if (e.icono) {
+      <tabler-icon [icon]="e.icono" [size]="18" [stroke]="1.6" aria-hidden="true" />
+    }
+    <span>{{ e.label }}</span>
+  </a>
+</ng-template>
+
+<nav>
+  <ng-container *ngTemplateOutlet="enlace; context: { $implicit: inicio() }" />
+  @if (permisos().esAdmin) {
+    @for (g of grupos(); track g.label) {
+      <button
+        type="button"
+        class="item grupo"
+        [attr.aria-expanded]="abiertos().has(g.label)"
+        (click)="alternar(g.label)"
+      >
+        <tabler-icon [icon]="g.icono" [size]="18" [stroke]="1.6" aria-hidden="true" />
+        <span>{{ g.label }}</span>
+        <tabler-icon
+          class="chevron"
+          [class.abierto]="abiertos().has(g.label)"
+          [icon]="IconChevronRight"
+          [size]="14"
+          aria-hidden="true"
+        />
+      </button>
+      @if (abiertos().has(g.label)) {
+        <div class="hijos">
+          @for (e of g.enlaces; track e.to) {
+            <ng-container *ngTemplateOutlet="enlace; context: { $implicit: e }" />
+          }
+        </div>
+      }
+    }
+  } @else {
+    <div class="seccion">Mis datos</div>
+    @for (e of propias(); track e.to) {
+      <ng-container *ngTemplateOutlet="enlace; context: { $implicit: e }" />
+    }
+  }
+</nav>

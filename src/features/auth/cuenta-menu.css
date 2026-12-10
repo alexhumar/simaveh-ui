@@ -1,0 +1,25 @@
+.avatar {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.avatar:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+.etiqueta {
+  padding: 8px 16px 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--texto-tenue);
+}
+.mat-mdc-menu-item tabler-icon {
+  margin-right: 12px;
+}

@@ -1,0 +1,14 @@
+<mat-form-field class="ancho-completo">
+  <mat-label>{{ label() }}</mat-label>
+  <input
+    matInput
+    type="text"
+    [attr.inputmode]="allowDecimal() ? 'decimal' : 'numeric'"
+    [required]="required()"
+    [errorStateMatcher]="matcher"
+    [value]="texto()"
+    (input)="alEscribir($any($event.target))"
+    (blur)="alSalir()"
+  />
+  <mat-error>{{ mensaje() }}</mat-error>
+</mat-form-field>

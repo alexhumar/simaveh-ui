@@ -34,22 +34,7 @@ export function parsearNumero(texto: string): number | null {
   selector: 'app-number-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatError, MatFormField, MatInput, MatLabel],
-  template: `
-    <mat-form-field class="ancho-completo">
-      <mat-label>{{ label() }}</mat-label>
-      <input
-        matInput
-        type="text"
-        [attr.inputmode]="allowDecimal() ? 'decimal' : 'numeric'"
-        [required]="required()"
-        [errorStateMatcher]="matcher"
-        [value]="texto()"
-        (input)="alEscribir($any($event.target))"
-        (blur)="alSalir()"
-      />
-      <mat-error>{{ mensaje() }}</mat-error>
-    </mat-form-field>
-  `,
+  templateUrl: './number-input.html',
 })
 export class NumberInput implements FormValueControl<number | null> {
   private readonly errores = inject(ErroresAlEnviar, { optional: true });

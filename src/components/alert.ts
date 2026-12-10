@@ -15,47 +15,8 @@ export const CLASE_ESTADO: Record<ColorEstado, string> = {
   selector: 'app-alert',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { role: 'alert', '[class]': 'clase()' },
-  template: `
-    @if (title()) {
-      <div class="titulo">{{ title() }}</div>
-    }
-    <div class="contenido"><ng-content /></div>
-  `,
-  styles: `
-    :host {
-      display: block;
-      padding: 12px 16px;
-      border-radius: 4px;
-      background: var(--fondo);
-      font-size: 0.875rem;
-      line-height: 1.55;
-    }
-    .titulo {
-      color: var(--color);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    :host(.rojo) {
-      --color: var(--estado-rojo);
-      --fondo: var(--estado-rojo-fondo);
-    }
-    :host(.amarillo) {
-      --color: var(--estado-amarillo);
-      --fondo: var(--estado-amarillo-fondo);
-    }
-    :host(.naranja) {
-      --color: var(--estado-naranja);
-      --fondo: var(--estado-naranja-fondo);
-    }
-    :host(.verde) {
-      --color: var(--estado-verde);
-      --fondo: var(--estado-verde-fondo);
-    }
-    :host(.gris) {
-      --color: var(--estado-gris);
-      --fondo: var(--estado-gris-fondo);
-    }
-  `,
+  templateUrl: './alert.html',
+  styleUrl: './alert.css',
 })
 export class Alert {
   readonly color = input<ColorEstado>('red');

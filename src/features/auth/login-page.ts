@@ -12,7 +12,7 @@ import { AuthService } from '../../auth/auth.service';
 import { destinoSeguro } from '../../auth/guards';
 import { ColorSchemeToggle } from '../../components/color-scheme-toggle';
 import { Logo } from '../../components/logo';
-import { ApiErrorAlert } from '../../components/query-state';
+import { ApiErrorAlert } from '../../components/api-error-alert';
 import { VerPassword } from '../../components/ver-password';
 import { ErroresAlEnviar, mensajeError } from '../../lib/formularios';
 
@@ -40,67 +40,8 @@ const loginSchema = z.object({
     Logo,
     VerPassword,
   ],
-  template: `
-    <div class="esquina"><app-color-scheme-toggle /></div>
-    <mat-card class="tarjeta">
-      <form class="stack" (submit)="enviar($event)" novalidate>
-        <div class="marca">
-          <app-logo [size]="44" />
-          <div>
-            <h2>SiMaVeh</h2>
-            <div class="tenue texto-chico">Registro de mantenimientos vehiculares</div>
-          </div>
-        </div>
-        <mat-form-field>
-          <mat-label>Usuario</mat-label>
-          <input matInput [formField]="formulario.usuario" autocomplete="username" autofocus />
-          <mat-error>{{ mensajeError(formulario.usuario) }}</mat-error>
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>Contraseña</mat-label>
-          <input #pw matInput type="password" [formField]="formulario.password" autocomplete="current-password" />
-          <app-ver-password matSuffix [input]="pw" />
-          <mat-error>{{ mensajeError(formulario.password) }}</mat-error>
-        </mat-form-field>
-        @if (error() !== null) {
-          <app-api-error-alert [error]="error()" title="No se pudo iniciar sesión" />
-        }
-        <button matButton="filled" type="submit" class="ancho-completo" [disabled]="enviando()">
-          @if (enviando()) {
-            <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
-          }
-          Ingresar
-        </button>
-      </form>
-    </mat-card>
-  `,
-  styles: `
-    :host {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 16px;
-      box-sizing: border-box;
-    }
-    .esquina {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-    }
-    .tarjeta {
-      width: 380px;
-      max-width: 100%;
-      padding: 32px;
-      box-sizing: border-box;
-    }
-    .marca {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-  `,
+  templateUrl: './login-page.html',
+  styleUrl: './login-page.css',
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);

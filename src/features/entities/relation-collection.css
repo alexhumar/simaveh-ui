@@ -1,0 +1,19 @@
+.tarjeta {
+  padding: 16px;
+  gap: 12px;
+}
+.agregar {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.agregar button {
+  margin-top: 10px;
+}
+.selector {
+  flex: 1;
+}
+td.quitar {
+  width: 48px;
+  padding: 0;
+}

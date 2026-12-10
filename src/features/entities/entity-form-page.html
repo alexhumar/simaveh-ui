@@ -1,107 +1,13 @@
-<div class="stack formulario">
-  <app-page-header [migas]="migas()" [title]="title()" />
-  <mat-card class="tarjeta">
-    <form class="stack" (submit)="enviar($event)" novalidate>
-      @if (fields().length > 0) {
-        <div class="grid-2">
-          @for (f of fields(); track f.name) {
-            @let control = campo(f.name);
-            @switch (f.kind) {
-              @case ('boolean') {
-                <div class="interruptor">
-                  <mat-slide-toggle [formField]="$any(control)">{{ etiqueta(f.name) }}</mat-slide-toggle>
-                </div>
-              }
-              @case ('integer') {
-                <app-number-input
-                  [formField]="$any(control)"
-                  [label]="etiqueta(f.name)"
-                  [allowDecimal]="false"
-                  [minimo]="f.min"
-                  [maximo]="f.max"
-                />
-              }
-              @case ('decimal') {
-                <app-number-input
-                  [formField]="$any(control)"
-                  [label]="etiqueta(f.name)"
-                  [minimo]="f.min"
-                  [maximo]="f.max"
-                />
-              }
-              @case ('enum') {
-                <mat-form-field>
-                  <mat-label>{{ etiqueta(f.name) }}</mat-label>
-                  <mat-select [formField]="$any(control)">
-                    @for (o of opcionesEnum(f); track o.value) {
-                      <mat-option [value]="o.value">{{ o.label }}</mat-option>
-                    }
-                  </mat-select>
-                  @if (f.nullable && control().value() != null) {
-                    <button
-                      matIconButton
-                      matSuffix
-                      type="button"
-                      aria-label="Quitar selección"
-                      (click)="$event.stopPropagation(); control().value.set(null)"
-                    >
-                      <tabler-icon [icon]="IconX" [size]="16" aria-hidden="true" />
-                    </button>
-                  }
-                  <mat-error>{{ mensajeError(control) }}</mat-error>
-                </mat-form-field>
-              }
-              @case ('datetime') {
-                <app-datetime-input [formField]="$any(control)" [label]="etiqueta(f.name)" [clearable]="f.nullable" />
-              }
-              @default {
-                <mat-form-field>
-                  <mat-label>{{ etiqueta(f.name) }}</mat-label>
-                  <input matInput [formField]="$any(control)" />
-                  <mat-error>{{ mensajeError(control) }}</mat-error>
-                </mat-form-field>
-              }
-            }
-          }
-        </div>
-      }
-      @if (fields().length > 0 && navigations().length > 0) {
-        <div class="divisor">Relaciones</div>
-      }
-      @if (navigations().length > 0) {
-        <div class="grid-2">
-          @for (n of navigations(); track n.name) {
-            <app-entity-select
-              [label]="etiqueta(n.name)"
-              [sets]="asSets(n.targetSets)"
-              [value]="navValues()[n.name] ?? null"
-              (valueChange)="setNav(n, $event)"
-              [withAsterisk]="esPadre(n)"
-              [error]="esPadre(n) && faltaPadre() ? REQUIRED : undefined"
-              [clearable]="relacionLimpiable(n)"
-            />
-          }
-        </div>
-      }
-
-      @if (errorReferencias(); as error) {
-        <app-alert color="yellow" title="Relaciones sin asignar">
-          Los datos se guardaron, pero no se pudo asignar: {{ nombresFallidos(error) }}. Revisá y volvé a guardar.
-        </app-alert>
-      }
-      @if (saveError() != null) {
-        <app-api-error-alert [error]="saveError()" title="No se pudo guardar" />
-      }
-
-      <div class="group-end">
-        <a matButton="outlined" [routerLink]="cancelar()">Cancelar</a>
-        <button matButton="filled" type="submit" [disabled]="save.isPending()">
-          @if (save.isPending()) {
-            <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
-          }
-          Guardar
-        </button>
-      </div>
-    </form>
-  </mat-card>
-</div>
+@if (!definition()) {
+  <app-not-found />
+} @else if (!permitido()) {
+  <app-sin-acceso />
+} @else if (entityKey() === undefined) {
+  <app-entity-form-body [definition]="definition()!" />
+} @else if (entity.isPending()) {
+  <app-page-loader />
+} @else if (entity.error(); as error) {
+  <app-api-error-alert [error]="error" [title]="'No se pudo cargar ' + definition()!.singular.toLowerCase()" />
+} @else {
+  <app-entity-form-body [definition]="definition()!" [entityKey]="entityKey()" [entity]="entity.data()" />
+}

@@ -1,0 +1,30 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.migas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.875rem;
+}
+.separador {
+  margin: 0 6px;
+  color: var(--texto-tenue);
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.acciones:empty {
+  display: none;
+}

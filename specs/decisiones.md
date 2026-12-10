@@ -15,6 +15,7 @@ Pedido del usuario: React no lo convencía y conoce Angular. Es solo un cambio d
 - **Notificaciones con el snackbar de Material**: muestra una a la vez; Mantine las apilaba.
 - **Sin chunks manuales de dependencias**: Angular CLI no los configura así. Las pantallas y el cambio de contraseña se siguen cargando en diferido, y el build controla el tamaño del bundle inicial con budgets.
 - **Se quitó el skill `vercel-react-best-practices`**, que ya no aplica.
+- **Cada componente con su plantilla (`.html`) y sus estilos (`.css`) en archivos aparte**, uno por archivo (pedido del usuario): es la convención de Angular y separa el marcado de la lógica.
 - **El modo claro / oscuro conserva la clave de `localStorage`** de la versión anterior, para no perder la elección del usuario.
 
 ## 2026-12-07 — Revisión de calidad y estética propia (UI 0.7.0)

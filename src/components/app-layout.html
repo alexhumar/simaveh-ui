@@ -1,0 +1,56 @@
+<header>
+  <div class="lado">
+    @if (movil()) {
+      <button matIconButton type="button" aria-label="Abrir menú" (click)="menuAbierto.set(!menuAbierto())">
+        <tabler-icon [icon]="IconMenu2" [size]="20" aria-hidden="true" />
+      </button>
+    }
+    <a routerLink="/" class="marca">
+      <app-logo [size]="28" />
+      <span>SiMaVeh</span>
+    </a>
+  </div>
+  <div class="lado">
+    <span class="version tenue"
+      >UI v{{ versionUi }}
+      @if (version.data(); as v) {
+        · API v{{ v.version }}
+      }
+    </span>
+    <app-color-scheme-toggle />
+    <app-cuenta-menu (cambiarPassword)="abrirCambioPassword()" />
+  </div>
+</header>
+
+<mat-sidenav-container class="contenedor">
+  <mat-sidenav
+    class="navbar"
+    [mode]="movil() ? 'over' : 'side'"
+    [opened]="!movil() || menuAbierto()"
+    (closedStart)="menuAbierto.set(false)"
+  >
+    <app-menu-navegacion [pathname]="pathname()" (navegar)="menuAbierto.set(false)" />
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <main>
+      @if (sinVinculo()) {
+        <app-alert color="orange" title="Cuenta sin persona vinculada">
+          Tu cuenta no está vinculada a un Usuario del sistema, así que no vas a ver ni poder cargar vehículos, services
+          ni mantenimientos. Pedile a un administrador que la vincule.
+        </app-alert>
+      }
+      @if (auth.cuenta()?.debeCambiarPassword) {
+        <app-alert color="yellow" title="Cambiá tu contraseña">
+          <div class="group-between">
+            <span>
+              La contraseña de esta cuenta fue asignada por un administrador (o es la inicial). Te recomendamos
+              cambiarla.
+            </span>
+            <button matButton="tonal" type="button" (click)="abrirCambioPassword()">Cambiar contraseña</button>
+          </div>
+        </app-alert>
+      }
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

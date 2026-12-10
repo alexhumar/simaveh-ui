@@ -9,16 +9,7 @@ import IconEyeOff from '@tabler/icons-angular/icons/IconEyeOff';
   selector: 'app-ver-password',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatIconButton, TablerIconComponent],
-  template: `
-    <button
-      matIconButton
-      type="button"
-      [attr.aria-label]="visible() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-      (click)="alternar()"
-    >
-      <tabler-icon [icon]="visible() ? IconEyeOff : IconEye" [size]="18" aria-hidden="true" />
-    </button>
-  `,
+  templateUrl: './ver-password.html',
 })
 export class VerPassword {
   readonly input = input.required<HTMLInputElement>();

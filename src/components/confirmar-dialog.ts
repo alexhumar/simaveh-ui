@@ -8,7 +8,7 @@ import {
   MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
-import { ApiErrorAlert } from './query-state';
+import { ApiErrorAlert } from './api-error-alert';
 
 export interface ConfirmarDialogData {
   titulo: string;
@@ -29,32 +29,8 @@ export interface ConfirmarDialogData {
   selector: 'app-confirmar-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButton, MatDialogActions, MatDialogContent, MatDialogTitle, MatProgressSpinner, ApiErrorAlert],
-  template: `
-    <h2 mat-dialog-title>{{ data.titulo }}</h2>
-    <mat-dialog-content class="stack">
-      <p>
-        {{ data.antes }}<b>{{ data.destacado }}</b
-        >{{ data.despues }}
-      </p>
-      @if (error() !== null) {
-        <app-api-error-alert [error]="error()" [title]="data.tituloError ?? 'No se pudo completar la operación'" />
-      }
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button matButton="outlined" type="button" (click)="ref.close(false)">Cancelar</button>
-      <button matButton="filled" class="boton-peligro" type="button" [disabled]="pendiente()" (click)="confirmar()">
-        @if (pendiente()) {
-          <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
-        }
-        {{ data.confirmar }}
-      </button>
-    </mat-dialog-actions>
-  `,
-  styles: `
-    p {
-      margin: 0;
-    }
-  `,
+  templateUrl: './confirmar-dialog.html',
+  styleUrl: './confirmar-dialog.css',
 })
 export class ConfirmarDialog {
   protected readonly data = inject<ConfirmarDialogData>(MAT_DIALOG_DATA);

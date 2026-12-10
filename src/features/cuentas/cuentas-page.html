@@ -1,0 +1,98 @@
+@if (!auth.permisos().esAdmin) {
+  <app-sin-acceso />
+} @else {
+  <div class="stack">
+    <app-page-header title="Cuentas">
+      <button acciones matButton="filled" type="button" (click)="abrirFormulario()">
+        <tabler-icon [icon]="IconPlus" [size]="18" aria-hidden="true" />
+        Nueva cuenta
+      </button>
+    </app-page-header>
+
+    @if (cuentas.error(); as error) {
+      <app-api-error-alert [error]="error" title="No se pudieron cargar las cuentas" />
+    }
+    @if (cuentas.isPending()) {
+      <app-page-loader />
+    } @else {
+      <div class="tabla-contenedor">
+        <table class="tabla rayada resaltar">
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Email</th>
+              <th>Rol</th>
+              <th>Persona vinculada</th>
+              <th>Estado</th>
+              <th class="acciones"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of cuentas.data() ?? []; track c.id) {
+              <tr>
+                <td>
+                  {{ c.usuario }}
+                  @if (c.id === auth.cuenta()?.id) {
+                    <span class="tenue texto-xs"> (vos)</span>
+                  }
+                </td>
+                <td>{{ c.email || '—' }}</td>
+                <td>{{ c.roles.join(', ') || '—' }}</td>
+                <td>
+                  @if (c.usuarioId != null) {
+                    <a [routerLink]="rutaUsuario(c.usuarioId)">{{
+                      nombres().get(c.usuarioId) ?? 'Usuario #' + c.usuarioId
+                    }}</a>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>
+                  <div class="estado">
+                    <app-badge [color]="c.bloqueada ? 'red' : 'green'">{{
+                      c.bloqueada ? 'Bloqueada' : 'Activa'
+                    }}</app-badge>
+                    @if (c.debeCambiarPassword) {
+                      <app-badge color="yellow">Debe cambiar contraseña</app-badge>
+                    }
+                  </div>
+                </td>
+                <td class="acciones">
+                  <button
+                    matIconButton
+                    type="button"
+                    [matMenuTriggerFor]="menu"
+                    [attr.aria-label]="'Acciones de ' + c.usuario"
+                  >
+                    <tabler-icon [icon]="IconDots" [size]="18" aria-hidden="true" />
+                  </button>
+                  <mat-menu #menu="matMenu" xPosition="before">
+                    <button mat-menu-item type="button" (click)="abrirFormulario(c)">
+                      <tabler-icon [icon]="IconPencil" [size]="16" aria-hidden="true" />
+                      <span>Editar</span>
+                    </button>
+                    <button mat-menu-item type="button" (click)="abrirRestablecer(c)">
+                      <tabler-icon [icon]="IconKey" [size]="16" aria-hidden="true" />
+                      <span>Restablecer contraseña</span>
+                    </button>
+                    <mat-divider />
+                    <button
+                      mat-menu-item
+                      type="button"
+                      class="item-peligro"
+                      [disabled]="c.id === auth.cuenta()?.id"
+                      (click)="confirmarBorrado(c)"
+                    >
+                      <tabler-icon [icon]="IconTrash" [size]="16" aria-hidden="true" />
+                      <span>Eliminar</span>
+                    </button>
+                  </mat-menu>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}

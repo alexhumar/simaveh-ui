@@ -11,7 +11,7 @@ import type { EntitySet } from '../../api/generated/entities';
 import { Notificaciones } from '../../app/notificaciones';
 import { AuthService } from '../../auth/auth.service';
 import { Paginacion } from '../../components/paginacion';
-import { ApiErrorAlert } from '../../components/query-state';
+import { ApiErrorAlert } from '../../components/api-error-alert';
 import { ENTITIES, displayEntity, entityPath, fieldLabel, keyOf, setOfEntity } from '../../entities/registry';
 import type { EntityKey, NavigationMeta } from '../../entities/types';
 import { getApiErrorMessages } from '../../lib/odata';
@@ -38,101 +38,8 @@ const PAGE_SIZE = 10;
     EntitySelect,
     Paginacion,
   ],
-  template: `
-    <mat-card class="tarjeta stack">
-      <div class="group-between">
-        <h4>{{ titulo() }}</h4>
-        <span class="tenue texto-chico">{{ total() }}</span>
-      </div>
-
-      @if (canAdd()) {
-        <div class="agregar">
-          <app-entity-select
-            class="selector"
-            [sets]="targetSets()"
-            [(value)]="toAdd"
-            placeholder="Buscar para agregar..."
-            [excludeKeys]="clavesActuales()"
-          />
-          <button matButton="filled" type="button" [disabled]="!toAdd() || add.isPending()" (click)="agregar()">
-            @if (add.isPending()) {
-              <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
-            } @else {
-              <tabler-icon [icon]="IconPlus" [size]="18" aria-hidden="true" />
-            }
-            Agregar
-          </button>
-        </div>
-      }
-
-      @if (lista.error(); as error) {
-        <app-api-error-alert [error]="error" />
-      }
-      @if (!lista.isPending() && items().length === 0) {
-        <div class="tenue texto-chico">Sin elementos.</div>
-      }
-      @if (items().length > 0) {
-        <table class="tabla">
-          <tbody>
-            @for (item of items(); track item.targetSet + '-' + item.key) {
-              <tr>
-                <td>
-                  @if (item.targetSet) {
-                    <a [routerLink]="ruta(item.targetSet, item.key)">{{ item.texto }}</a>
-                  } @else {
-                    {{ item.texto }}
-                  }
-                </td>
-                @if (canRemove() && item.targetSet) {
-                  <td class="quitar">
-                    <button
-                      matIconButton
-                      type="button"
-                      class="boton-peligro"
-                      matTooltip="Quitar de la relación"
-                      [attr.aria-label]="'Quitar ' + item.texto"
-                      [disabled]="remove.isPending()"
-                      (click)="quitar(item.targetSet, item.key)"
-                    >
-                      @if (remove.isPending() && remove.variables()?.targetKey === item.key) {
-                        <mat-progress-spinner mode="indeterminate" diameter="16" />
-                      } @else {
-                        <tabler-icon [icon]="IconX" [size]="16" aria-hidden="true" />
-                      }
-                    </button>
-                  </td>
-                }
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-      @if (total() > PAGE_SIZE) {
-        <app-paginacion size="sm" [total]="paginas()" [value]="page()" (change)="page.set($event)" />
-      }
-    </mat-card>
-  `,
-  styles: `
-    .tarjeta {
-      padding: 16px;
-      gap: 12px;
-    }
-    .agregar {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .agregar button {
-      margin-top: 10px;
-    }
-    .selector {
-      flex: 1;
-    }
-    td.quitar {
-      width: 48px;
-      padding: 0;
-    }
-  `,
+  templateUrl: './relation-collection.html',
+  styleUrl: './relation-collection.css',
 })
 export class RelationCollection {
   private readonly notificaciones = inject(Notificaciones);

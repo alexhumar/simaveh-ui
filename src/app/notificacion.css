@@ -1,0 +1,17 @@
+.notificacion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 12px;
+  border-left: 4px solid var(--color);
+  font-size: 0.875rem;
+}
+.verde {
+  --color: var(--estado-verde);
+}
+.amarillo {
+  --color: var(--estado-amarillo);
+}
+.rojo {
+  --color: var(--estado-rojo);
+}

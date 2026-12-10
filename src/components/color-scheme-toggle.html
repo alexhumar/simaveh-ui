@@ -1,0 +1,3 @@
+<button matIconButton type="button" [matTooltip]="label()" [attr.aria-label]="label()" (click)="esquema.alternar()">
+  <tabler-icon [icon]="esquema.esOscuro() ? IconSun : IconMoon" [size]="18" [stroke]="1.8" aria-hidden="true" />
+</button>

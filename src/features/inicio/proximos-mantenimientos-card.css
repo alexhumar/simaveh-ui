@@ -1,0 +1,22 @@
+.tarjeta {
+  padding: 16px;
+}
+.encabezado {
+  margin-bottom: 12px;
+}
+.desplazable {
+  max-height: 440px;
+  overflow: auto;
+}
+table {
+  min-width: 560px;
+}
+td {
+  vertical-align: top;
+}
+.detalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
