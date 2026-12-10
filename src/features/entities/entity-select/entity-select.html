@@ -19,9 +19,14 @@
         <tabler-icon [icon]="IconX" [size]="16" aria-hidden="true" />
       </button>
     }
-    <mat-autocomplete #auto (optionSelected)="elegir($event.option.value)" (closed)="restaurarTexto()">
+    <mat-autocomplete
+      #auto
+      [displayWith]="mostrarOpcion"
+      (optionSelected)="elegir($event.option.value)"
+      (closed)="restaurarTexto()"
+    >
       @for (o of opciones(); track o.value) {
-        <mat-option [value]="o.value">{{ o.label }}</mat-option>
+        <mat-option [value]="o">{{ o.label }}</mat-option>
       } @empty {
         <mat-option disabled>{{ lista.isFetching() ? 'Buscando...' : 'Sin resultados' }}</mat-option>
       }

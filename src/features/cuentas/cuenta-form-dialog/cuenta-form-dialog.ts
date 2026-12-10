@@ -182,16 +182,14 @@ export class CuentaFormDialog {
   protected enviar(evento: Event): void {
     evento.preventDefault();
     this.errores.enviado.set(true);
-    if (this.formulario().invalid()) return;
-    const v = this.schema.parse(this.modelo());
-    // Una cuenta de rol Usuario tiene que quedar vinculada a una persona (la API tambien lo exige).
+    // Una cuenta de rol Usuario tiene que quedar vinculada a una persona (la API tambien lo exige). Se marca junto con
+    // los demas errores, aunque haya otros campos invalidos.
     const requierePersona = this.requierePersona();
-    const nueva = requierePersona && v.modoPersona === 'nueva';
+    const nueva = requierePersona && this.modelo().modoPersona === 'nueva';
     const personaActual = this.personaActual();
-    if (requierePersona && !nueva && !personaActual) {
-      this.faltaPersona.set(true);
-      return;
-    }
+    this.faltaPersona.set(requierePersona && !nueva && !personaActual);
+    if (this.formulario().invalid() || this.faltaPersona()) return;
+    const v = this.schema.parse(this.modelo());
     const usuarioId = !nueva && personaActual ? Number(personaActual.key) : null;
     const nuevoUsuario = nueva
       ? { nombre: v.nombre, apellido: v.apellido, numeroDocumento: v.numeroDocumento }

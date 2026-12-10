@@ -185,7 +185,9 @@ src/
   - El schema zod se arma desde los campos: `nullable` → opcional; `min`/`max`; enums.
   - Signal Forms: `form(modelo, p => validateStandardSchema(p, schema))`, mas `required()` en los obligatorios (el atributo `[required]` no se puede poner junto a `[formField]`). Al enviar se usa `schema.parse(...)` para obtener los valores transformados (trim, `''` → `null`).
   - Los errores se ven recien despues del primer intento de guardar: cada formulario provee `ErroresAlEnviar` como `ErrorStateMatcher` (`provideErroresAlEnviar()`, `src/shared/forms/errores-al-enviar.ts`).
-  - Inputs por tipo: `matInput`, `app-number-input` (formato es-AR), `mat-slide-toggle`, `mat-select` de enum y `app-datetime-input` (datepicker + timepicker). Los controles propios implementan `FormValueControl`. Las fechas se mandan en ISO con zona horaria (`formatISO` de date-fns).
+  - Inputs por tipo: `matInput`, `app-number-input` (formato es-AR), `mat-slide-toggle`, `mat-select` de enum y `app-datetime-input` (datepicker + timepicker). Los controles propios implementan `FormValueControl`.
+  - En los controles propios el `[formField]` esta en el control y no en su `matInput`, que entonces no tiene `NgControl` y nunca recalcula `errorState` (su `errorStateMatcher` no se consulta). Por eso llevan el error con `sincronizarErrorState` (`errores-al-enviar.ts`); sin eso, ni el `mat-error` ni el borde rojo aparecen.
+  - Las relaciones obligatorias que no son campos del formulario (el padre en un alta desde el padre, la persona de una cuenta de rol Usuario) se marcan en el mismo intento que los demas errores, no recien cuando el resto es valido. Las fechas se mandan en ISO con zona horaria (`formatISO` de date-fns).
   - La clave de texto solo se carga en el alta.
   - Las relaciones simples asignables se eligen con `EntitySelect` (busqueda remota; en tipos abstractos se elige primero el set).
   - `injectSaveEntity` hace POST o PATCH y despues los `PUT $ref` de las relaciones que cambiaron. Si falla un `$ref` despues de un alta, navega a la edicion del registro creado y avisa que relacion falto.

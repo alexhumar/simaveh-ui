@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+  viewChildren,
+} from '@angular/core';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import { MatIconButton } from '@angular/material/button';
 import { MAT_DATE_LOCALE, type ErrorStateMatcher } from '@angular/material/core';
@@ -11,7 +20,7 @@ import { TablerIconComponent } from '@tabler/icons-angular';
 import IconX from '@tabler/icons-angular/icons/IconX';
 import { formatISO, parseISO, startOfToday } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { ErroresAlEnviar } from '../errores-al-enviar';
+import { ErroresAlEnviar, sincronizarErrorState } from '../errores-al-enviar';
 
 /**
  * Fecha y hora (dd/MM/yyyy y HH:mm) con el datepicker y el timepicker de Material. El valor es texto ISO 8601 con
@@ -57,9 +66,13 @@ export class DateTimeInput implements FormValueControl<string | null> {
     return value ? parseISO(value) : null;
   });
   protected readonly mensaje = computed(() => this.errors()[0]?.message);
-  protected readonly matcher: ErrorStateMatcher = {
-    isErrorState: () => (this.errores?.enviado() ?? true) && this.errors().length > 0,
-  };
+  private readonly inputs = viewChildren(MatInput);
+  private readonly enError = computed(() => (this.errores?.enviado() ?? true) && this.errors().length > 0);
+  protected readonly matcher: ErrorStateMatcher = { isErrorState: () => this.enError() };
+
+  constructor() {
+    sincronizarErrorState(this.inputs, this.enError);
+  }
 
   /** Dia elegido: conserva la hora que ya tenia (o 00:00). */
   protected setFecha(dia: Date | null): void {

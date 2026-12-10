@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
 import { FormField, form, validateStandardSchema } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
@@ -54,6 +54,16 @@ export class LoginPage {
   protected readonly enviando = signal(false);
   protected readonly mensajeError = mensajeError;
 
+  constructor() {
+    // Con sesion abierta, /login va directo al destino (specs/03): al iniciarla con este formulario y tambien cuando
+    // la inicia otra pestaña (AuthService la lee del evento `storage`).
+    effect(() => {
+      if (!this.auth.cuenta()) return;
+      const volver = destinoSeguro(this.route.snapshot.queryParamMap.get('volver'));
+      untracked(() => void this.router.navigateByUrl(volver, { replaceUrl: true }));
+    });
+  }
+
   protected async enviar(evento: Event): Promise<void> {
     evento.preventDefault();
     this.errores.enviado.set(true);
@@ -62,9 +72,8 @@ export class LoginPage {
     this.error.set(null);
     this.enviando.set(true);
     try {
+      // La navegacion al destino la hace el effect del constructor, al quedar la cuenta.
       await this.auth.login(usuario, password);
-      const volver = destinoSeguro(this.route.snapshot.queryParamMap.get('volver'));
-      await this.router.navigateByUrl(volver, { replaceUrl: true });
     } catch (e) {
       this.error.set(e);
     } finally {

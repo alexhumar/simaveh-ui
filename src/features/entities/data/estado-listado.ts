@@ -5,7 +5,8 @@ import { map } from 'rxjs';
 import type { EntitySet } from '../../../api/generated/entities';
 import { defaultSortOf, entityPath, type EntityDefinition } from '../../../entities/registry';
 
-export const TAMANIOS_PAGINA = ['10', '25', '50', '100'];
+/** Hasta 25: la API devuelve a lo sumo 25 elementos por respuesta (ver specs/decisiones.md). */
+export const TAMANIOS_PAGINA = ['10', '25'];
 const TAMANIO_POR_DEFECTO = '25';
 
 export interface OrdenListado {
@@ -47,7 +48,7 @@ export function leerEstadoListado(params: URLSearchParams, definition: EntityDef
 }
 
 /**
- * Estado de un listado guardado en la URL: `?q=texto&pagina=2&tam=50&orden=-Nombre`.
+ * Estado de un listado guardado en la URL: `?q=texto&pagina=2&tam=10&orden=-Nombre`.
  * Asi se conserva al volver del detalle y funciona con atras/adelante del navegador.
  * Cambiar busqueda, filas u orden vuelve a la pagina 1. Requiere un contexto de inyeccion.
  */

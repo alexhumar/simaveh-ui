@@ -9,12 +9,13 @@ import {
   output,
   signal,
   untracked,
+  viewChildren,
 } from '@angular/core';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import type { ErrorStateMatcher } from '@angular/material/core';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { ErroresAlEnviar } from '../errores-al-enviar';
+import { ErroresAlEnviar, sincronizarErrorState } from '../errores-al-enviar';
 
 const formato = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 20 });
 
@@ -51,11 +52,12 @@ export class NumberInput implements FormValueControl<number | null> {
 
   protected readonly texto = signal('');
   protected readonly mensaje = computed(() => this.errors()[0]?.message);
-  protected readonly matcher: ErrorStateMatcher = {
-    isErrorState: () => (this.errores?.enviado() ?? true) && this.errors().length > 0,
-  };
+  private readonly inputs = viewChildren(MatInput);
+  private readonly enError = computed(() => (this.errores?.enviado() ?? true) && this.errors().length > 0);
+  protected readonly matcher: ErrorStateMatcher = { isErrorState: () => this.enError() };
 
   constructor() {
+    sincronizarErrorState(this.inputs, this.enError);
     // Valor cambiado desde afuera (valor inicial, ajuste al salir): se muestra con formato.
     effect(() => {
       const value = this.value();

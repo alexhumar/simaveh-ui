@@ -325,15 +325,12 @@ export class EntityFormBody implements OnInit {
   protected enviar(evento: Event): void {
     evento.preventDefault();
     this.errores.enviado.set(true);
-    if (this.formulario().invalid()) return;
-
     const alta = this.alta();
     const navValues = this.navValues();
     const padre = alta ? navValues[alta.navegacionHijo] : null;
-    if (alta && !padre) {
-      this.faltaPadre.set(true);
-      return;
-    }
+    // La relacion con el padre se marca junto con los demas errores, aunque haya otros campos invalidos.
+    this.faltaPadre.set(!!alta && !padre);
+    if (this.formulario().invalid() || this.faltaPadre()) return;
 
     // Los valores salen del schema: texto sin espacios de mas y los opcionales vacios como null.
     const values = this.schema().parse(this.modelo()) as FormValues;

@@ -2,6 +2,10 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-10 — Correcciones de la revisión e2e (UI 0.8.0)
+
+- **Filas por página: 10 y 25** (elegido por el usuario, entre subir el límite de la API o limitar el listado). La API devuelve a lo sumo 25 elementos por respuesta: con 50 o 100 filas el listado mostraba 25 y la página siguiente salteaba registros. Un `tam` de 50 o 100 en una URL vieja pasa al valor por defecto.
+
 ## 2026-12-10 — Migración a Angular (UI 0.8.0)
 
 Pedido del usuario: React no lo convencía y conoce Angular. Es solo un cambio de framework: no cambian la funcionalidad, los textos, las rutas, los permisos ni los flujos.

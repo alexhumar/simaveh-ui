@@ -40,14 +40,13 @@ Pantalla `/:slug`, común a las 33 entidades.
 
 ## Paginación
 
-- Filas por página: 10, **25** (por defecto), 50 o 100.
+- Filas por página: 10 o **25** (por defecto). No se ofrecen más porque la API devuelve a lo sumo 25 elementos por respuesta (ver [decisiones](decisiones.md)).
 - Abajo: el total de registros ("12 marcas") y el paginador.
 - Mientras se carga otra página, la tabla anterior queda visible y atenuada (no parpadea).
-- Ver en [pendientes](pendientes.md) la interacción de 50 y 100 filas con el límite de 25 por respuesta de la API.
 
 ## Estado en la URL
 
-La búsqueda, la página, las filas y el orden viven en la URL: `?q=peu&pagina=2&tam=50&orden=-Nombre` (`-` = descendente). Por eso:
+La búsqueda, la página, las filas y el orden viven en la URL: `?q=peu&pagina=2&tam=10&orden=-Nombre` (`-` = descendente). Por eso:
 
 - Al volver del detalle (con "Volver" o con "atrás" del navegador), el listado está como se dejó.
 - Atrás y adelante del navegador recorren los cambios de página y de orden.

@@ -1,5 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, input, model, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  model,
+  signal,
+  untracked,
+  viewChildren,
+} from '@angular/core';
 import { MatAutocomplete, MatAutocompleteTrigger, MatOption } from '@angular/material/autocomplete';
 import { MatIconButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
@@ -19,11 +29,17 @@ import {
 } from '../../../entities/registry';
 import type { EntityKey } from '../../../entities/types';
 import { debounced } from '../../../lib/debounce';
+import { sincronizarErrorState } from '../../../shared/forms/errores-al-enviar';
 import { injectEntityList } from '../data/entity-queries';
 
 export interface EntityRef {
   set: EntitySet;
   key: EntityKey;
+  label: string;
+}
+
+interface Opcion {
+  value: string;
   label: string;
 }
 
@@ -65,7 +81,12 @@ export class EntitySelect {
   readonly excludeKeys = input<EntityKey[]>([]);
 
   protected readonly IconX = IconX;
-  protected readonly matcher: ErrorStateMatcher = { isErrorState: () => !!this.error() };
+  private readonly inputs = viewChildren(MatInput);
+  private readonly enError = computed(() => !!this.error());
+  protected readonly matcher: ErrorStateMatcher = { isErrorState: () => this.enError() };
+  /** Lo que el autocompletado escribe en el input al elegir: el label, no la clave. */
+  protected readonly mostrarOpcion = (opcion: Opcion | string | null): string =>
+    typeof opcion === 'string' ? opcion : (opcion?.label ?? '');
 
   /** Set elegido con los botones; mientras no se elige, el del valor o el primero. */
   private readonly setElegido = signal<EntitySet | null>(null);
@@ -92,7 +113,7 @@ export class EntitySelect {
     };
   });
 
-  protected readonly opciones = computed(() => {
+  protected readonly opciones = computed((): Opcion[] => {
     const definition = this.definition();
     const exclude = new Set(this.excludeKeys().map(String));
     const opciones = (this.lista.data()?.value ?? [])
@@ -109,6 +130,7 @@ export class EntitySelect {
   protected readonly botonesSet = computed(() => this.sets().map((set) => ({ set, label: ENTITIES[set].singular })));
 
   constructor() {
+    sincronizarErrorState(this.inputs, this.enError);
     // El valor cambio (elegido, limpiado o asignado desde afuera): el input muestra su label.
     effect(() => {
       const label = this.value()?.label ?? '';
@@ -116,12 +138,11 @@ export class EntitySelect {
     });
   }
 
-  protected elegir(seleccion: string): void {
+  protected elegir(opcion: Opcion): void {
     const definition = this.definition();
-    const key: EntityKey = definition.key.kind === 'number' ? Number(seleccion) : seleccion;
-    const label = this.opciones().find((o) => o.value === seleccion)?.label ?? seleccion;
-    this.value.set({ set: this.set(), key, label });
-    this.texto.set(label);
+    const key: EntityKey = definition.key.kind === 'number' ? Number(opcion.value) : opcion.value;
+    this.value.set({ set: this.set(), key, label: opcion.label });
+    this.texto.set(opcion.label);
   }
 
   protected limpiar(): void {
