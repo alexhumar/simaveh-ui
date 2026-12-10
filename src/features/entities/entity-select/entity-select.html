@@ -1,0 +1,59 @@
+<ng-template #campo>
+  <mat-form-field class="campo">
+    @if (label() && sets().length === 1) {
+      <mat-label>{{ label() }}</mat-label>
+    }
+    <input
+      matInput
+      type="text"
+      [placeholder]="placeholder() ?? 'Buscar...'"
+      [required]="!!withAsterisk() && sets().length === 1"
+      [matAutocomplete]="auto"
+      [errorStateMatcher]="matcher"
+      [value]="texto()"
+      (input)="texto.set($any($event.target).value)"
+      [attr.aria-label]="label() || placeholder() || 'Buscar'"
+    />
+    @if (clearable() && value()) {
+      <button matIconButton matSuffix type="button" aria-label="Quitar selección" (click)="limpiar()">
+        <tabler-icon [icon]="IconX" [size]="16" aria-hidden="true" />
+      </button>
+    }
+    <mat-autocomplete #auto (optionSelected)="elegir($event.option.value)" (closed)="restaurarTexto()">
+      @for (o of opciones(); track o.value) {
+        <mat-option [value]="o.value">{{ o.label }}</mat-option>
+      } @empty {
+        <mat-option disabled>{{ lista.isFetching() ? 'Buscando...' : 'Sin resultados' }}</mat-option>
+      }
+    </mat-autocomplete>
+    @if (error()) {
+      <mat-error>{{ error() }}</mat-error>
+    }
+  </mat-form-field>
+</ng-template>
+
+@if (sets().length === 1) {
+  <ng-container [ngTemplateOutlet]="campo" />
+} @else {
+  @if (label()) {
+    <div class="etiqueta">
+      {{ label() }}
+      @if (withAsterisk()) {
+        <span class="asterisco"> *</span>
+      }
+    </div>
+  }
+  <div class="fila">
+    <mat-button-toggle-group
+      hideSingleSelectionIndicator
+      [value]="set()"
+      (change)="cambiarSet($event.value)"
+      [attr.aria-label]="'Tipo de ' + (label() || 'entidad')"
+    >
+      @for (b of botonesSet(); track b.set) {
+        <mat-button-toggle [value]="b.set">{{ b.label }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+    <ng-container [ngTemplateOutlet]="campo" />
+  </div>
+}

@@ -13,7 +13,7 @@
 | `/administracion/cuentas` | Cuentas ([08](08-cuentas.md))                | Administrador                        |
 | Cualquier otra            | "Página no encontrada"                       | —                                    |
 
-- El **slug** es el entity set en kebab-case: `CategoriasMarca` → `/categorias-marca`, `ServiciosReparadores` → `/servicios-reparadores`. Un slug que no corresponde a ninguna entidad muestra "Página no encontrada".
+- El **slug** es el entity set en kebab-case: `CategoriasMarca` → `/categorias-marca`, `ServiciosReparadores` → `/servicios-reparadores`. Un slug que no corresponde a ninguna entidad, o una clave inválida para la entidad (ej. `/marcas/abc`: las claves numéricas son enteros), muestra "Página no encontrada" sin consultar la API.
 - Las claves de texto van tal cual: `/monedas/ARS`, `/equipamientos-airbags/CALLNN`.
 - Sin sesión, cualquier ruta redirige a `/login?volver=<ruta>` y, al iniciar sesión, vuelve a donde se quería ir.
 - Las pantallas se cargan en diferido: el primer ingreso descarga solo lo necesario.

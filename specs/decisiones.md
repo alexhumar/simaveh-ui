@@ -16,6 +16,8 @@ Pedido del usuario: React no lo convencía y conoce Angular. Es solo un cambio d
 - **Sin chunks manuales de dependencias**: Angular CLI no los configura así. Las pantallas y el cambio de contraseña se siguen cargando en diferido, y el build controla el tamaño del bundle inicial con budgets.
 - **Se quitó el skill `vercel-react-best-practices`**, que ya no aplica.
 - **Cada componente con su plantilla (`.html`) y sus estilos (`.css`) en archivos aparte**, uno por archivo (pedido del usuario): es la convención de Angular y separa el marcado de la lógica.
+- **Organización por responsabilidad y una carpeta por componente, sin `NgModule`** (pedido del usuario, que eligió la carpeta por componente). En Angular 22 los `NgModule` son legado: todo es standalone y la guía de estilo organiza por feature. Quedan `core` (servicios de toda la app), `layout` (cáscara), `shared` (UI y controles reutilizables) y `features`; el CRUD genérico tiene sus propias rutas, cargadas en diferido.
+- **La entidad y la clave se validan en la ruta**, no en cada pantalla. Un slug o una clave inválidos muestran "Página no encontrada" sin consultar la API (antes, `/marcas/abc` pedía `Marcas(NaN)` y mostraba un error de la API, y un slug inválido hacía un pedido de más).
 - **El modo claro / oscuro conserva la clave de `localStorage`** de la versión anterior, para no perder la elección del usuario.
 
 ## 2026-12-07 — Revisión de calidad y estética propia (UI 0.7.0)

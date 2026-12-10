@@ -51,18 +51,18 @@ Flujo cuando cambia la API: `npm run api:sync && npm run api:gen && npm run type
 
 ```
 src/
-  api/http.ts            mutator de orval sobre HttpClient (serializa parametros OData)
-  api/references.ts      operaciones $ref (asignar/agregar/quitar relaciones)
-  api/generated/         cliente y metadata generados (no editar)
-  app/                   configuracion (providers), rutas, notificaciones y modo claro/oscuro
-  auth/                  sesion, AuthService, interceptor y guards
-  components/            layout y componentes compartidos
-  entities/config.ts     textos, menu y presentacion de cada entidad (a mano)
-  entities/registry.ts   metadata + config y helpers
-  features/entities/     CRUD generico: lista, detalle, formulario y relaciones
-  lib/odata.ts           helpers: filtros, invalidacion de cache, mensajes de error
+  api/                   cliente HTTP: mutator de orval, operaciones $ref y cliente generado (no editar generated/)
+  entities/              metadata + presentacion de cada entidad (config.ts, a mano) y helpers
+  lib/                   helpers puros: OData, debounce, paginacion, patentes
+  app/                   arranque: providers, rutas, QueryClient
+  core/                  servicios de toda la app: sesion y permisos, notificaciones, modo claro/oscuro
+  layout/                cascara: header, menu lateral, menu de la cuenta
+  shared/ui, shared/forms  componentes reutilizables (alertas, encabezado, paginacion...) y controles de formulario
+  features/              pantallas por area: inicio, auth, cuentas y entities (CRUD generico, con sus rutas)
   styles.scss            tema de Angular Material (petroleo + Barlow) y utilidades de layout
 ```
+
+Cada componente tiene su carpeta (`.ts`, `.html` y `.css`). No hay `NgModule`: todo es standalone y cada feature se carga en diferido.
 
 Las 33 entidades usan las mismas pantallas, armadas desde la metadata generada del contrato (campos, tipos y relaciones asignables).
 Para cambiar como se muestra una entidad, editar `src/entities/config.ts`. Mas detalle en [AGENTS.md](AGENTS.md).

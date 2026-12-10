@@ -1,0 +1,103 @@
+<div class="stack formulario">
+  <app-page-header [migas]="migas()" [title]="title()" />
+  <mat-card class="tarjeta">
+    <form class="stack" (submit)="enviar($event)" novalidate>
+      @if (fields().length > 0) {
+        <div class="grid-2">
+          @for (c of campos(); track c.meta.name) {
+            @let f = c.meta;
+            @let control = c.control;
+            @switch (f.kind) {
+              @case ('boolean') {
+                <div class="interruptor">
+                  <mat-slide-toggle [formField]="$any(control)">{{ c.label }}</mat-slide-toggle>
+                </div>
+              }
+              @case ('integer') {
+                <app-number-input
+                  [formField]="$any(control)"
+                  [label]="c.label"
+                  [allowDecimal]="false"
+                  [minimo]="f.min"
+                  [maximo]="f.max"
+                />
+              }
+              @case ('decimal') {
+                <app-number-input [formField]="$any(control)" [label]="c.label" [minimo]="f.min" [maximo]="f.max" />
+              }
+              @case ('enum') {
+                <mat-form-field>
+                  <mat-label>{{ c.label }}</mat-label>
+                  <mat-select [formField]="$any(control)">
+                    @for (o of c.opciones; track o.value) {
+                      <mat-option [value]="o.value">{{ o.label }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (f.nullable && control().value() != null) {
+                    <button
+                      matIconButton
+                      matSuffix
+                      type="button"
+                      aria-label="Quitar selección"
+                      (click)="$event.stopPropagation(); control().value.set(null)"
+                    >
+                      <tabler-icon [icon]="IconX" [size]="16" aria-hidden="true" />
+                    </button>
+                  }
+                  <mat-error>{{ mensajeError(control) }}</mat-error>
+                </mat-form-field>
+              }
+              @case ('datetime') {
+                <app-datetime-input [formField]="$any(control)" [label]="c.label" [clearable]="f.nullable" />
+              }
+              @default {
+                <mat-form-field>
+                  <mat-label>{{ c.label }}</mat-label>
+                  <input matInput [formField]="$any(control)" />
+                  <mat-error>{{ mensajeError(control) }}</mat-error>
+                </mat-form-field>
+              }
+            }
+          }
+        </div>
+      }
+      @if (fields().length > 0 && navigations().length > 0) {
+        <div class="divisor">Relaciones</div>
+      }
+      @if (navigations().length > 0) {
+        <div class="grid-2">
+          @for (r of relaciones(); track r.meta.name) {
+            <app-entity-select
+              [label]="r.label"
+              [sets]="r.sets"
+              [value]="navValues()[r.meta.name] ?? null"
+              (valueChange)="setNav(r.meta, $event)"
+              [withAsterisk]="r.esPadre"
+              [error]="r.esPadre && faltaPadre() ? REQUIRED : undefined"
+              [clearable]="r.limpiable"
+            />
+          }
+        </div>
+      }
+
+      @if (fallidas()) {
+        <app-alert color="yellow" title="Relaciones sin asignar">
+          Los datos se guardaron, pero no se pudo asignar: {{ fallidas() }}. Revisá y volvé a guardar.
+        </app-alert>
+      }
+      @if (saveError() != null) {
+        <app-api-error-alert [error]="saveError()" title="No se pudo guardar" />
+      }
+
+      <div class="group-end">
+        <a matButton="outlined" [routerLink]="cancelar()">Cancelar</a>
+        <button matButton="filled" type="submit" [disabled]="save.isPending()">
+          @if (save.isPending()) {
+            <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
+          }
+          Guardar
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>

@@ -14,7 +14,6 @@ Lo que está sin definir, sin probar o se sabe que no funciona como debería en 
 
 ## Sin probar
 
-- **Migración a Angular (0.8.0) con la API levantada**: compila, pasa los tests y se probó el login sin la API (redirección con `volver`, validaciones, modo claro / oscuro). Falta recorrer en el navegador las pantallas con datos: inicio, las 33 entidades en lectura, detalle con colecciones, cuentas, menú en pantallas chicas y cierre de sesión en otra pestaña.
 - **Escrituras contra la API real**: altas, ediciones, bajas, `$ref` y altas desde el padre, con cuentas de los dos roles. Las lecturas de las 33 entidades sí se probaron. Requiere permiso del usuario, porque escribe en su base.
 
 ## Sin definir

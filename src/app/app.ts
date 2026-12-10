@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { AuthService } from '../auth/auth.service';
-import { PageLoader } from '../components/page-loader';
+import { AuthService } from '../core/auth/auth.service';
+import { PageLoader } from '../shared/ui/page-loader/page-loader';
 
 /** Raiz: mientras se valida el token guardado, solo un indicador de carga. */
 @Component({

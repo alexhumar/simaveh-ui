@@ -21,9 +21,9 @@ export interface RequestConfig {
  * de la respuesta (TanStack Query trabaja con promesas).
  *
  * Los hooks generados (`injectListMarca`, ...) inyectan el `HttpClient` y lo pasan como segundo argumento, igual que
- * los genericos de `features/entities/entity-queries.ts`. Sin el, se toma del contexto de inyeccion.
+ * los genericos de `features/entities/data/entity-queries.ts`. Sin el, se toma del contexto de inyeccion.
  *
- * El token y el manejo del 401 los agrega `authInterceptor` (`src/auth/auth.interceptor.ts`).
+ * El token y el manejo del 401 los agrega `authInterceptor` (`src/core/auth/auth.interceptor.ts`).
  * En desarrollo `apiBaseUrl` queda vacio y `ng serve` hace de proxy hacia la API (ver `proxy.conf.mjs`).
  */
 export function httpClient<T>(config: RequestConfig, http?: HttpClient): Promise<T> {
