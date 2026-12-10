@@ -1,40 +1,51 @@
-import axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
-import { invalidarSesion, leerSesion } from '../auth/session';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { firstValueFrom, fromEvent, takeUntil } from 'rxjs';
+import { environment } from '../environments/environment';
 
 /**
- * Instancia HTTP compartida por todo el cliente generado con orval
- * (es el `mutator` configurado en `orval.config.ts`).
- *
- * En desarrollo `VITE_API_BASE_URL` queda vacio y Vite hace de proxy hacia la API
- * (ver `vite.config.ts`), asi se evitan CORS y el certificado autofirmado.
+ * Configuracion de un pedido, tal como la arma el cliente generado con orval (`mutator` de `orval.config.ts`).
+ * El cuerpo viaja en `data`.
  */
-export const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? '',
-  headers: { Accept: 'application/json' },
-  // OData espera las listas separadas por coma: $select=Id,Nombre&$orderby=Nombre desc
-  paramsSerializer: { serialize: serializeODataParams },
-});
+export interface RequestConfig {
+  url: string;
+  method: string;
+  params?: Record<string, unknown>;
+  data?: unknown;
+  headers?: Record<string, string>;
+  signal?: AbortSignal;
+}
 
-// Token de la sesion en cada pedido.
-axiosInstance.interceptors.request.use((config) => {
-  const sesion = leerSesion();
-  if (sesion) config.headers.Authorization = `Bearer ${sesion.token}`;
-  return config;
-});
+/**
+ * Mutator del cliente generado: hace el pedido con el `HttpClient` de Angular y devuelve una promesa con el cuerpo
+ * de la respuesta (TanStack Query trabaja con promesas).
+ *
+ * Los hooks generados (`injectListMarca`, ...) inyectan el `HttpClient` y lo pasan como segundo argumento, igual que
+ * los genericos de `features/entities/entity-queries.ts`. Sin el, se toma del contexto de inyeccion.
+ *
+ * El token y el manejo del 401 los agrega `authInterceptor` (`src/auth/auth.interceptor.ts`).
+ * En desarrollo `apiBaseUrl` queda vacio y `ng serve` hace de proxy hacia la API (ver `proxy.conf.mjs`).
+ */
+export function httpClient<T>(config: RequestConfig, http?: HttpClient): Promise<T> {
+  const cliente = http ?? inject(HttpClient);
+  const query = config.params ? serializeODataParams(config.params) : '';
+  const url = `${environment.apiBaseUrl}${config.url}${query ? `?${query}` : ''}`;
+  let pedido = cliente.request<T>(config.method, url, {
+    body: config.data,
+    headers: new HttpHeaders({ Accept: 'application/json', ...config.headers }),
+    observe: 'body',
+    responseType: 'json',
+  });
+  // Cancelacion (TanStack Query aborta los pedidos que ya no hacen falta): desuscribirse cancela el pedido.
+  if (config.signal) pedido = pedido.pipe(takeUntil(fromEvent(config.signal, 'abort')));
+  return firstValueFrom(pedido, { defaultValue: undefined as T });
+}
 
-// 401 con token = sesion vencida o invalida (el login responde 401 sin token y lo maneja su pantalla).
-// Se cierra la sesion si el token rechazado es el vigente, o si ya no queda ninguno (vencio). Un pedido que salio con
-// un token ya reemplazado (ej. justo antes de cambiar la contrasena, que emite uno nuevo) no cierra la sesion nueva.
-axiosInstance.interceptors.response.use(undefined, (error: AxiosError) => {
-  const enviado = error.config?.headers?.Authorization;
-  if (error.response?.status === 401 && enviado) {
-    const vigente = leerSesion();
-    if (!vigente || enviado === `Bearer ${vigente.token}`) invalidarSesion();
-  }
-  return Promise.reject(error);
-});
-
-/** Serializa los parametros: las listas separadas por coma y sin los vacios (`undefined`, `null`, `''` o lista vacia). */
+/**
+ * Serializa los parametros: las listas separadas por coma (OData espera `$select=Id,Nombre&$orderby=Nombre desc`)
+ * y sin los vacios (`undefined`, `null`, `''` o lista vacia). La query string se arma con `URLSearchParams` y se
+ * agrega a la URL tal cual: `HttpParams` deja el `+` sin codificar y la API lo leeria como un espacio.
+ */
 export function serializeODataParams(params: Record<string, unknown>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -47,9 +58,3 @@ export function serializeODataParams(params: Record<string, unknown>): string {
   }
   return search.toString();
 }
-
-export const httpClient = <T>(config: AxiosRequestConfig, options?: AxiosRequestConfig): Promise<T> =>
-  axiosInstance({ ...config, ...options }).then(({ data }) => data);
-
-export type ErrorType<E> = AxiosError<E>;
-export type BodyType<B> = B;

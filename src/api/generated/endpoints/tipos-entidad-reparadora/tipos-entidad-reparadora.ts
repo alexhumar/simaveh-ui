@@ -1,21 +1,19 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { HttpClient } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  CreateMutationOptions,
+  CreateMutationResult,
+  CreateQueryOptions,
+  CreateQueryResult,
   MutationFunction,
-  QueryClient,
   QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query';
+} from '@tanstack/angular-query';
 
 import type {
   ErrorResponse,
@@ -27,35 +25,89 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
-import type { ErrorType, BodyType } from '../../../http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
+type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
+type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
 
-/**
- * @summary Get entities from TiposEntidadReparadora
- */
+function filterParams(
+  params: object,
+  requiredNullableKeys?: ReadonlySet<string>,
+  preserveRequiredNullables?: false,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValue>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: true,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValueWithNullable>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: boolean | undefined,
+  passthroughKeys: ReadonlySet<string>,
+): Record<string, unknown>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> = new Set(),
+  preserveRequiredNullables = false,
+  passthroughKeys: ReadonlySet<string> = new Set(),
+): Record<string, unknown> {
+  const filteredParams: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
+    if (passthroughKeys.has(key)) {
+      if (value !== undefined) {
+        filteredParams[key] = value;
+      }
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const filtered = value
+        .filter(
+          (item) =>
+            item != null &&
+            (typeof item === 'string' ||
+              typeof item === 'number' ||
+              typeof item === 'boolean' ||
+              (item instanceof Date && !Number.isNaN(item.getTime()))),
+        )
+        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
+      if (filtered.length) {
+        filteredParams[key] = filtered;
+      }
+    } else if (value === null && requiredNullableKeys.has(key)) {
+      // With a paramsSerializer (preserveRequiredNullables) the literal null
+      // is passed through for it to consume; without one, emit an empty
+      // string so the required key still reaches the wire as `?key=`
+      // instead of being silently dropped. See #3712.
+      filteredParams[key] = preserveRequiredNullables ? null : '';
+    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      // useDates produces Date query params; serialize to ISO so they reach
+      // the wire instead of being dropped by the primitive check below. See #3856.
+      filteredParams[key] = value.toISOString();
+    } else if (
+      value != null &&
+      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    ) {
+      filteredParams[key] = value;
+    }
+  }
+  return filteredParams;
+}
 export const listTipoEntidadReparadora = (
   params?: ListTipoEntidadReparadoraParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
   return httpClient<TipoEntidadReparadoraCollectionResponseResponse>(
-    { url: `/simaveh/TiposEntidadReparadora`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/TiposEntidadReparadora`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -66,11 +118,12 @@ export const getListTipoEntidadReparadoraQueryKey = (params?: ListTipoEntidadRep
 
 export const getListTipoEntidadReparadoraQueryOptions = <
   TData = Awaited<ReturnType<typeof listTipoEntidadReparadora>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   params?: ListTipoEntidadReparadoraParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoEntidadReparadora>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTipoEntidadReparadora>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -79,96 +132,49 @@ export const getListTipoEntidadReparadoraQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getListTipoEntidadReparadoraQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listTipoEntidadReparadora>>> = ({ signal }) =>
-    listTipoEntidadReparadora(params, requestOptions, signal);
+    listTipoEntidadReparadora(params, http, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof listTipoEntidadReparadora>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type ListTipoEntidadReparadoraQueryResult = NonNullable<Awaited<ReturnType<typeof listTipoEntidadReparadora>>>;
-export type ListTipoEntidadReparadoraQueryError = ErrorType<void | ErrorResponse>;
+export type ListTipoEntidadReparadoraQueryError = void | ErrorResponse;
 
 /** @summary Get entities from TiposEntidadReparadora */
-export function useListTipoEntidadReparadora<
+export function injectListTipoEntidadReparadora<
   TData = Awaited<ReturnType<typeof listTipoEntidadReparadora>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  params: undefined | ListTipoEntidadReparadoraParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoEntidadReparadora>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listTipoEntidadReparadora>>,
-          TError,
-          Awaited<ReturnType<typeof listTipoEntidadReparadora>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from TiposEntidadReparadora */
-export function useListTipoEntidadReparadora<
-  TData = Awaited<ReturnType<typeof listTipoEntidadReparadora>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListTipoEntidadReparadoraParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoEntidadReparadora>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listTipoEntidadReparadora>>,
-          TError,
-          Awaited<ReturnType<typeof listTipoEntidadReparadora>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from TiposEntidadReparadora */
-export function useListTipoEntidadReparadora<
-  TData = Awaited<ReturnType<typeof listTipoEntidadReparadora>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListTipoEntidadReparadoraParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoEntidadReparadora>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from TiposEntidadReparadora */
-export function useListTipoEntidadReparadora<
-  TData = Awaited<ReturnType<typeof listTipoEntidadReparadora>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListTipoEntidadReparadoraParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoEntidadReparadora>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListTipoEntidadReparadoraQueryOptions(params, options);
+  params?: ListTipoEntidadReparadoraParams | (() => ListTipoEntidadReparadoraParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTipoEntidadReparadora>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTipoEntidadReparadora>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getListTipoEntidadReparadoraQueryOptions(http, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Add new entity to TiposEntidadReparadora
- */
 export const createTipoEntidadReparadora = (
-  tipoEntidadReparadora: BodyType<TipoEntidadReparadora>,
+  tipoEntidadReparadora: TipoEntidadReparadora,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -187,17 +193,20 @@ export const createTipoEntidadReparadora = (
 export const getCreateTipoEntidadReparadoraMutationKey = () => ['createTipoEntidadReparadora'] as const;
 
 export const getCreateTipoEntidadReparadoraMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createTipoEntidadReparadora>>,
-    TError,
-    CreateTipoEntidadReparadoraMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof createTipoEntidadReparadora>>,
+      TError,
+      CreateTipoEntidadReparadoraMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof createTipoEntidadReparadora>>,
   TError,
   CreateTipoEntidadReparadoraMutationVariables,
@@ -216,7 +225,7 @@ export const getCreateTipoEntidadReparadoraMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createTipoEntidadReparadora(data, requestOptions);
+    return createTipoEntidadReparadora(data, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -225,36 +234,33 @@ export const getCreateTipoEntidadReparadoraMutationOptions = <
 export type CreateTipoEntidadReparadoraMutationResult = NonNullable<
   Awaited<ReturnType<typeof createTipoEntidadReparadora>>
 >;
-export type CreateTipoEntidadReparadoraMutationBody = BodyType<TipoEntidadReparadora>;
-export type CreateTipoEntidadReparadoraMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type CreateTipoEntidadReparadoraMutationVariables = { data: BodyType<TipoEntidadReparadora> };
+export type CreateTipoEntidadReparadoraMutationBody = TipoEntidadReparadora;
+export type CreateTipoEntidadReparadoraMutationError = ErroresValidacion | void | ErrorResponse;
+export type CreateTipoEntidadReparadoraMutationVariables = { data: TipoEntidadReparadora };
 
 /** @summary Add new entity to TiposEntidadReparadora */
-export const useCreateTipoEntidadReparadora = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+export const injectCreateTipoEntidadReparadora = <
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createTipoEntidadReparadora>>,
-      TError,
-      CreateTipoEntidadReparadoraMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof createTipoEntidadReparadora>>,
+    TError,
+    CreateTipoEntidadReparadoraMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof createTipoEntidadReparadora>>,
   TError,
   CreateTipoEntidadReparadoraMutationVariables,
   TContext
 > => {
-  return useMutation(getCreateTipoEntidadReparadoraMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const createTipoEntidadReparadoraMutationOptions = getCreateTipoEntidadReparadoraMutationOptions(http, options);
+
+  return injectMutation(() => createTipoEntidadReparadoraMutationOptions);
 };
-/**
- * @summary Get entity from TiposEntidadReparadora by key
- */
 export const getTipoEntidadReparadora = (
   id: number,
   params?: GetTipoEntidadReparadoraParams,
@@ -262,7 +268,12 @@ export const getTipoEntidadReparadora = (
   signal?: AbortSignal,
 ) => {
   return httpClient<TipoEntidadReparadora>(
-    { url: `/simaveh/TiposEntidadReparadora(${id})`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/TiposEntidadReparadora(${id})`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -273,12 +284,13 @@ export const getGetTipoEntidadReparadoraQueryKey = (id: number, params?: GetTipo
 
 export const getGetTipoEntidadReparadoraQueryOptions = <
   TData = Awaited<ReturnType<typeof getTipoEntidadReparadora>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: GetTipoEntidadReparadoraParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoEntidadReparadora>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTipoEntidadReparadora>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -287,101 +299,52 @@ export const getGetTipoEntidadReparadoraQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getGetTipoEntidadReparadoraQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getTipoEntidadReparadora>>> = ({ signal }) =>
-    getTipoEntidadReparadora(id, params, requestOptions, signal);
+    getTipoEntidadReparadora(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof getTipoEntidadReparadora>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type GetTipoEntidadReparadoraQueryResult = NonNullable<Awaited<ReturnType<typeof getTipoEntidadReparadora>>>;
-export type GetTipoEntidadReparadoraQueryError = ErrorType<void | ErrorResponse>;
+export type GetTipoEntidadReparadoraQueryError = void | ErrorResponse;
 
 /** @summary Get entity from TiposEntidadReparadora by key */
-export function useGetTipoEntidadReparadora<
+export function injectGetTipoEntidadReparadora<
   TData = Awaited<ReturnType<typeof getTipoEntidadReparadora>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | GetTipoEntidadReparadoraParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoEntidadReparadora>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getTipoEntidadReparadora>>,
-          TError,
-          Awaited<ReturnType<typeof getTipoEntidadReparadora>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from TiposEntidadReparadora by key */
-export function useGetTipoEntidadReparadora<
-  TData = Awaited<ReturnType<typeof getTipoEntidadReparadora>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetTipoEntidadReparadoraParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoEntidadReparadora>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getTipoEntidadReparadora>>,
-          TError,
-          Awaited<ReturnType<typeof getTipoEntidadReparadora>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from TiposEntidadReparadora by key */
-export function useGetTipoEntidadReparadora<
-  TData = Awaited<ReturnType<typeof getTipoEntidadReparadora>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetTipoEntidadReparadoraParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoEntidadReparadora>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from TiposEntidadReparadora by key */
-export function useGetTipoEntidadReparadora<
-  TData = Awaited<ReturnType<typeof getTipoEntidadReparadora>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetTipoEntidadReparadoraParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoEntidadReparadora>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetTipoEntidadReparadoraQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: GetTipoEntidadReparadoraParams | (() => GetTipoEntidadReparadoraParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTipoEntidadReparadora>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTipoEntidadReparadora>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getGetTipoEntidadReparadoraQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Reemplaza un/a TipoEntidadReparadora existente (todas sus propiedades).
- */
 export const replaceTipoEntidadReparadora = (
   id: number,
-  tipoEntidadReparadora: BodyType<TipoEntidadReparadora>,
+  tipoEntidadReparadora: TipoEntidadReparadora,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -399,18 +362,18 @@ export const replaceTipoEntidadReparadora = (
 
 export const getReplaceTipoEntidadReparadoraMutationKey = () => ['replaceTipoEntidadReparadora'] as const;
 
-export const getReplaceTipoEntidadReparadoraMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replaceTipoEntidadReparadora>>,
-    TError,
-    ReplaceTipoEntidadReparadoraMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getReplaceTipoEntidadReparadoraMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof replaceTipoEntidadReparadora>>,
+      TError,
+      ReplaceTipoEntidadReparadoraMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof replaceTipoEntidadReparadora>>,
   TError,
   ReplaceTipoEntidadReparadoraMutationVariables,
@@ -429,7 +392,7 @@ export const getReplaceTipoEntidadReparadoraMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replaceTipoEntidadReparadora(id, data, requestOptions);
+    return replaceTipoEntidadReparadora(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -438,33 +401,30 @@ export const getReplaceTipoEntidadReparadoraMutationOptions = <
 export type ReplaceTipoEntidadReparadoraMutationResult = NonNullable<
   Awaited<ReturnType<typeof replaceTipoEntidadReparadora>>
 >;
-export type ReplaceTipoEntidadReparadoraMutationBody = BodyType<TipoEntidadReparadora>;
-export type ReplaceTipoEntidadReparadoraMutationError = ErrorType<ErroresValidacion | void>;
-export type ReplaceTipoEntidadReparadoraMutationVariables = { id: number; data: BodyType<TipoEntidadReparadora> };
+export type ReplaceTipoEntidadReparadoraMutationBody = TipoEntidadReparadora;
+export type ReplaceTipoEntidadReparadoraMutationError = ErroresValidacion | void;
+export type ReplaceTipoEntidadReparadoraMutationVariables = { id: number; data: TipoEntidadReparadora };
 
 /** @summary Reemplaza un/a TipoEntidadReparadora existente (todas sus propiedades). */
-export const useReplaceTipoEntidadReparadora = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replaceTipoEntidadReparadora>>,
-      TError,
-      ReplaceTipoEntidadReparadoraMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectReplaceTipoEntidadReparadora = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof replaceTipoEntidadReparadora>>,
+    TError,
+    ReplaceTipoEntidadReparadoraMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof replaceTipoEntidadReparadora>>,
   TError,
   ReplaceTipoEntidadReparadoraMutationVariables,
   TContext
 > => {
-  return useMutation(getReplaceTipoEntidadReparadoraMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const replaceTipoEntidadReparadoraMutationOptions = getReplaceTipoEntidadReparadoraMutationOptions(http, options);
+
+  return injectMutation(() => replaceTipoEntidadReparadoraMutationOptions);
 };
-/**
- * @summary Delete entity from TiposEntidadReparadora
- */
 export const deleteTipoEntidadReparadora = (
   id: number,
   options?: SecondParameter<typeof httpClient>,
@@ -475,18 +435,18 @@ export const deleteTipoEntidadReparadora = (
 
 export const getDeleteTipoEntidadReparadoraMutationKey = () => ['deleteTipoEntidadReparadora'] as const;
 
-export const getDeleteTipoEntidadReparadoraMutationOptions = <
-  TError = ErrorType<void | ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteTipoEntidadReparadora>>,
-    TError,
-    DeleteTipoEntidadReparadoraMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getDeleteTipoEntidadReparadoraMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof deleteTipoEntidadReparadora>>,
+      TError,
+      DeleteTipoEntidadReparadoraMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof deleteTipoEntidadReparadora>>,
   TError,
   DeleteTipoEntidadReparadoraMutationVariables,
@@ -505,7 +465,7 @@ export const getDeleteTipoEntidadReparadoraMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deleteTipoEntidadReparadora(id, requestOptions);
+    return deleteTipoEntidadReparadora(id, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -515,35 +475,32 @@ export type DeleteTipoEntidadReparadoraMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteTipoEntidadReparadora>>
 >;
 
-export type DeleteTipoEntidadReparadoraMutationError = ErrorType<void | ErrorResponse>;
+export type DeleteTipoEntidadReparadoraMutationError = void | ErrorResponse;
 export type DeleteTipoEntidadReparadoraMutationVariables = { id: number };
 
 /** @summary Delete entity from TiposEntidadReparadora */
-export const useDeleteTipoEntidadReparadora = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteTipoEntidadReparadora>>,
-      TError,
-      DeleteTipoEntidadReparadoraMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectDeleteTipoEntidadReparadora = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof deleteTipoEntidadReparadora>>,
+    TError,
+    DeleteTipoEntidadReparadoraMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof deleteTipoEntidadReparadora>>,
   TError,
   DeleteTipoEntidadReparadoraMutationVariables,
   TContext
 > => {
-  return useMutation(getDeleteTipoEntidadReparadoraMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const deleteTipoEntidadReparadoraMutationOptions = getDeleteTipoEntidadReparadoraMutationOptions(http, options);
+
+  return injectMutation(() => deleteTipoEntidadReparadoraMutationOptions);
 };
-/**
- * @summary Update entity in TiposEntidadReparadora
- */
 export const updateTipoEntidadReparadora = (
   id: number,
-  tipoEntidadReparadora: BodyType<TipoEntidadReparadora>,
+  tipoEntidadReparadora: TipoEntidadReparadora,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -562,17 +519,20 @@ export const updateTipoEntidadReparadora = (
 export const getUpdateTipoEntidadReparadoraMutationKey = () => ['updateTipoEntidadReparadora'] as const;
 
 export const getUpdateTipoEntidadReparadoraMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateTipoEntidadReparadora>>,
-    TError,
-    UpdateTipoEntidadReparadoraMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof updateTipoEntidadReparadora>>,
+      TError,
+      UpdateTipoEntidadReparadoraMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof updateTipoEntidadReparadora>>,
   TError,
   UpdateTipoEntidadReparadoraMutationVariables,
@@ -591,7 +551,7 @@ export const getUpdateTipoEntidadReparadoraMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updateTipoEntidadReparadora(id, data, requestOptions);
+    return updateTipoEntidadReparadora(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -600,30 +560,30 @@ export const getUpdateTipoEntidadReparadoraMutationOptions = <
 export type UpdateTipoEntidadReparadoraMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateTipoEntidadReparadora>>
 >;
-export type UpdateTipoEntidadReparadoraMutationBody = BodyType<TipoEntidadReparadora>;
-export type UpdateTipoEntidadReparadoraMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type UpdateTipoEntidadReparadoraMutationVariables = { id: number; data: BodyType<TipoEntidadReparadora> };
+export type UpdateTipoEntidadReparadoraMutationBody = TipoEntidadReparadora;
+export type UpdateTipoEntidadReparadoraMutationError = ErroresValidacion | void | ErrorResponse;
+export type UpdateTipoEntidadReparadoraMutationVariables = { id: number; data: TipoEntidadReparadora };
 
 /** @summary Update entity in TiposEntidadReparadora */
-export const useUpdateTipoEntidadReparadora = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+export const injectUpdateTipoEntidadReparadora = <
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateTipoEntidadReparadora>>,
-      TError,
-      UpdateTipoEntidadReparadoraMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof updateTipoEntidadReparadora>>,
+    TError,
+    UpdateTipoEntidadReparadoraMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof updateTipoEntidadReparadora>>,
   TError,
   UpdateTipoEntidadReparadoraMutationVariables,
   TContext
 > => {
-  return useMutation(getUpdateTipoEntidadReparadoraMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const updateTipoEntidadReparadoraMutationOptions = getUpdateTipoEntidadReparadoraMutationOptions(http, options);
+
+  return injectMutation(() => updateTipoEntidadReparadoraMutationOptions);
 };

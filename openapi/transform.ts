@@ -109,7 +109,7 @@ export function transformSimavehSpec<T extends object>(input: T): T {
   spec.paths = paths;
 
   // 2. Tags y operationIds cortos.
-  //    CRUD del entity set: `ListMarca`, `GetMarca`, ... (hooks `useListMarca`, `useGetMarca`).
+  //    CRUD del entity set: `ListMarca`, `GetMarca`, ... (`injectListMarca`, `injectGetMarca`).
   //    Navegaciones y $ref: siempre prefijados con el set (`MarcasListCategorias`, `MarcasCreateRef`),
   //    porque el mismo nombre corto aparece en varios recursos.
   const operationIds = new Set<string>();

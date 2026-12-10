@@ -1,0 +1,239 @@
+// Barlow (subset latin, autoalojada): solo los pesos que usa el tema.
+@use '@fontsource/barlow/latin-400.css';
+@use '@fontsource/barlow/latin-500.css';
+@use '@fontsource/barlow/latin-600.css';
+@use '@fontsource/barlow/latin-700.css';
+@use '@angular/material' as mat;
+@use './styles/theme-colors' as colores;
+
+$fuente:
+  Barlow,
+  system-ui,
+  -apple-system,
+  'Segoe UI',
+  Roboto,
+  sans-serif;
+
+// Estetica "senaletica vial": Barlow (inspirada en los carteles de ruta) y azul petroleo (#1c5d78, el del logo).
+// Tema Material 3 con la paleta generada desde el petroleo (`ng g @angular/material:theme-color`). Con
+// `theme-type: color-scheme` los colores salen de `light-dark()`: el modo lo decide `color-scheme` en <html>
+// (ver ColorSchemeService).
+html {
+  color-scheme: light dark;
+  @include mat.theme(
+    (
+      color: (
+        theme-type: color-scheme,
+        primary: colores.$primary-palette,
+        tertiary: colores.$tertiary-palette,
+      ),
+      typography: (
+        plain-family: $fuente,
+        brand-family: $fuente,
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+
+  // Formas mas cercanas a la estetica anterior: botones con radio chico y tarjetas con radio medio.
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 4px,
+      outlined-container-shape: 4px,
+      tonal-container-shape: 4px,
+      text-container-shape: 4px,
+    )
+  );
+  @include mat.card-overrides(
+    (
+      outlined-container-shape: 8px,
+    )
+  );
+
+  // Colores de estado (alertas, insignias, notificaciones): rojo, amarillo, naranja, verde y gris.
+  --estado-rojo: light-dark(#c92a2a, #ff8787);
+  --estado-rojo-fondo: light-dark(#fff5f5, rgb(250 82 82 / 15%));
+  --estado-amarillo: light-dark(#946200, #ffd43b);
+  --estado-amarillo-fondo: light-dark(#fff9db, rgb(250 176 5 / 15%));
+  --estado-naranja: light-dark(#d9480f, #ffa94d);
+  --estado-naranja-fondo: light-dark(#fff4e6, rgb(253 126 20 / 15%));
+  --estado-verde: light-dark(#2b8a3e, #69db7c);
+  --estado-verde-fondo: light-dark(#ebfbee, rgb(64 192 87 / 15%));
+  --estado-gris: light-dark(#495057, #ced4da);
+  --estado-gris-fondo: light-dark(#f1f3f5, rgb(134 142 150 / 15%));
+  --texto-tenue: var(--mat-sys-on-surface-variant);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
+  font-family: $fuente;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: 1.625rem;
+  line-height: 1.35;
+}
+h3 {
+  font-size: 1.375rem;
+  line-height: 1.4;
+}
+h4 {
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+a {
+  color: var(--mat-sys-primary);
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+tabler-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+// ---- Utilidades de layout (Material no trae equivalentes de Stack, Group o SimpleGrid) ----
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.group-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.group-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.grid-2-md {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tenue {
+  color: var(--texto-tenue);
+}
+.texto-chico {
+  font-size: 0.875rem;
+}
+.texto-xs {
+  font-size: 0.75rem;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+.ancho-completo {
+  width: 100%;
+}
+
+// ---- Tablas (con o sin mat-table): numeros tabulares, filas alternadas y resaltado ----
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+table.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+
+  th,
+  td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+  th {
+    font-weight: 700;
+  }
+  &.rayada tbody tr:nth-child(odd) {
+    background: var(--mat-sys-surface-container-low);
+  }
+  &.resaltar tbody tr:hover {
+    background: var(--mat-sys-surface-container-high);
+  }
+}
+
+// ---- Botones de peligro (eliminar): rojo lleno, rojo tonal y texto/icono rojo ----
+
+.boton-peligro {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--mat-sys-error),
+      filled-label-text-color: var(--mat-sys-on-error),
+      tonal-container-color: var(--mat-sys-error-container),
+      tonal-label-text-color: var(--mat-sys-on-error-container),
+      tonal-state-layer-color: var(--mat-sys-on-error-container),
+      text-label-text-color: var(--mat-sys-error),
+    )
+  );
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mat-sys-error),
+    )
+  );
+}
+.mat-mdc-menu-item.item-peligro:not([disabled]) {
+  color: var(--mat-sys-error);
+  --mat-menu-item-label-text-color: var(--mat-sys-error);
+  --mat-menu-item-icon-color: var(--mat-sys-error);
+}
+
+// Spinner dentro de un boton mientras se guarda.
+.boton-spinner {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+// ---- Notificaciones (MatSnackBar con NotificacionComponent) ----
+
+.mat-mdc-snack-bar-container.notificacion {
+  --mdc-snackbar-container-color: var(--mat-sys-surface-container-high);
+  --mat-snack-bar-container-color: var(--mat-sys-surface-container-high);
+  --mdc-snackbar-supporting-text-color: var(--mat-sys-on-surface);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-surface);
+}

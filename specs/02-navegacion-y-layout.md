@@ -22,7 +22,7 @@
 ## Header
 
 - Botón de menú (solo en pantallas chicas), el logo (un cartel vial con una ruta) y el título **SiMaVeh**, que llevan al inicio. El mismo logo es el ícono de la pestaña.
-- Versiones: `UI v0.7.0 · API v0.12.0` (se oculta en pantallas muy chicas).
+- Versiones: `UI v0.8.0 · API v0.12.0` (se oculta en pantallas muy chicas).
 - Alternador de **modo claro / oscuro** ([abajo](#tema-claro-y-oscuro)).
 - **Menú de la cuenta**: muestra el usuario y su rol, e incluye "Cambiar contraseña" y "Cerrar sesión", con íconos.
 
@@ -80,11 +80,13 @@ Avisa qué repuestos de los vehículos están vencidos o por vencer. Lo calcula 
 
 ## Estética
 
-Estilo "señalética vial", aplicado con el tema de Mantine:
+Estilo "señalética vial", aplicado con un tema propio de Angular Material (Material 3):
 
 - Tipografía **Barlow**, inspirada en los carteles de ruta, incluida en la aplicación (no se descarga de un servicio externo). Las cifras de tablas y totales usan números tabulares, para que queden alineadas.
 - Color principal **azul petróleo**. Los estados usan sus colores habituales: rojo (vencido, eliminar, error), amarillo (próximo, avisos) y verde (activo, éxito).
 - El único elemento "de marca" es la patente como placa ([09](09-presentacion-por-entidad.md#patente-como-placa)). El resto de la interfaz es sobria.
+- Los componentes (campos, botones, tablas, menús, diálogos) tienen el aspecto de Material 3, con bordes rectos y campos con contorno. No son idénticos a los de la versión anterior con Mantine (decisión del usuario, ver [decisiones](decisiones.md)).
+- Las notificaciones aparecen arriba a la derecha, de a una: una nueva reemplaza a la anterior.
 
 ## Tema claro y oscuro
 

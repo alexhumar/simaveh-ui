@@ -14,10 +14,11 @@ Lo que está sin definir, sin probar o se sabe que no funciona como debería en 
 
 ## Sin probar
 
+- **Migración a Angular (0.8.0) con la API levantada**: compila, pasa los tests y se probó el login sin la API (redirección con `volver`, validaciones, modo claro / oscuro). Falta recorrer en el navegador las pantallas con datos: inicio, las 33 entidades en lectura, detalle con colecciones, cuentas, menú en pantallas chicas y cierre de sesión en otra pestaña.
 - **Escrituras contra la API real**: altas, ediciones, bajas, `$ref` y altas desde el padre, con cuentas de los dos roles. Las lecturas de las 33 entidades sí se probaron. Requiere permiso del usuario, porque escribe en su base.
 
 ## Sin definir
 
-- **Tests de componentes**: hay tests con Vitest de la lógica pura (`npm run test`), pero no de componentes ni de pantallas. Si se agregan, con Testing Library.
+- **Tests de componentes**: hay tests con Vitest de la lógica pura (`npm run test`), pero no de componentes ni de pantallas. Si se agregan, con `TestBed` de Angular (y Angular Testing Library, si hace falta).
 - **Publicación**: dónde se publica el front, con qué URL de API y con qué CORS. El servidor que publique el front tiene que reenviar a la API también `/mantenimientos-proximos`, además de `/simaveh`, `/version` y `/auth`.
 - **Próximos mantenimientos**: si el Administrador necesita filtrar la lista del inicio (por vehículo o por estado) cuando tenga muchos vehículos, y si hace falta una vista por vehículo en el detalle del automóvil (la API ya acepta `vehiculoId`).

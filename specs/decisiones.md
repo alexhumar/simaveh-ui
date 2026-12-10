@@ -2,6 +2,21 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-10 — Migración a Angular (UI 0.8.0)
+
+Pedido del usuario: React no lo convencía y conoce Angular. Es solo un cambio de framework: no cambian la funcionalidad, los textos, las rutas, los permisos ni los flujos.
+
+- **Angular 22** (standalone, signals, sin zone.js), con **Angular CLI** como build (elegido por el usuario). Es la última versión estable y la que recomienda el equipo de Angular.
+- **TypeScript 6.0** en lugar de 7.0: el compilador de Angular 22 todavía no acepta TypeScript 7.
+- **Angular Material** en lugar de Mantine (elegido por el usuario, aceptando que el aspecto no queda idéntico). Se lo acerca a la estética anterior con un tema propio: paleta generada del azul petróleo, Barlow y bordes rectos. Material no trae alertas, insignias ni una paginación con números de página: se hicieron componentes chicos propios (`app-alert`, `app-badge`, `app-paginacion`).
+- **TanStack Query para Angular + `HttpClient`** (elegido por el usuario), en lugar de TanStack Query para React y axios. Se conservan las query keys, la invalidación y el cliente generado por orval (`angular-query`). Un error de conexión (sin respuesta de la API) ahora dice "No se pudo conectar con la API.".
+- **Signal Forms + zod** (elegido por el usuario), en lugar de react-hook-form. Se reutilizan los mismos schemas zod y, como antes, los errores se muestran recién al intentar guardar.
+- **date-fns** en lugar de dayjs: Angular Material trae un adaptador de fechas para date-fns y no para dayjs. La fecha y la hora del formulario se eligen en dos campos (calendario y lista de horas), porque Material no tiene un selector combinado.
+- **Notificaciones con el snackbar de Material**: muestra una a la vez; Mantine las apilaba.
+- **Sin chunks manuales de dependencias**: Angular CLI no los configura así. Las pantallas y el cambio de contraseña se siguen cargando en diferido, y el build controla el tamaño del bundle inicial con budgets.
+- **Se quitó el skill `vercel-react-best-practices`**, que ya no aplica.
+- **El modo claro / oscuro conserva la clave de `localStorage`** de la versión anterior, para no perder la elección del usuario.
+
 ## 2026-12-07 — Revisión de calidad y estética propia (UI 0.7.0)
 
 Revisión con los skills `vercel-react-best-practices` y `frontend-design`. No cambian la funcionalidad, los permisos, las rutas ni los flujos.

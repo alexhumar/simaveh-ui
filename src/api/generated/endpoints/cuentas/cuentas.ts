@@ -1,21 +1,19 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { HttpClient } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  CreateMutationOptions,
+  CreateMutationResult,
+  CreateQueryOptions,
+  CreateQueryResult,
   MutationFunction,
-  QueryClient,
   QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query';
+} from '@tanstack/angular-query';
 
 import type {
   Cuenta,
@@ -26,28 +24,9 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
-import type { ErrorType, BodyType } from '../../../http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
-
-/**
- * @summary Lista las cuentas de acceso.
- */
 export const listCuentas = (options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
   return httpClient<Cuenta[]>({ url: `/auth/cuentas`, method: 'GET', signal }, options);
 };
@@ -56,92 +35,54 @@ export const getListCuentasQueryKey = () => {
   return [`/auth/cuentas`] as const;
 };
 
-export const getListCuentasQueryOptions = <
-  TData = Awaited<ReturnType<typeof listCuentas>>,
-  TError = ErrorType<void>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCuentas>>, TError, TData>>;
-  request?: SecondParameter<typeof httpClient>;
-}) => {
+export const getListCuentasQueryOptions = <TData = Awaited<ReturnType<typeof listCuentas>>, TError = void>(
+  http: HttpClient,
+  options?: {
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listCuentas>>, TError, TData>>;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey = queryOptions?.queryKey ?? getListCuentasQueryKey();
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCuentas>>> = ({ signal }) =>
-    listCuentas(requestOptions, signal);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCuentas>>> = ({ signal }) => listCuentas(http, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof listCuentas>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type ListCuentasQueryResult = NonNullable<Awaited<ReturnType<typeof listCuentas>>>;
-export type ListCuentasQueryError = ErrorType<void>;
+export type ListCuentasQueryError = void;
 
 /** @summary Lista las cuentas de acceso. */
-export function useListCuentas<TData = Awaited<ReturnType<typeof listCuentas>>, TError = ErrorType<void>>(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCuentas>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCuentas>>,
-          TError,
-          Awaited<ReturnType<typeof listCuentas>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Lista las cuentas de acceso. */
-export function useListCuentas<TData = Awaited<ReturnType<typeof listCuentas>>, TError = ErrorType<void>>(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCuentas>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCuentas>>,
-          TError,
-          Awaited<ReturnType<typeof listCuentas>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Lista las cuentas de acceso. */
-export function useListCuentas<TData = Awaited<ReturnType<typeof listCuentas>>, TError = ErrorType<void>>(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCuentas>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Lista las cuentas de acceso. */
-export function useListCuentas<TData = Awaited<ReturnType<typeof listCuentas>>, TError = ErrorType<void>>(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCuentas>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListCuentasQueryOptions(options);
+export function injectListCuentas<TData = Awaited<ReturnType<typeof listCuentas>>, TError = void>(
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listCuentas>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listCuentas>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getListCuentasQueryOptions(http, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Crea una cuenta de acceso (la contrasena queda marcada para cambiar).
- */
 export const createCuenta = (
-  solicitudAltaCuenta: BodyType<SolicitudAltaCuenta>,
+  solicitudAltaCuenta: SolicitudAltaCuenta,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -159,18 +100,18 @@ export const createCuenta = (
 
 export const getCreateCuentaMutationKey = () => ['createCuenta'] as const;
 
-export const getCreateCuentaMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createCuenta>>,
-    TError,
-    CreateCuentaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<Awaited<ReturnType<typeof createCuenta>>, TError, CreateCuentaMutationVariables, TContext> => {
+export const getCreateCuentaMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof createCuenta>>,
+      TError,
+      CreateCuentaMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<Awaited<ReturnType<typeof createCuenta>>, TError, CreateCuentaMutationVariables, TContext> => {
   const mutationKey = getCreateCuentaMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -183,35 +124,32 @@ export const getCreateCuentaMutationOptions = <
   ) => {
     const { data } = props ?? {};
 
-    return createCuenta(data, requestOptions);
+    return createCuenta(data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreateCuentaMutationResult = NonNullable<Awaited<ReturnType<typeof createCuenta>>>;
-export type CreateCuentaMutationBody = BodyType<SolicitudAltaCuenta>;
-export type CreateCuentaMutationError = ErrorType<ErroresValidacion | void>;
-export type CreateCuentaMutationVariables = { data: BodyType<SolicitudAltaCuenta> };
+export type CreateCuentaMutationBody = SolicitudAltaCuenta;
+export type CreateCuentaMutationError = ErroresValidacion | void;
+export type CreateCuentaMutationVariables = { data: SolicitudAltaCuenta };
 
 /** @summary Crea una cuenta de acceso (la contrasena queda marcada para cambiar). */
-export const useCreateCuenta = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createCuenta>>,
-      TError,
-      CreateCuentaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<Awaited<ReturnType<typeof createCuenta>>, TError, CreateCuentaMutationVariables, TContext> => {
-  return useMutation(getCreateCuentaMutationOptions(options), queryClient);
+export const injectCreateCuenta = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof createCuenta>>,
+    TError,
+    CreateCuentaMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<Awaited<ReturnType<typeof createCuenta>>, TError, CreateCuentaMutationVariables, TContext> => {
+  const http = inject(HttpClient);
+  const createCuentaMutationOptions = getCreateCuentaMutationOptions(http, options);
+
+  return injectMutation(() => createCuentaMutationOptions);
 };
-/**
- * @summary Obtiene una cuenta.
- */
 export const getCuenta = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
   return httpClient<Cuenta>({ url: `/auth/cuentas/${id}`, method: 'GET', signal }, options);
 };
@@ -220,10 +158,11 @@ export const getGetCuentaQueryKey = (id: number) => {
   return [`/auth/cuentas/${id}`] as const;
 };
 
-export const getGetCuentaQueryOptions = <TData = Awaited<ReturnType<typeof getCuenta>>, TError = ErrorType<void>>(
+export const getGetCuentaQueryOptions = <TData = Awaited<ReturnType<typeof getCuenta>>, TError = void>(
+  http: HttpClient,
   id: number,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCuenta>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getCuenta>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -231,82 +170,47 @@ export const getGetCuentaQueryOptions = <TData = Awaited<ReturnType<typeof getCu
 
   const queryKey = queryOptions?.queryKey ?? getGetCuentaQueryKey(id);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCuenta>>> = ({ signal }) =>
-    getCuenta(id, requestOptions, signal);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCuenta>>> = ({ signal }) => getCuenta(id, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof getCuenta>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type GetCuentaQueryResult = NonNullable<Awaited<ReturnType<typeof getCuenta>>>;
-export type GetCuentaQueryError = ErrorType<void>;
+export type GetCuentaQueryError = void;
 
 /** @summary Obtiene una cuenta. */
-export function useGetCuenta<TData = Awaited<ReturnType<typeof getCuenta>>, TError = ErrorType<void>>(
-  id: number,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCuenta>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<Awaited<ReturnType<typeof getCuenta>>, TError, Awaited<ReturnType<typeof getCuenta>>>,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Obtiene una cuenta. */
-export function useGetCuenta<TData = Awaited<ReturnType<typeof getCuenta>>, TError = ErrorType<void>>(
-  id: number,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCuenta>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getCuenta>>,
-          TError,
-          Awaited<ReturnType<typeof getCuenta>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Obtiene una cuenta. */
-export function useGetCuenta<TData = Awaited<ReturnType<typeof getCuenta>>, TError = ErrorType<void>>(
-  id: number,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCuenta>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Obtiene una cuenta. */
-export function useGetCuenta<TData = Awaited<ReturnType<typeof getCuenta>>, TError = ErrorType<void>>(
-  id: number,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCuenta>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetCuentaQueryOptions(id, options);
+export function injectGetCuenta<TData = Awaited<ReturnType<typeof getCuenta>>, TError = void>(
+  id: number | (() => number),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getCuenta>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getCuenta>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getGetCuentaQueryOptions(http, _id, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Modifica email, rol, bloqueo y Usuario vinculado.
- */
 export const updateCuenta = (
   id: number,
-  solicitudModificacionCuenta: BodyType<SolicitudModificacionCuenta>,
+  solicitudModificacionCuenta: SolicitudModificacionCuenta,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -324,18 +228,18 @@ export const updateCuenta = (
 
 export const getUpdateCuentaMutationKey = () => ['updateCuenta'] as const;
 
-export const getUpdateCuentaMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateCuenta>>,
-    TError,
-    UpdateCuentaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<Awaited<ReturnType<typeof updateCuenta>>, TError, UpdateCuentaMutationVariables, TContext> => {
+export const getUpdateCuentaMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof updateCuenta>>,
+      TError,
+      UpdateCuentaMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<Awaited<ReturnType<typeof updateCuenta>>, TError, UpdateCuentaMutationVariables, TContext> => {
   const mutationKey = getUpdateCuentaMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -348,53 +252,50 @@ export const getUpdateCuentaMutationOptions = <
   ) => {
     const { id, data } = props ?? {};
 
-    return updateCuenta(id, data, requestOptions);
+    return updateCuenta(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdateCuentaMutationResult = NonNullable<Awaited<ReturnType<typeof updateCuenta>>>;
-export type UpdateCuentaMutationBody = BodyType<SolicitudModificacionCuenta>;
-export type UpdateCuentaMutationError = ErrorType<ErroresValidacion | void>;
-export type UpdateCuentaMutationVariables = { id: number; data: BodyType<SolicitudModificacionCuenta> };
+export type UpdateCuentaMutationBody = SolicitudModificacionCuenta;
+export type UpdateCuentaMutationError = ErroresValidacion | void;
+export type UpdateCuentaMutationVariables = { id: number; data: SolicitudModificacionCuenta };
 
 /** @summary Modifica email, rol, bloqueo y Usuario vinculado. */
-export const useUpdateCuenta = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateCuenta>>,
-      TError,
-      UpdateCuentaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<Awaited<ReturnType<typeof updateCuenta>>, TError, UpdateCuentaMutationVariables, TContext> => {
-  return useMutation(getUpdateCuentaMutationOptions(options), queryClient);
+export const injectUpdateCuenta = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof updateCuenta>>,
+    TError,
+    UpdateCuentaMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<Awaited<ReturnType<typeof updateCuenta>>, TError, UpdateCuentaMutationVariables, TContext> => {
+  const http = inject(HttpClient);
+  const updateCuentaMutationOptions = getUpdateCuentaMutationOptions(http, options);
+
+  return injectMutation(() => updateCuentaMutationOptions);
 };
-/**
- * @summary Borra una cuenta (no la propia ni el ultimo administrador activo).
- */
 export const deleteCuenta = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
   return httpClient<void>({ url: `/auth/cuentas/${id}`, method: 'DELETE', signal }, options);
 };
 
 export const getDeleteCuentaMutationKey = () => ['deleteCuenta'] as const;
 
-export const getDeleteCuentaMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteCuenta>>,
-    TError,
-    DeleteCuentaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<Awaited<ReturnType<typeof deleteCuenta>>, TError, DeleteCuentaMutationVariables, TContext> => {
+export const getDeleteCuentaMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof deleteCuenta>>,
+      TError,
+      DeleteCuentaMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<Awaited<ReturnType<typeof deleteCuenta>>, TError, DeleteCuentaMutationVariables, TContext> => {
   const mutationKey = getDeleteCuentaMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -407,7 +308,7 @@ export const getDeleteCuentaMutationOptions = <
   ) => {
     const { id } = props ?? {};
 
-    return deleteCuenta(id, requestOptions);
+    return deleteCuenta(id, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -415,30 +316,27 @@ export const getDeleteCuentaMutationOptions = <
 
 export type DeleteCuentaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCuenta>>>;
 
-export type DeleteCuentaMutationError = ErrorType<ErroresValidacion | void>;
+export type DeleteCuentaMutationError = ErroresValidacion | void;
 export type DeleteCuentaMutationVariables = { id: number };
 
 /** @summary Borra una cuenta (no la propia ni el ultimo administrador activo). */
-export const useDeleteCuenta = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteCuenta>>,
-      TError,
-      DeleteCuentaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<Awaited<ReturnType<typeof deleteCuenta>>, TError, DeleteCuentaMutationVariables, TContext> => {
-  return useMutation(getDeleteCuentaMutationOptions(options), queryClient);
+export const injectDeleteCuenta = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof deleteCuenta>>,
+    TError,
+    DeleteCuentaMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<Awaited<ReturnType<typeof deleteCuenta>>, TError, DeleteCuentaMutationVariables, TContext> => {
+  const http = inject(HttpClient);
+  const deleteCuentaMutationOptions = getDeleteCuentaMutationOptions(http, options);
+
+  return injectMutation(() => deleteCuentaMutationOptions);
 };
-/**
- * @summary Restablece la contrasena de una cuenta (queda marcada para cambiar).
- */
 export const restablecerPassword = (
   id: number,
-  solicitudRestablecerPassword: BodyType<SolicitudRestablecerPassword>,
+  solicitudRestablecerPassword: SolicitudRestablecerPassword,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -456,18 +354,18 @@ export const restablecerPassword = (
 
 export const getRestablecerPasswordMutationKey = () => ['restablecerPassword'] as const;
 
-export const getRestablecerPasswordMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof restablecerPassword>>,
-    TError,
-    RestablecerPasswordMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getRestablecerPasswordMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof restablecerPassword>>,
+      TError,
+      RestablecerPasswordMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof restablecerPassword>>,
   TError,
   RestablecerPasswordMutationVariables,
@@ -486,34 +384,34 @@ export const getRestablecerPasswordMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return restablecerPassword(id, data, requestOptions);
+    return restablecerPassword(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type RestablecerPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof restablecerPassword>>>;
-export type RestablecerPasswordMutationBody = BodyType<SolicitudRestablecerPassword>;
-export type RestablecerPasswordMutationError = ErrorType<ErroresValidacion | void>;
-export type RestablecerPasswordMutationVariables = { id: number; data: BodyType<SolicitudRestablecerPassword> };
+export type RestablecerPasswordMutationBody = SolicitudRestablecerPassword;
+export type RestablecerPasswordMutationError = ErroresValidacion | void;
+export type RestablecerPasswordMutationVariables = { id: number; data: SolicitudRestablecerPassword };
 
 /** @summary Restablece la contrasena de una cuenta (queda marcada para cambiar). */
-export const useRestablecerPassword = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof restablecerPassword>>,
-      TError,
-      RestablecerPasswordMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectRestablecerPassword = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof restablecerPassword>>,
+    TError,
+    RestablecerPasswordMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof restablecerPassword>>,
   TError,
   RestablecerPasswordMutationVariables,
   TContext
 > => {
-  return useMutation(getRestablecerPasswordMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const restablecerPasswordMutationOptions = getRestablecerPasswordMutationOptions(http, options);
+
+  return injectMutation(() => restablecerPasswordMutationOptions);
 };

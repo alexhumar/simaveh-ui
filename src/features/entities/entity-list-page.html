@@ -1,0 +1,101 @@
+@if (!definition()) {
+  <app-not-found />
+} @else {
+  @let def = definition()!;
+  <div class="stack">
+    <app-page-header [title]="def.plural">
+      @if (puedeCrear()) {
+        <a acciones matButton="filled" [routerLink]="rutaNueva()">
+          <tabler-icon [icon]="IconPlus" [size]="18" aria-hidden="true" />
+          {{ textoNuevo() }}
+        </a>
+      }
+    </app-page-header>
+
+    <div class="group">
+      @if (canSearch()) {
+        <mat-form-field class="busqueda">
+          <tabler-icon matPrefix class="prefijo" [icon]="IconSearch" [size]="16" aria-hidden="true" />
+          <input
+            matInput
+            type="search"
+            [placeholder]="hayCamposDeTexto() ? 'Buscar...' : 'Buscar por Id...'"
+            [value]="estado().busqueda"
+            (input)="setBusqueda($any($event.target).value)"
+            [attr.aria-label]="'Buscar ' + def.plural.toLowerCase()"
+          />
+        </mat-form-field>
+      }
+      <mat-form-field class="filas">
+        <mat-select [value]="estado().tam" (valueChange)="setTam($event)" aria-label="Filas por página">
+          @for (t of TAMANIOS_PAGINA; track t) {
+            <mat-option [value]="t">{{ t }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (lista.error(); as error) {
+      <app-api-error-alert [error]="error" [title]="'No se pudieron cargar ' + def.plural.toLowerCase()" />
+    }
+    @if (lista.isPending()) {
+      <app-page-loader />
+    } @else {
+      <div class="tabla-contenedor">
+        <table
+          mat-table
+          class="tabla rayada resaltar"
+          [class.recargando]="lista.isFetching()"
+          [dataSource]="filas()"
+          matSort
+          matSortDisableClear
+          [matSortActive]="estado().orden.field"
+          [matSortDirection]="estado().orden.desc ? 'desc' : 'asc'"
+          (matSortChange)="alternarOrden($event.active)"
+        >
+          @for (c of columnas(); track c.name; let primera = $first) {
+            <ng-container [matColumnDef]="c.name">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="!c.sortable">{{ c.label }}</th>
+              <td mat-cell *matCellDef="let entity">
+                <!-- La primera columna es un link: navegable con teclado y abrible en otra pestaña. -->
+                @if (primera) {
+                  <a [routerLink]="ruta(entity)" [state]="estadoDetalle()" (click)="$event.stopPropagation()">
+                    {{ c.render(entity) }}
+                  </a>
+                } @else {
+                  {{ c.render(entity) }}
+                }
+              </td>
+            </ng-container>
+          }
+          <tr mat-header-row *matHeaderRowDef="nombresColumnas()"></tr>
+          <tr mat-row *matRowDef="let entity; columns: nombresColumnas()" (click)="abrir(entity)"></tr>
+          <tr class="mat-mdc-no-data-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="columnas().length">
+              <div class="vacio">
+                <span class="tenue">
+                  {{ estado().busqueda ? 'No hay resultados para la búsqueda.' : 'Todavía no hay registros.' }}
+                </span>
+                @if (!estado().busqueda && puedeCrear()) {
+                  <a matButton="tonal" [routerLink]="rutaNueva()">
+                    <tabler-icon [icon]="IconPlus" [size]="18" aria-hidden="true" />
+                    {{ textoNuevo() }}
+                  </a>
+                }
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+    }
+
+    <div class="group-between">
+      <span class="tenue texto-chico">{{ totalTexto() }}</span>
+      <app-paginacion
+        [total]="totalPaginas()"
+        [value]="estado().pagina < totalPaginas() ? estado().pagina : totalPaginas()"
+        (change)="setPagina($event)"
+      />
+    </div>
+  </div>
+}

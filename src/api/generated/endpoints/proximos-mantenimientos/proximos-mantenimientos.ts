@@ -1,52 +1,94 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { useQuery } from '@tanstack/react-query';
-import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
-  QueryClient,
-  QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query';
+import { HttpClient } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+
+import { injectQuery } from '@tanstack/angular-query';
+import type { CreateQueryOptions, CreateQueryResult, QueryFunction } from '@tanstack/angular-query';
 
 import type { ListProximosMantenimientosParams, ProximoMantenimiento } from '../../model';
 
 import { httpClient } from '../../../http';
-import type { ErrorType } from '../../../http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
+type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
+type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
 
-/**
- * Se calculan en el momento a partir del kilometraje, los reemplazos hechos y la periodicidad de cada repuesto: vence por kilometros o por tiempo, lo que ocurra primero. Ver specs/02-dominio/mantenimiento.md.
- * @summary Proximos mantenimientos de los vehiculos de la cuenta (el Administrador ve los de todos), ordenados por urgencia.
- */
+function filterParams(
+  params: object,
+  requiredNullableKeys?: ReadonlySet<string>,
+  preserveRequiredNullables?: false,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValue>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: true,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValueWithNullable>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: boolean | undefined,
+  passthroughKeys: ReadonlySet<string>,
+): Record<string, unknown>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> = new Set(),
+  preserveRequiredNullables = false,
+  passthroughKeys: ReadonlySet<string> = new Set(),
+): Record<string, unknown> {
+  const filteredParams: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
+    if (passthroughKeys.has(key)) {
+      if (value !== undefined) {
+        filteredParams[key] = value;
+      }
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const filtered = value
+        .filter(
+          (item) =>
+            item != null &&
+            (typeof item === 'string' ||
+              typeof item === 'number' ||
+              typeof item === 'boolean' ||
+              (item instanceof Date && !Number.isNaN(item.getTime()))),
+        )
+        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
+      if (filtered.length) {
+        filteredParams[key] = filtered;
+      }
+    } else if (value === null && requiredNullableKeys.has(key)) {
+      // With a paramsSerializer (preserveRequiredNullables) the literal null
+      // is passed through for it to consume; without one, emit an empty
+      // string so the required key still reaches the wire as `?key=`
+      // instead of being silently dropped. See #3712.
+      filteredParams[key] = preserveRequiredNullables ? null : '';
+    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      // useDates produces Date query params; serialize to ISO so they reach
+      // the wire instead of being dropped by the primitive check below. See #3856.
+      filteredParams[key] = value.toISOString();
+    } else if (
+      value != null &&
+      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    ) {
+      filteredParams[key] = value;
+    }
+  }
+  return filteredParams;
+}
 export const listProximosMantenimientos = (
   params?: ListProximosMantenimientosParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
   return httpClient<ProximoMantenimiento[]>(
-    { url: `/mantenimientos-proximos`, method: 'GET', params, signal },
+    { url: `/mantenimientos-proximos`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
     options,
   );
 };
@@ -57,11 +99,12 @@ export const getListProximosMantenimientosQueryKey = (params?: ListProximosMante
 
 export const getListProximosMantenimientosQueryOptions = <
   TData = Awaited<ReturnType<typeof listProximosMantenimientos>>,
-  TError = ErrorType<void>,
+  TError = void,
 >(
+  http: HttpClient,
   params?: ListProximosMantenimientosParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listProximosMantenimientos>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listProximosMantenimientos>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -70,99 +113,46 @@ export const getListProximosMantenimientosQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getListProximosMantenimientosQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listProximosMantenimientos>>> = ({ signal }) =>
-    listProximosMantenimientos(params, requestOptions, signal);
+    listProximosMantenimientos(params, http, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof listProximosMantenimientos>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type ListProximosMantenimientosQueryResult = NonNullable<Awaited<ReturnType<typeof listProximosMantenimientos>>>;
-export type ListProximosMantenimientosQueryError = ErrorType<void>;
+export type ListProximosMantenimientosQueryError = void;
 
 /**
  * Se calculan en el momento a partir del kilometraje, los reemplazos hechos y la periodicidad de cada repuesto: vence por kilometros o por tiempo, lo que ocurra primero. Ver specs/02-dominio/mantenimiento.md.
  * @summary Proximos mantenimientos de los vehiculos de la cuenta (el Administrador ve los de todos), ordenados por urgencia.
  */
-export function useListProximosMantenimientos<
+export function injectListProximosMantenimientos<
   TData = Awaited<ReturnType<typeof listProximosMantenimientos>>,
-  TError = ErrorType<void>,
+  TError = void,
 >(
-  params: undefined | ListProximosMantenimientosParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listProximosMantenimientos>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listProximosMantenimientos>>,
-          TError,
-          Awaited<ReturnType<typeof listProximosMantenimientos>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Se calculan en el momento a partir del kilometraje, los reemplazos hechos y la periodicidad de cada repuesto: vence por kilometros o por tiempo, lo que ocurra primero. Ver specs/02-dominio/mantenimiento.md.
- * @summary Proximos mantenimientos de los vehiculos de la cuenta (el Administrador ve los de todos), ordenados por urgencia.
- */
-export function useListProximosMantenimientos<
-  TData = Awaited<ReturnType<typeof listProximosMantenimientos>>,
-  TError = ErrorType<void>,
->(
-  params?: ListProximosMantenimientosParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listProximosMantenimientos>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listProximosMantenimientos>>,
-          TError,
-          Awaited<ReturnType<typeof listProximosMantenimientos>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Se calculan en el momento a partir del kilometraje, los reemplazos hechos y la periodicidad de cada repuesto: vence por kilometros o por tiempo, lo que ocurra primero. Ver specs/02-dominio/mantenimiento.md.
- * @summary Proximos mantenimientos de los vehiculos de la cuenta (el Administrador ve los de todos), ordenados por urgencia.
- */
-export function useListProximosMantenimientos<
-  TData = Awaited<ReturnType<typeof listProximosMantenimientos>>,
-  TError = ErrorType<void>,
->(
-  params?: ListProximosMantenimientosParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listProximosMantenimientos>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Se calculan en el momento a partir del kilometraje, los reemplazos hechos y la periodicidad de cada repuesto: vence por kilometros o por tiempo, lo que ocurra primero. Ver specs/02-dominio/mantenimiento.md.
- * @summary Proximos mantenimientos de los vehiculos de la cuenta (el Administrador ve los de todos), ordenados por urgencia.
- */
-export function useListProximosMantenimientos<
-  TData = Awaited<ReturnType<typeof listProximosMantenimientos>>,
-  TError = ErrorType<void>,
->(
-  params?: ListProximosMantenimientosParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listProximosMantenimientos>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListProximosMantenimientosQueryOptions(params, options);
+  params?: ListProximosMantenimientosParams | (() => ListProximosMantenimientosParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listProximosMantenimientos>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listProximosMantenimientos>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getListProximosMantenimientosQueryOptions(http, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }

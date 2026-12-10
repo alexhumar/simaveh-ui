@@ -1,12 +1,10 @@
-import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
+import { HttpErrorResponse } from '@angular/common/http';
 import { describe, expect, it } from 'vitest';
 import { containsFilter, getApiErrorMessages, odataString } from './odata';
 
-/** AxiosError con la respuesta dada, como lo rechaza la instancia HTTP. */
-function errorHttp(status: number, data: unknown = undefined, message = `Request failed with status code ${status}`) {
-  const config = { headers: new AxiosHeaders() };
-  const response = { status, data, statusText: '', headers: {}, config } as AxiosResponse;
-  return new AxiosError(message, String(status), config, undefined, response);
+/** HttpErrorResponse con la respuesta dada, como lo rechaza el HttpClient. */
+function errorHttp(status: number, error: unknown = null, statusText = '') {
+  return new HttpErrorResponse({ status, error, statusText, url: '/simaveh/Marcas' });
 }
 
 describe('literales y filtros', () => {
@@ -39,11 +37,17 @@ describe('getApiErrorMessages', () => {
     expect(getApiErrorMessages(errorHttp(404))).toEqual(['El registro no existe.']);
   });
 
-  it('otro error HTTP usa el mensaje de axios', () => {
-    expect(getApiErrorMessages(errorHttp(502, undefined, 'Bad gateway'))).toEqual(['Bad gateway']);
+  it('otro error HTTP usa el mensaje del HttpClient', () => {
+    expect(getApiErrorMessages(errorHttp(502, null, 'Bad Gateway'))).toEqual([
+      'Http failure response for /simaveh/Marcas: 502 Bad Gateway',
+    ]);
   });
 
-  it('errores que no son de axios', () => {
+  it('sin respuesta de la API', () => {
+    expect(getApiErrorMessages(errorHttp(0))).toEqual(['No se pudo conectar con la API.']);
+  });
+
+  it('errores que no son HTTP', () => {
     expect(getApiErrorMessages(new Error('Algo'))).toEqual(['Algo']);
     expect(getApiErrorMessages('raro')).toEqual(['Error inesperado.']);
   });

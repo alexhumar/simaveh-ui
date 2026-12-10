@@ -1,21 +1,19 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { HttpClient } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  CreateMutationOptions,
+  CreateMutationResult,
+  CreateQueryOptions,
+  CreateQueryResult,
   MutationFunction,
-  QueryClient,
   QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query';
+} from '@tanstack/angular-query';
 
 import type {
   ErrorResponse,
@@ -31,35 +29,84 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
-import type { ErrorType, BodyType } from '../../../http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
+type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
+type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
 
-/**
- * @summary Get entities from TiposCambio
- */
+function filterParams(
+  params: object,
+  requiredNullableKeys?: ReadonlySet<string>,
+  preserveRequiredNullables?: false,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValue>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: true,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValueWithNullable>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: boolean | undefined,
+  passthroughKeys: ReadonlySet<string>,
+): Record<string, unknown>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> = new Set(),
+  preserveRequiredNullables = false,
+  passthroughKeys: ReadonlySet<string> = new Set(),
+): Record<string, unknown> {
+  const filteredParams: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
+    if (passthroughKeys.has(key)) {
+      if (value !== undefined) {
+        filteredParams[key] = value;
+      }
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const filtered = value
+        .filter(
+          (item) =>
+            item != null &&
+            (typeof item === 'string' ||
+              typeof item === 'number' ||
+              typeof item === 'boolean' ||
+              (item instanceof Date && !Number.isNaN(item.getTime()))),
+        )
+        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
+      if (filtered.length) {
+        filteredParams[key] = filtered;
+      }
+    } else if (value === null && requiredNullableKeys.has(key)) {
+      // With a paramsSerializer (preserveRequiredNullables) the literal null
+      // is passed through for it to consume; without one, emit an empty
+      // string so the required key still reaches the wire as `?key=`
+      // instead of being silently dropped. See #3712.
+      filteredParams[key] = preserveRequiredNullables ? null : '';
+    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      // useDates produces Date query params; serialize to ISO so they reach
+      // the wire instead of being dropped by the primitive check below. See #3856.
+      filteredParams[key] = value.toISOString();
+    } else if (
+      value != null &&
+      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    ) {
+      filteredParams[key] = value;
+    }
+  }
+  return filteredParams;
+}
 export const listTipoCambio = (
   params?: ListTipoCambioParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
   return httpClient<TipoCambioCollectionResponseResponse>(
-    { url: `/simaveh/TiposCambio`, method: 'GET', params, signal },
+    { url: `/simaveh/TiposCambio`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
     options,
   );
 };
@@ -70,11 +117,12 @@ export const getListTipoCambioQueryKey = (params?: ListTipoCambioParams) => {
 
 export const getListTipoCambioQueryOptions = <
   TData = Awaited<ReturnType<typeof listTipoCambio>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   params?: ListTipoCambioParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoCambio>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTipoCambio>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -83,96 +131,46 @@ export const getListTipoCambioQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getListTipoCambioQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listTipoCambio>>> = ({ signal }) =>
-    listTipoCambio(params, requestOptions, signal);
+    listTipoCambio(params, http, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof listTipoCambio>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type ListTipoCambioQueryResult = NonNullable<Awaited<ReturnType<typeof listTipoCambio>>>;
-export type ListTipoCambioQueryError = ErrorType<void | ErrorResponse>;
+export type ListTipoCambioQueryError = void | ErrorResponse;
 
 /** @summary Get entities from TiposCambio */
-export function useListTipoCambio<
-  TData = Awaited<ReturnType<typeof listTipoCambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params: undefined | ListTipoCambioParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoCambio>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listTipoCambio>>,
-          TError,
-          Awaited<ReturnType<typeof listTipoCambio>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from TiposCambio */
-export function useListTipoCambio<
-  TData = Awaited<ReturnType<typeof listTipoCambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListTipoCambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoCambio>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listTipoCambio>>,
-          TError,
-          Awaited<ReturnType<typeof listTipoCambio>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from TiposCambio */
-export function useListTipoCambio<
-  TData = Awaited<ReturnType<typeof listTipoCambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListTipoCambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoCambio>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from TiposCambio */
-export function useListTipoCambio<
-  TData = Awaited<ReturnType<typeof listTipoCambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListTipoCambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoCambio>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListTipoCambioQueryOptions(params, options);
+export function injectListTipoCambio<TData = Awaited<ReturnType<typeof listTipoCambio>>, TError = void | ErrorResponse>(
+  params?: ListTipoCambioParams | (() => ListTipoCambioParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTipoCambio>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTipoCambio>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getListTipoCambioQueryOptions(http, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Add new entity to TiposCambio
- */
 export const createTipoCambio = (
-  tipoCambio: BodyType<TipoCambio>,
+  tipoCambio: TipoCambio,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -191,17 +189,20 @@ export const createTipoCambio = (
 export const getCreateTipoCambioMutationKey = () => ['createTipoCambio'] as const;
 
 export const getCreateTipoCambioMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createTipoCambio>>,
-    TError,
-    CreateTipoCambioMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof createTipoCambio>>,
+      TError,
+      CreateTipoCambioMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof createTipoCambio>>,
   TError,
   CreateTipoCambioMutationVariables,
@@ -220,47 +221,55 @@ export const getCreateTipoCambioMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createTipoCambio(data, requestOptions);
+    return createTipoCambio(data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreateTipoCambioMutationResult = NonNullable<Awaited<ReturnType<typeof createTipoCambio>>>;
-export type CreateTipoCambioMutationBody = BodyType<TipoCambio>;
-export type CreateTipoCambioMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type CreateTipoCambioMutationVariables = { data: BodyType<TipoCambio> };
+export type CreateTipoCambioMutationBody = TipoCambio;
+export type CreateTipoCambioMutationError = ErroresValidacion | void | ErrorResponse;
+export type CreateTipoCambioMutationVariables = { data: TipoCambio };
 
 /** @summary Add new entity to TiposCambio */
-export const useCreateTipoCambio = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createTipoCambio>>,
-      TError,
-      CreateTipoCambioMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectCreateTipoCambio = <
+  TError = ErroresValidacion | void | ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof createTipoCambio>>,
+    TError,
+    CreateTipoCambioMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof createTipoCambio>>,
   TError,
   CreateTipoCambioMutationVariables,
   TContext
 > => {
-  return useMutation(getCreateTipoCambioMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const createTipoCambioMutationOptions = getCreateTipoCambioMutationOptions(http, options);
+
+  return injectMutation(() => createTipoCambioMutationOptions);
 };
-/**
- * @summary Get entity from TiposCambio by key
- */
 export const getTipoCambio = (
   id: number,
   params?: GetTipoCambioParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<TipoCambio>({ url: `/simaveh/TiposCambio(${id})`, method: 'GET', params, signal }, options);
+  return httpClient<TipoCambio>(
+    {
+      url: `/simaveh/TiposCambio(${id})`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
+    options,
+  );
 };
 
 export const getGetTipoCambioQueryKey = (id: number, params?: GetTipoCambioParams) => {
@@ -269,12 +278,13 @@ export const getGetTipoCambioQueryKey = (id: number, params?: GetTipoCambioParam
 
 export const getGetTipoCambioQueryOptions = <
   TData = Awaited<ReturnType<typeof getTipoCambio>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: GetTipoCambioParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoCambio>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTipoCambio>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -283,101 +293,49 @@ export const getGetTipoCambioQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getGetTipoCambioQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getTipoCambio>>> = ({ signal }) =>
-    getTipoCambio(id, params, requestOptions, signal);
+    getTipoCambio(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof getTipoCambio>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type GetTipoCambioQueryResult = NonNullable<Awaited<ReturnType<typeof getTipoCambio>>>;
-export type GetTipoCambioQueryError = ErrorType<void | ErrorResponse>;
+export type GetTipoCambioQueryError = void | ErrorResponse;
 
 /** @summary Get entity from TiposCambio by key */
-export function useGetTipoCambio<
-  TData = Awaited<ReturnType<typeof getTipoCambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params: undefined | GetTipoCambioParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoCambio>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getTipoCambio>>,
-          TError,
-          Awaited<ReturnType<typeof getTipoCambio>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from TiposCambio by key */
-export function useGetTipoCambio<
-  TData = Awaited<ReturnType<typeof getTipoCambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetTipoCambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoCambio>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getTipoCambio>>,
-          TError,
-          Awaited<ReturnType<typeof getTipoCambio>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from TiposCambio by key */
-export function useGetTipoCambio<
-  TData = Awaited<ReturnType<typeof getTipoCambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetTipoCambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoCambio>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from TiposCambio by key */
-export function useGetTipoCambio<
-  TData = Awaited<ReturnType<typeof getTipoCambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetTipoCambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoCambio>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetTipoCambioQueryOptions(id, params, options);
+export function injectGetTipoCambio<TData = Awaited<ReturnType<typeof getTipoCambio>>, TError = void | ErrorResponse>(
+  id: number | (() => number),
+  params?: GetTipoCambioParams | (() => GetTipoCambioParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTipoCambio>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTipoCambio>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getGetTipoCambioQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Reemplaza un/a TipoCambio existente (todas sus propiedades).
- */
 export const replaceTipoCambio = (
   id: number,
-  tipoCambio: BodyType<TipoCambio>,
+  tipoCambio: TipoCambio,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -395,18 +353,18 @@ export const replaceTipoCambio = (
 
 export const getReplaceTipoCambioMutationKey = () => ['replaceTipoCambio'] as const;
 
-export const getReplaceTipoCambioMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replaceTipoCambio>>,
-    TError,
-    ReplaceTipoCambioMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getReplaceTipoCambioMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof replaceTipoCambio>>,
+      TError,
+      ReplaceTipoCambioMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof replaceTipoCambio>>,
   TError,
   ReplaceTipoCambioMutationVariables,
@@ -425,58 +383,55 @@ export const getReplaceTipoCambioMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replaceTipoCambio(id, data, requestOptions);
+    return replaceTipoCambio(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplaceTipoCambioMutationResult = NonNullable<Awaited<ReturnType<typeof replaceTipoCambio>>>;
-export type ReplaceTipoCambioMutationBody = BodyType<TipoCambio>;
-export type ReplaceTipoCambioMutationError = ErrorType<ErroresValidacion | void>;
-export type ReplaceTipoCambioMutationVariables = { id: number; data: BodyType<TipoCambio> };
+export type ReplaceTipoCambioMutationBody = TipoCambio;
+export type ReplaceTipoCambioMutationError = ErroresValidacion | void;
+export type ReplaceTipoCambioMutationVariables = { id: number; data: TipoCambio };
 
 /** @summary Reemplaza un/a TipoCambio existente (todas sus propiedades). */
-export const useReplaceTipoCambio = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replaceTipoCambio>>,
-      TError,
-      ReplaceTipoCambioMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectReplaceTipoCambio = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof replaceTipoCambio>>,
+    TError,
+    ReplaceTipoCambioMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof replaceTipoCambio>>,
   TError,
   ReplaceTipoCambioMutationVariables,
   TContext
 > => {
-  return useMutation(getReplaceTipoCambioMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const replaceTipoCambioMutationOptions = getReplaceTipoCambioMutationOptions(http, options);
+
+  return injectMutation(() => replaceTipoCambioMutationOptions);
 };
-/**
- * @summary Delete entity from TiposCambio
- */
 export const deleteTipoCambio = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
   return httpClient<void>({ url: `/simaveh/TiposCambio(${id})`, method: 'DELETE', signal }, options);
 };
 
 export const getDeleteTipoCambioMutationKey = () => ['deleteTipoCambio'] as const;
 
-export const getDeleteTipoCambioMutationOptions = <
-  TError = ErrorType<void | ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteTipoCambio>>,
-    TError,
-    DeleteTipoCambioMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getDeleteTipoCambioMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof deleteTipoCambio>>,
+      TError,
+      DeleteTipoCambioMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof deleteTipoCambio>>,
   TError,
   DeleteTipoCambioMutationVariables,
@@ -495,7 +450,7 @@ export const getDeleteTipoCambioMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deleteTipoCambio(id, requestOptions);
+    return deleteTipoCambio(id, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -503,35 +458,32 @@ export const getDeleteTipoCambioMutationOptions = <
 
 export type DeleteTipoCambioMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTipoCambio>>>;
 
-export type DeleteTipoCambioMutationError = ErrorType<void | ErrorResponse>;
+export type DeleteTipoCambioMutationError = void | ErrorResponse;
 export type DeleteTipoCambioMutationVariables = { id: number };
 
 /** @summary Delete entity from TiposCambio */
-export const useDeleteTipoCambio = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteTipoCambio>>,
-      TError,
-      DeleteTipoCambioMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectDeleteTipoCambio = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof deleteTipoCambio>>,
+    TError,
+    DeleteTipoCambioMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof deleteTipoCambio>>,
   TError,
   DeleteTipoCambioMutationVariables,
   TContext
 > => {
-  return useMutation(getDeleteTipoCambioMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const deleteTipoCambioMutationOptions = getDeleteTipoCambioMutationOptions(http, options);
+
+  return injectMutation(() => deleteTipoCambioMutationOptions);
 };
-/**
- * @summary Update entity in TiposCambio
- */
 export const updateTipoCambio = (
   id: number,
-  tipoCambio: BodyType<TipoCambio>,
+  tipoCambio: TipoCambio,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -550,17 +502,20 @@ export const updateTipoCambio = (
 export const getUpdateTipoCambioMutationKey = () => ['updateTipoCambio'] as const;
 
 export const getUpdateTipoCambioMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateTipoCambio>>,
-    TError,
-    UpdateTipoCambioMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof updateTipoCambio>>,
+      TError,
+      UpdateTipoCambioMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof updateTipoCambio>>,
   TError,
   UpdateTipoCambioMutationVariables,
@@ -579,40 +534,40 @@ export const getUpdateTipoCambioMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updateTipoCambio(id, data, requestOptions);
+    return updateTipoCambio(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdateTipoCambioMutationResult = NonNullable<Awaited<ReturnType<typeof updateTipoCambio>>>;
-export type UpdateTipoCambioMutationBody = BodyType<TipoCambio>;
-export type UpdateTipoCambioMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type UpdateTipoCambioMutationVariables = { id: number; data: BodyType<TipoCambio> };
+export type UpdateTipoCambioMutationBody = TipoCambio;
+export type UpdateTipoCambioMutationError = ErroresValidacion | void | ErrorResponse;
+export type UpdateTipoCambioMutationVariables = { id: number; data: TipoCambio };
 
 /** @summary Update entity in TiposCambio */
-export const useUpdateTipoCambio = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateTipoCambio>>,
-      TError,
-      UpdateTipoCambioMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectUpdateTipoCambio = <
+  TError = ErroresValidacion | void | ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof updateTipoCambio>>,
+    TError,
+    UpdateTipoCambioMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof updateTipoCambio>>,
   TError,
   UpdateTipoCambioMutationVariables,
   TContext
 > => {
-  return useMutation(getUpdateTipoCambioMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const updateTipoCambioMutationOptions = getUpdateTipoCambioMutationOptions(http, options);
+
+  return injectMutation(() => updateTipoCambioMutationOptions);
 };
-/**
- * @summary Get MonedaDestino from TiposCambio
- */
 export const tiposCambioGetMonedaDestino = (
   id: number,
   params?: TiposCambioGetMonedaDestinoParams,
@@ -620,7 +575,12 @@ export const tiposCambioGetMonedaDestino = (
   signal?: AbortSignal,
 ) => {
   return httpClient<Moneda>(
-    { url: `/simaveh/TiposCambio(${id})/MonedaDestino`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/TiposCambio(${id})/MonedaDestino`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -631,12 +591,13 @@ export const getTiposCambioGetMonedaDestinoQueryKey = (id: number, params?: Tipo
 
 export const getTiposCambioGetMonedaDestinoQueryOptions = <
   TData = Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: TiposCambioGetMonedaDestinoParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -645,100 +606,51 @@ export const getTiposCambioGetMonedaDestinoQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getTiposCambioGetMonedaDestinoQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>> = ({ signal }) =>
-    tiposCambioGetMonedaDestino(id, params, requestOptions, signal);
+    tiposCambioGetMonedaDestino(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type TiposCambioGetMonedaDestinoQueryResult = NonNullable<
   Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>
 >;
-export type TiposCambioGetMonedaDestinoQueryError = ErrorType<void | ErrorResponse>;
+export type TiposCambioGetMonedaDestinoQueryError = void | ErrorResponse;
 
 /** @summary Get MonedaDestino from TiposCambio */
-export function useTiposCambioGetMonedaDestino<
+export function injectTiposCambioGetMonedaDestino<
   TData = Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | TiposCambioGetMonedaDestinoParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>,
-          TError,
-          Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get MonedaDestino from TiposCambio */
-export function useTiposCambioGetMonedaDestino<
-  TData = Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: TiposCambioGetMonedaDestinoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>,
-          TError,
-          Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get MonedaDestino from TiposCambio */
-export function useTiposCambioGetMonedaDestino<
-  TData = Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: TiposCambioGetMonedaDestinoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get MonedaDestino from TiposCambio */
-export function useTiposCambioGetMonedaDestino<
-  TData = Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: TiposCambioGetMonedaDestinoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getTiposCambioGetMonedaDestinoQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: TiposCambioGetMonedaDestinoParams | (() => TiposCambioGetMonedaDestinoParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getTiposCambioGetMonedaDestinoQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Get MonedaOrigen from TiposCambio
- */
 export const tiposCambioGetMonedaOrigen = (
   id: number,
   params?: TiposCambioGetMonedaOrigenParams,
@@ -746,7 +658,12 @@ export const tiposCambioGetMonedaOrigen = (
   signal?: AbortSignal,
 ) => {
   return httpClient<Moneda>(
-    { url: `/simaveh/TiposCambio(${id})/MonedaOrigen`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/TiposCambio(${id})/MonedaOrigen`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -757,12 +674,13 @@ export const getTiposCambioGetMonedaOrigenQueryKey = (id: number, params?: Tipos
 
 export const getTiposCambioGetMonedaOrigenQueryOptions = <
   TData = Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: TiposCambioGetMonedaOrigenParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -771,102 +689,53 @@ export const getTiposCambioGetMonedaOrigenQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getTiposCambioGetMonedaOrigenQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>> = ({ signal }) =>
-    tiposCambioGetMonedaOrigen(id, params, requestOptions, signal);
+    tiposCambioGetMonedaOrigen(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type TiposCambioGetMonedaOrigenQueryResult = NonNullable<Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>>;
-export type TiposCambioGetMonedaOrigenQueryError = ErrorType<void | ErrorResponse>;
+export type TiposCambioGetMonedaOrigenQueryError = void | ErrorResponse;
 
 /** @summary Get MonedaOrigen from TiposCambio */
-export function useTiposCambioGetMonedaOrigen<
+export function injectTiposCambioGetMonedaOrigen<
   TData = Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | TiposCambioGetMonedaOrigenParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>,
-          TError,
-          Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get MonedaOrigen from TiposCambio */
-export function useTiposCambioGetMonedaOrigen<
-  TData = Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: TiposCambioGetMonedaOrigenParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>,
-          TError,
-          Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get MonedaOrigen from TiposCambio */
-export function useTiposCambioGetMonedaOrigen<
-  TData = Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: TiposCambioGetMonedaOrigenParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get MonedaOrigen from TiposCambio */
-export function useTiposCambioGetMonedaOrigen<
-  TData = Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: TiposCambioGetMonedaOrigenParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getTiposCambioGetMonedaOrigenQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: TiposCambioGetMonedaOrigenParams | (() => TiposCambioGetMonedaOrigenParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getTiposCambioGetMonedaOrigenQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Cambia la entidad relacionada de una navegacion simple de TipoCambio.
- */
 export const tiposCambioUpdateRef = (
   id: number,
   navigationProperty: 'MonedaDestino' | 'MonedaOrigen',
-  referenceUpdate: BodyType<ReferenceUpdate>,
+  referenceUpdate: ReferenceUpdate,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -884,15 +753,18 @@ export const tiposCambioUpdateRef = (
 
 export const getTiposCambioUpdateRefMutationKey = () => ['tiposCambioUpdateRef'] as const;
 
-export const getTiposCambioUpdateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof tiposCambioUpdateRef>>,
-    TError,
-    TiposCambioUpdateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getTiposCambioUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof tiposCambioUpdateRef>>,
+      TError,
+      TiposCambioUpdateRefMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof tiposCambioUpdateRef>>,
   TError,
   TiposCambioUpdateRefMutationVariables,
@@ -911,38 +783,38 @@ export const getTiposCambioUpdateRefMutationOptions = <TError = ErrorType<void>,
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return tiposCambioUpdateRef(id, navigationProperty, data, requestOptions);
+    return tiposCambioUpdateRef(id, navigationProperty, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type TiposCambioUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof tiposCambioUpdateRef>>>;
-export type TiposCambioUpdateRefMutationBody = BodyType<ReferenceUpdate>;
-export type TiposCambioUpdateRefMutationError = ErrorType<void>;
+export type TiposCambioUpdateRefMutationBody = ReferenceUpdate;
+export type TiposCambioUpdateRefMutationError = void;
 export type TiposCambioUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'MonedaDestino' | 'MonedaOrigen';
-  data: BodyType<ReferenceUpdate>;
+  data: ReferenceUpdate;
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de TipoCambio. */
-export const useTiposCambioUpdateRef = <TError = ErrorType<void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof tiposCambioUpdateRef>>,
-      TError,
-      TiposCambioUpdateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectTiposCambioUpdateRef = <TError = void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof tiposCambioUpdateRef>>,
+    TError,
+    TiposCambioUpdateRefMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof tiposCambioUpdateRef>>,
   TError,
   TiposCambioUpdateRefMutationVariables,
   TContext
 > => {
-  return useMutation(getTiposCambioUpdateRefMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const tiposCambioUpdateRefMutationOptions = getTiposCambioUpdateRefMutationOptions(http, options);
+
+  return injectMutation(() => tiposCambioUpdateRefMutationOptions);
 };

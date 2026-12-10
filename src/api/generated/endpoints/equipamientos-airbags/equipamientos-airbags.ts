@@ -1,21 +1,19 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { HttpClient } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  CreateMutationOptions,
+  CreateMutationResult,
+  CreateQueryOptions,
+  CreateQueryResult,
   MutationFunction,
-  QueryClient,
   QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query';
+} from '@tanstack/angular-query';
 
 import type {
   EquipamientoAirbags,
@@ -27,35 +25,89 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
-import type { ErrorType, BodyType } from '../../../http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
+type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
+type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
 
-/**
- * @summary Get entities from EquipamientosAirbags
- */
+function filterParams(
+  params: object,
+  requiredNullableKeys?: ReadonlySet<string>,
+  preserveRequiredNullables?: false,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValue>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: true,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValueWithNullable>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: boolean | undefined,
+  passthroughKeys: ReadonlySet<string>,
+): Record<string, unknown>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> = new Set(),
+  preserveRequiredNullables = false,
+  passthroughKeys: ReadonlySet<string> = new Set(),
+): Record<string, unknown> {
+  const filteredParams: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
+    if (passthroughKeys.has(key)) {
+      if (value !== undefined) {
+        filteredParams[key] = value;
+      }
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const filtered = value
+        .filter(
+          (item) =>
+            item != null &&
+            (typeof item === 'string' ||
+              typeof item === 'number' ||
+              typeof item === 'boolean' ||
+              (item instanceof Date && !Number.isNaN(item.getTime()))),
+        )
+        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
+      if (filtered.length) {
+        filteredParams[key] = filtered;
+      }
+    } else if (value === null && requiredNullableKeys.has(key)) {
+      // With a paramsSerializer (preserveRequiredNullables) the literal null
+      // is passed through for it to consume; without one, emit an empty
+      // string so the required key still reaches the wire as `?key=`
+      // instead of being silently dropped. See #3712.
+      filteredParams[key] = preserveRequiredNullables ? null : '';
+    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      // useDates produces Date query params; serialize to ISO so they reach
+      // the wire instead of being dropped by the primitive check below. See #3856.
+      filteredParams[key] = value.toISOString();
+    } else if (
+      value != null &&
+      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    ) {
+      filteredParams[key] = value;
+    }
+  }
+  return filteredParams;
+}
 export const listEquipamientoAirbags = (
   params?: ListEquipamientoAirbagsParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
   return httpClient<EquipamientoAirbagsCollectionResponseResponse>(
-    { url: `/simaveh/EquipamientosAirbags`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/EquipamientosAirbags`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -66,11 +118,12 @@ export const getListEquipamientoAirbagsQueryKey = (params?: ListEquipamientoAirb
 
 export const getListEquipamientoAirbagsQueryOptions = <
   TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   params?: ListEquipamientoAirbagsParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listEquipamientoAirbags>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listEquipamientoAirbags>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -79,96 +132,49 @@ export const getListEquipamientoAirbagsQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getListEquipamientoAirbagsQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listEquipamientoAirbags>>> = ({ signal }) =>
-    listEquipamientoAirbags(params, requestOptions, signal);
+    listEquipamientoAirbags(params, http, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof listEquipamientoAirbags>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type ListEquipamientoAirbagsQueryResult = NonNullable<Awaited<ReturnType<typeof listEquipamientoAirbags>>>;
-export type ListEquipamientoAirbagsQueryError = ErrorType<void | ErrorResponse>;
+export type ListEquipamientoAirbagsQueryError = void | ErrorResponse;
 
 /** @summary Get entities from EquipamientosAirbags */
-export function useListEquipamientoAirbags<
+export function injectListEquipamientoAirbags<
   TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  params: undefined | ListEquipamientoAirbagsParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listEquipamientoAirbags>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-          TError,
-          Awaited<ReturnType<typeof listEquipamientoAirbags>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from EquipamientosAirbags */
-export function useListEquipamientoAirbags<
-  TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListEquipamientoAirbagsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listEquipamientoAirbags>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-          TError,
-          Awaited<ReturnType<typeof listEquipamientoAirbags>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from EquipamientosAirbags */
-export function useListEquipamientoAirbags<
-  TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListEquipamientoAirbagsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listEquipamientoAirbags>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from EquipamientosAirbags */
-export function useListEquipamientoAirbags<
-  TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListEquipamientoAirbagsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listEquipamientoAirbags>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListEquipamientoAirbagsQueryOptions(params, options);
+  params?: ListEquipamientoAirbagsParams | (() => ListEquipamientoAirbagsParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listEquipamientoAirbags>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listEquipamientoAirbags>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getListEquipamientoAirbagsQueryOptions(http, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Add new entity to EquipamientosAirbags
- */
 export const createEquipamientoAirbags = (
-  equipamientoAirbags: BodyType<EquipamientoAirbags>,
+  equipamientoAirbags: EquipamientoAirbags,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -187,17 +193,20 @@ export const createEquipamientoAirbags = (
 export const getCreateEquipamientoAirbagsMutationKey = () => ['createEquipamientoAirbags'] as const;
 
 export const getCreateEquipamientoAirbagsMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createEquipamientoAirbags>>,
-    TError,
-    CreateEquipamientoAirbagsMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof createEquipamientoAirbags>>,
+      TError,
+      CreateEquipamientoAirbagsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof createEquipamientoAirbags>>,
   TError,
   CreateEquipamientoAirbagsMutationVariables,
@@ -216,7 +225,7 @@ export const getCreateEquipamientoAirbagsMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createEquipamientoAirbags(data, requestOptions);
+    return createEquipamientoAirbags(data, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -225,36 +234,33 @@ export const getCreateEquipamientoAirbagsMutationOptions = <
 export type CreateEquipamientoAirbagsMutationResult = NonNullable<
   Awaited<ReturnType<typeof createEquipamientoAirbags>>
 >;
-export type CreateEquipamientoAirbagsMutationBody = BodyType<EquipamientoAirbags>;
-export type CreateEquipamientoAirbagsMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type CreateEquipamientoAirbagsMutationVariables = { data: BodyType<EquipamientoAirbags> };
+export type CreateEquipamientoAirbagsMutationBody = EquipamientoAirbags;
+export type CreateEquipamientoAirbagsMutationError = ErroresValidacion | void | ErrorResponse;
+export type CreateEquipamientoAirbagsMutationVariables = { data: EquipamientoAirbags };
 
 /** @summary Add new entity to EquipamientosAirbags */
-export const useCreateEquipamientoAirbags = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+export const injectCreateEquipamientoAirbags = <
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createEquipamientoAirbags>>,
-      TError,
-      CreateEquipamientoAirbagsMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof createEquipamientoAirbags>>,
+    TError,
+    CreateEquipamientoAirbagsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof createEquipamientoAirbags>>,
   TError,
   CreateEquipamientoAirbagsMutationVariables,
   TContext
 > => {
-  return useMutation(getCreateEquipamientoAirbagsMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const createEquipamientoAirbagsMutationOptions = getCreateEquipamientoAirbagsMutationOptions(http, options);
+
+  return injectMutation(() => createEquipamientoAirbagsMutationOptions);
 };
-/**
- * @summary Get entity from EquipamientosAirbags by key
- */
 export const getEquipamientoAirbags = (
   id: string,
   params?: GetEquipamientoAirbagsParams,
@@ -262,7 +268,12 @@ export const getEquipamientoAirbags = (
   signal?: AbortSignal,
 ) => {
   return httpClient<EquipamientoAirbags>(
-    { url: `/simaveh/EquipamientosAirbags('${id}')`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/EquipamientosAirbags('${id}')`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -273,12 +284,13 @@ export const getGetEquipamientoAirbagsQueryKey = (id: string, params?: GetEquipa
 
 export const getGetEquipamientoAirbagsQueryOptions = <
   TData = Awaited<ReturnType<typeof getEquipamientoAirbags>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: string,
   params?: GetEquipamientoAirbagsParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getEquipamientoAirbags>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getEquipamientoAirbags>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -287,101 +299,52 @@ export const getGetEquipamientoAirbagsQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getGetEquipamientoAirbagsQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getEquipamientoAirbags>>> = ({ signal }) =>
-    getEquipamientoAirbags(id, params, requestOptions, signal);
+    getEquipamientoAirbags(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof getEquipamientoAirbags>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type GetEquipamientoAirbagsQueryResult = NonNullable<Awaited<ReturnType<typeof getEquipamientoAirbags>>>;
-export type GetEquipamientoAirbagsQueryError = ErrorType<void | ErrorResponse>;
+export type GetEquipamientoAirbagsQueryError = void | ErrorResponse;
 
 /** @summary Get entity from EquipamientosAirbags by key */
-export function useGetEquipamientoAirbags<
+export function injectGetEquipamientoAirbags<
   TData = Awaited<ReturnType<typeof getEquipamientoAirbags>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: string,
-  params: undefined | GetEquipamientoAirbagsParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getEquipamientoAirbags>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getEquipamientoAirbags>>,
-          TError,
-          Awaited<ReturnType<typeof getEquipamientoAirbags>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from EquipamientosAirbags by key */
-export function useGetEquipamientoAirbags<
-  TData = Awaited<ReturnType<typeof getEquipamientoAirbags>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: string,
-  params?: GetEquipamientoAirbagsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getEquipamientoAirbags>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getEquipamientoAirbags>>,
-          TError,
-          Awaited<ReturnType<typeof getEquipamientoAirbags>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from EquipamientosAirbags by key */
-export function useGetEquipamientoAirbags<
-  TData = Awaited<ReturnType<typeof getEquipamientoAirbags>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: string,
-  params?: GetEquipamientoAirbagsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getEquipamientoAirbags>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from EquipamientosAirbags by key */
-export function useGetEquipamientoAirbags<
-  TData = Awaited<ReturnType<typeof getEquipamientoAirbags>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: string,
-  params?: GetEquipamientoAirbagsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getEquipamientoAirbags>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetEquipamientoAirbagsQueryOptions(id, params, options);
+  id: string | (() => string),
+  params?: GetEquipamientoAirbagsParams | (() => GetEquipamientoAirbagsParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getEquipamientoAirbags>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getEquipamientoAirbags>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getGetEquipamientoAirbagsQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Reemplaza un/a EquipamientoAirbags existente (todas sus propiedades).
- */
 export const replaceEquipamientoAirbags = (
   id: string,
-  equipamientoAirbags: BodyType<EquipamientoAirbags>,
+  equipamientoAirbags: EquipamientoAirbags,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -399,18 +362,18 @@ export const replaceEquipamientoAirbags = (
 
 export const getReplaceEquipamientoAirbagsMutationKey = () => ['replaceEquipamientoAirbags'] as const;
 
-export const getReplaceEquipamientoAirbagsMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replaceEquipamientoAirbags>>,
-    TError,
-    ReplaceEquipamientoAirbagsMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getReplaceEquipamientoAirbagsMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof replaceEquipamientoAirbags>>,
+      TError,
+      ReplaceEquipamientoAirbagsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof replaceEquipamientoAirbags>>,
   TError,
   ReplaceEquipamientoAirbagsMutationVariables,
@@ -429,7 +392,7 @@ export const getReplaceEquipamientoAirbagsMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replaceEquipamientoAirbags(id, data, requestOptions);
+    return replaceEquipamientoAirbags(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -438,33 +401,30 @@ export const getReplaceEquipamientoAirbagsMutationOptions = <
 export type ReplaceEquipamientoAirbagsMutationResult = NonNullable<
   Awaited<ReturnType<typeof replaceEquipamientoAirbags>>
 >;
-export type ReplaceEquipamientoAirbagsMutationBody = BodyType<EquipamientoAirbags>;
-export type ReplaceEquipamientoAirbagsMutationError = ErrorType<ErroresValidacion | void>;
-export type ReplaceEquipamientoAirbagsMutationVariables = { id: string; data: BodyType<EquipamientoAirbags> };
+export type ReplaceEquipamientoAirbagsMutationBody = EquipamientoAirbags;
+export type ReplaceEquipamientoAirbagsMutationError = ErroresValidacion | void;
+export type ReplaceEquipamientoAirbagsMutationVariables = { id: string; data: EquipamientoAirbags };
 
 /** @summary Reemplaza un/a EquipamientoAirbags existente (todas sus propiedades). */
-export const useReplaceEquipamientoAirbags = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replaceEquipamientoAirbags>>,
-      TError,
-      ReplaceEquipamientoAirbagsMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectReplaceEquipamientoAirbags = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof replaceEquipamientoAirbags>>,
+    TError,
+    ReplaceEquipamientoAirbagsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof replaceEquipamientoAirbags>>,
   TError,
   ReplaceEquipamientoAirbagsMutationVariables,
   TContext
 > => {
-  return useMutation(getReplaceEquipamientoAirbagsMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const replaceEquipamientoAirbagsMutationOptions = getReplaceEquipamientoAirbagsMutationOptions(http, options);
+
+  return injectMutation(() => replaceEquipamientoAirbagsMutationOptions);
 };
-/**
- * @summary Delete entity from EquipamientosAirbags
- */
 export const deleteEquipamientoAirbags = (
   id: string,
   options?: SecondParameter<typeof httpClient>,
@@ -475,18 +435,18 @@ export const deleteEquipamientoAirbags = (
 
 export const getDeleteEquipamientoAirbagsMutationKey = () => ['deleteEquipamientoAirbags'] as const;
 
-export const getDeleteEquipamientoAirbagsMutationOptions = <
-  TError = ErrorType<void | ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteEquipamientoAirbags>>,
-    TError,
-    DeleteEquipamientoAirbagsMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getDeleteEquipamientoAirbagsMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof deleteEquipamientoAirbags>>,
+      TError,
+      DeleteEquipamientoAirbagsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof deleteEquipamientoAirbags>>,
   TError,
   DeleteEquipamientoAirbagsMutationVariables,
@@ -505,7 +465,7 @@ export const getDeleteEquipamientoAirbagsMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deleteEquipamientoAirbags(id, requestOptions);
+    return deleteEquipamientoAirbags(id, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -515,35 +475,32 @@ export type DeleteEquipamientoAirbagsMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteEquipamientoAirbags>>
 >;
 
-export type DeleteEquipamientoAirbagsMutationError = ErrorType<void | ErrorResponse>;
+export type DeleteEquipamientoAirbagsMutationError = void | ErrorResponse;
 export type DeleteEquipamientoAirbagsMutationVariables = { id: string };
 
 /** @summary Delete entity from EquipamientosAirbags */
-export const useDeleteEquipamientoAirbags = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteEquipamientoAirbags>>,
-      TError,
-      DeleteEquipamientoAirbagsMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectDeleteEquipamientoAirbags = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof deleteEquipamientoAirbags>>,
+    TError,
+    DeleteEquipamientoAirbagsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof deleteEquipamientoAirbags>>,
   TError,
   DeleteEquipamientoAirbagsMutationVariables,
   TContext
 > => {
-  return useMutation(getDeleteEquipamientoAirbagsMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const deleteEquipamientoAirbagsMutationOptions = getDeleteEquipamientoAirbagsMutationOptions(http, options);
+
+  return injectMutation(() => deleteEquipamientoAirbagsMutationOptions);
 };
-/**
- * @summary Update entity in EquipamientosAirbags
- */
 export const updateEquipamientoAirbags = (
   id: string,
-  equipamientoAirbags: BodyType<EquipamientoAirbags>,
+  equipamientoAirbags: EquipamientoAirbags,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -562,17 +519,20 @@ export const updateEquipamientoAirbags = (
 export const getUpdateEquipamientoAirbagsMutationKey = () => ['updateEquipamientoAirbags'] as const;
 
 export const getUpdateEquipamientoAirbagsMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateEquipamientoAirbags>>,
-    TError,
-    UpdateEquipamientoAirbagsMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof updateEquipamientoAirbags>>,
+      TError,
+      UpdateEquipamientoAirbagsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof updateEquipamientoAirbags>>,
   TError,
   UpdateEquipamientoAirbagsMutationVariables,
@@ -591,7 +551,7 @@ export const getUpdateEquipamientoAirbagsMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updateEquipamientoAirbags(id, data, requestOptions);
+    return updateEquipamientoAirbags(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -600,30 +560,30 @@ export const getUpdateEquipamientoAirbagsMutationOptions = <
 export type UpdateEquipamientoAirbagsMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateEquipamientoAirbags>>
 >;
-export type UpdateEquipamientoAirbagsMutationBody = BodyType<EquipamientoAirbags>;
-export type UpdateEquipamientoAirbagsMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type UpdateEquipamientoAirbagsMutationVariables = { id: string; data: BodyType<EquipamientoAirbags> };
+export type UpdateEquipamientoAirbagsMutationBody = EquipamientoAirbags;
+export type UpdateEquipamientoAirbagsMutationError = ErroresValidacion | void | ErrorResponse;
+export type UpdateEquipamientoAirbagsMutationVariables = { id: string; data: EquipamientoAirbags };
 
 /** @summary Update entity in EquipamientosAirbags */
-export const useUpdateEquipamientoAirbags = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+export const injectUpdateEquipamientoAirbags = <
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateEquipamientoAirbags>>,
-      TError,
-      UpdateEquipamientoAirbagsMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof updateEquipamientoAirbags>>,
+    TError,
+    UpdateEquipamientoAirbagsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof updateEquipamientoAirbags>>,
   TError,
   UpdateEquipamientoAirbagsMutationVariables,
   TContext
 > => {
-  return useMutation(getUpdateEquipamientoAirbagsMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const updateEquipamientoAirbagsMutationOptions = getUpdateEquipamientoAirbagsMutationOptions(http, options);
+
+  return injectMutation(() => updateEquipamientoAirbagsMutationOptions);
 };

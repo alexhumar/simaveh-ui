@@ -1,21 +1,19 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { HttpClient } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  CreateMutationOptions,
+  CreateMutationResult,
+  CreateQueryOptions,
+  CreateQueryResult,
   MutationFunction,
-  QueryClient,
   QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query';
+} from '@tanstack/angular-query';
 
 import type {
   CategoriaMarca,
@@ -30,35 +28,84 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
-import type { ErrorType, BodyType } from '../../../http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
+type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
+type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
 
-/**
- * @summary Get entities from CategoriasMarca
- */
+function filterParams(
+  params: object,
+  requiredNullableKeys?: ReadonlySet<string>,
+  preserveRequiredNullables?: false,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValue>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: true,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValueWithNullable>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: boolean | undefined,
+  passthroughKeys: ReadonlySet<string>,
+): Record<string, unknown>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> = new Set(),
+  preserveRequiredNullables = false,
+  passthroughKeys: ReadonlySet<string> = new Set(),
+): Record<string, unknown> {
+  const filteredParams: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
+    if (passthroughKeys.has(key)) {
+      if (value !== undefined) {
+        filteredParams[key] = value;
+      }
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const filtered = value
+        .filter(
+          (item) =>
+            item != null &&
+            (typeof item === 'string' ||
+              typeof item === 'number' ||
+              typeof item === 'boolean' ||
+              (item instanceof Date && !Number.isNaN(item.getTime()))),
+        )
+        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
+      if (filtered.length) {
+        filteredParams[key] = filtered;
+      }
+    } else if (value === null && requiredNullableKeys.has(key)) {
+      // With a paramsSerializer (preserveRequiredNullables) the literal null
+      // is passed through for it to consume; without one, emit an empty
+      // string so the required key still reaches the wire as `?key=`
+      // instead of being silently dropped. See #3712.
+      filteredParams[key] = preserveRequiredNullables ? null : '';
+    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      // useDates produces Date query params; serialize to ISO so they reach
+      // the wire instead of being dropped by the primitive check below. See #3856.
+      filteredParams[key] = value.toISOString();
+    } else if (
+      value != null &&
+      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    ) {
+      filteredParams[key] = value;
+    }
+  }
+  return filteredParams;
+}
 export const listCategoriaMarca = (
   params?: ListCategoriaMarcaParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
   return httpClient<CategoriaMarcaCollectionResponseResponse>(
-    { url: `/simaveh/CategoriasMarca`, method: 'GET', params, signal },
+    { url: `/simaveh/CategoriasMarca`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
     options,
   );
 };
@@ -69,11 +116,12 @@ export const getListCategoriaMarcaQueryKey = (params?: ListCategoriaMarcaParams)
 
 export const getListCategoriaMarcaQueryOptions = <
   TData = Awaited<ReturnType<typeof listCategoriaMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   params?: ListCategoriaMarcaParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCategoriaMarca>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listCategoriaMarca>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -82,96 +130,49 @@ export const getListCategoriaMarcaQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getListCategoriaMarcaQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listCategoriaMarca>>> = ({ signal }) =>
-    listCategoriaMarca(params, requestOptions, signal);
+    listCategoriaMarca(params, http, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof listCategoriaMarca>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type ListCategoriaMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof listCategoriaMarca>>>;
-export type ListCategoriaMarcaQueryError = ErrorType<void | ErrorResponse>;
+export type ListCategoriaMarcaQueryError = void | ErrorResponse;
 
 /** @summary Get entities from CategoriasMarca */
-export function useListCategoriaMarca<
+export function injectListCategoriaMarca<
   TData = Awaited<ReturnType<typeof listCategoriaMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  params: undefined | ListCategoriaMarcaParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCategoriaMarca>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCategoriaMarca>>,
-          TError,
-          Awaited<ReturnType<typeof listCategoriaMarca>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from CategoriasMarca */
-export function useListCategoriaMarca<
-  TData = Awaited<ReturnType<typeof listCategoriaMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListCategoriaMarcaParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCategoriaMarca>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCategoriaMarca>>,
-          TError,
-          Awaited<ReturnType<typeof listCategoriaMarca>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from CategoriasMarca */
-export function useListCategoriaMarca<
-  TData = Awaited<ReturnType<typeof listCategoriaMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListCategoriaMarcaParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCategoriaMarca>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from CategoriasMarca */
-export function useListCategoriaMarca<
-  TData = Awaited<ReturnType<typeof listCategoriaMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListCategoriaMarcaParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCategoriaMarca>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListCategoriaMarcaQueryOptions(params, options);
+  params?: ListCategoriaMarcaParams | (() => ListCategoriaMarcaParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listCategoriaMarca>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listCategoriaMarca>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getListCategoriaMarcaQueryOptions(http, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Add new entity to CategoriasMarca
- */
 export const createCategoriaMarca = (
-  categoriaMarca: BodyType<CategoriaMarca>,
+  categoriaMarca: CategoriaMarca,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -190,17 +191,20 @@ export const createCategoriaMarca = (
 export const getCreateCategoriaMarcaMutationKey = () => ['createCategoriaMarca'] as const;
 
 export const getCreateCategoriaMarcaMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createCategoriaMarca>>,
-    TError,
-    CreateCategoriaMarcaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof createCategoriaMarca>>,
+      TError,
+      CreateCategoriaMarcaMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof createCategoriaMarca>>,
   TError,
   CreateCategoriaMarcaMutationVariables,
@@ -219,50 +223,55 @@ export const getCreateCategoriaMarcaMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createCategoriaMarca(data, requestOptions);
+    return createCategoriaMarca(data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreateCategoriaMarcaMutationResult = NonNullable<Awaited<ReturnType<typeof createCategoriaMarca>>>;
-export type CreateCategoriaMarcaMutationBody = BodyType<CategoriaMarca>;
-export type CreateCategoriaMarcaMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type CreateCategoriaMarcaMutationVariables = { data: BodyType<CategoriaMarca> };
+export type CreateCategoriaMarcaMutationBody = CategoriaMarca;
+export type CreateCategoriaMarcaMutationError = ErroresValidacion | void | ErrorResponse;
+export type CreateCategoriaMarcaMutationVariables = { data: CategoriaMarca };
 
 /** @summary Add new entity to CategoriasMarca */
-export const useCreateCategoriaMarca = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+export const injectCreateCategoriaMarca = <
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createCategoriaMarca>>,
-      TError,
-      CreateCategoriaMarcaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof createCategoriaMarca>>,
+    TError,
+    CreateCategoriaMarcaMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof createCategoriaMarca>>,
   TError,
   CreateCategoriaMarcaMutationVariables,
   TContext
 > => {
-  return useMutation(getCreateCategoriaMarcaMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const createCategoriaMarcaMutationOptions = getCreateCategoriaMarcaMutationOptions(http, options);
+
+  return injectMutation(() => createCategoriaMarcaMutationOptions);
 };
-/**
- * @summary Get entity from CategoriasMarca by key
- */
 export const getCategoriaMarca = (
   id: number,
   params?: GetCategoriaMarcaParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<CategoriaMarca>({ url: `/simaveh/CategoriasMarca(${id})`, method: 'GET', params, signal }, options);
+  return httpClient<CategoriaMarca>(
+    {
+      url: `/simaveh/CategoriasMarca(${id})`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
+    options,
+  );
 };
 
 export const getGetCategoriaMarcaQueryKey = (id: number, params?: GetCategoriaMarcaParams) => {
@@ -271,12 +280,13 @@ export const getGetCategoriaMarcaQueryKey = (id: number, params?: GetCategoriaMa
 
 export const getGetCategoriaMarcaQueryOptions = <
   TData = Awaited<ReturnType<typeof getCategoriaMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: GetCategoriaMarcaParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCategoriaMarca>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getCategoriaMarca>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -285,101 +295,52 @@ export const getGetCategoriaMarcaQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getGetCategoriaMarcaQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getCategoriaMarca>>> = ({ signal }) =>
-    getCategoriaMarca(id, params, requestOptions, signal);
+    getCategoriaMarca(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof getCategoriaMarca>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type GetCategoriaMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof getCategoriaMarca>>>;
-export type GetCategoriaMarcaQueryError = ErrorType<void | ErrorResponse>;
+export type GetCategoriaMarcaQueryError = void | ErrorResponse;
 
 /** @summary Get entity from CategoriasMarca by key */
-export function useGetCategoriaMarca<
+export function injectGetCategoriaMarca<
   TData = Awaited<ReturnType<typeof getCategoriaMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | GetCategoriaMarcaParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCategoriaMarca>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getCategoriaMarca>>,
-          TError,
-          Awaited<ReturnType<typeof getCategoriaMarca>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from CategoriasMarca by key */
-export function useGetCategoriaMarca<
-  TData = Awaited<ReturnType<typeof getCategoriaMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetCategoriaMarcaParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCategoriaMarca>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getCategoriaMarca>>,
-          TError,
-          Awaited<ReturnType<typeof getCategoriaMarca>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from CategoriasMarca by key */
-export function useGetCategoriaMarca<
-  TData = Awaited<ReturnType<typeof getCategoriaMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetCategoriaMarcaParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCategoriaMarca>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from CategoriasMarca by key */
-export function useGetCategoriaMarca<
-  TData = Awaited<ReturnType<typeof getCategoriaMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetCategoriaMarcaParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCategoriaMarca>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetCategoriaMarcaQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: GetCategoriaMarcaParams | (() => GetCategoriaMarcaParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getCategoriaMarca>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getCategoriaMarca>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getGetCategoriaMarcaQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Reemplaza un/a CategoriaMarca existente (todas sus propiedades).
- */
 export const replaceCategoriaMarca = (
   id: number,
-  categoriaMarca: BodyType<CategoriaMarca>,
+  categoriaMarca: CategoriaMarca,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -397,18 +358,18 @@ export const replaceCategoriaMarca = (
 
 export const getReplaceCategoriaMarcaMutationKey = () => ['replaceCategoriaMarca'] as const;
 
-export const getReplaceCategoriaMarcaMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replaceCategoriaMarca>>,
-    TError,
-    ReplaceCategoriaMarcaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getReplaceCategoriaMarcaMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof replaceCategoriaMarca>>,
+      TError,
+      ReplaceCategoriaMarcaMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof replaceCategoriaMarca>>,
   TError,
   ReplaceCategoriaMarcaMutationVariables,
@@ -427,40 +388,37 @@ export const getReplaceCategoriaMarcaMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replaceCategoriaMarca(id, data, requestOptions);
+    return replaceCategoriaMarca(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplaceCategoriaMarcaMutationResult = NonNullable<Awaited<ReturnType<typeof replaceCategoriaMarca>>>;
-export type ReplaceCategoriaMarcaMutationBody = BodyType<CategoriaMarca>;
-export type ReplaceCategoriaMarcaMutationError = ErrorType<ErroresValidacion | void>;
-export type ReplaceCategoriaMarcaMutationVariables = { id: number; data: BodyType<CategoriaMarca> };
+export type ReplaceCategoriaMarcaMutationBody = CategoriaMarca;
+export type ReplaceCategoriaMarcaMutationError = ErroresValidacion | void;
+export type ReplaceCategoriaMarcaMutationVariables = { id: number; data: CategoriaMarca };
 
 /** @summary Reemplaza un/a CategoriaMarca existente (todas sus propiedades). */
-export const useReplaceCategoriaMarca = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replaceCategoriaMarca>>,
-      TError,
-      ReplaceCategoriaMarcaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectReplaceCategoriaMarca = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof replaceCategoriaMarca>>,
+    TError,
+    ReplaceCategoriaMarcaMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof replaceCategoriaMarca>>,
   TError,
   ReplaceCategoriaMarcaMutationVariables,
   TContext
 > => {
-  return useMutation(getReplaceCategoriaMarcaMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const replaceCategoriaMarcaMutationOptions = getReplaceCategoriaMarcaMutationOptions(http, options);
+
+  return injectMutation(() => replaceCategoriaMarcaMutationOptions);
 };
-/**
- * @summary Delete entity from CategoriasMarca
- */
 export const deleteCategoriaMarca = (
   id: number,
   options?: SecondParameter<typeof httpClient>,
@@ -471,18 +429,18 @@ export const deleteCategoriaMarca = (
 
 export const getDeleteCategoriaMarcaMutationKey = () => ['deleteCategoriaMarca'] as const;
 
-export const getDeleteCategoriaMarcaMutationOptions = <
-  TError = ErrorType<void | ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteCategoriaMarca>>,
-    TError,
-    DeleteCategoriaMarcaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getDeleteCategoriaMarcaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof deleteCategoriaMarca>>,
+      TError,
+      DeleteCategoriaMarcaMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof deleteCategoriaMarca>>,
   TError,
   DeleteCategoriaMarcaMutationVariables,
@@ -501,7 +459,7 @@ export const getDeleteCategoriaMarcaMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deleteCategoriaMarca(id, requestOptions);
+    return deleteCategoriaMarca(id, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -509,35 +467,32 @@ export const getDeleteCategoriaMarcaMutationOptions = <
 
 export type DeleteCategoriaMarcaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCategoriaMarca>>>;
 
-export type DeleteCategoriaMarcaMutationError = ErrorType<void | ErrorResponse>;
+export type DeleteCategoriaMarcaMutationError = void | ErrorResponse;
 export type DeleteCategoriaMarcaMutationVariables = { id: number };
 
 /** @summary Delete entity from CategoriasMarca */
-export const useDeleteCategoriaMarca = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteCategoriaMarca>>,
-      TError,
-      DeleteCategoriaMarcaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectDeleteCategoriaMarca = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof deleteCategoriaMarca>>,
+    TError,
+    DeleteCategoriaMarcaMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof deleteCategoriaMarca>>,
   TError,
   DeleteCategoriaMarcaMutationVariables,
   TContext
 > => {
-  return useMutation(getDeleteCategoriaMarcaMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const deleteCategoriaMarcaMutationOptions = getDeleteCategoriaMarcaMutationOptions(http, options);
+
+  return injectMutation(() => deleteCategoriaMarcaMutationOptions);
 };
-/**
- * @summary Update entity in CategoriasMarca
- */
 export const updateCategoriaMarca = (
   id: number,
-  categoriaMarca: BodyType<CategoriaMarca>,
+  categoriaMarca: CategoriaMarca,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -556,17 +511,20 @@ export const updateCategoriaMarca = (
 export const getUpdateCategoriaMarcaMutationKey = () => ['updateCategoriaMarca'] as const;
 
 export const getUpdateCategoriaMarcaMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateCategoriaMarca>>,
-    TError,
-    UpdateCategoriaMarcaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof updateCategoriaMarca>>,
+      TError,
+      UpdateCategoriaMarcaMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof updateCategoriaMarca>>,
   TError,
   UpdateCategoriaMarcaMutationVariables,
@@ -585,43 +543,40 @@ export const getUpdateCategoriaMarcaMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updateCategoriaMarca(id, data, requestOptions);
+    return updateCategoriaMarca(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdateCategoriaMarcaMutationResult = NonNullable<Awaited<ReturnType<typeof updateCategoriaMarca>>>;
-export type UpdateCategoriaMarcaMutationBody = BodyType<CategoriaMarca>;
-export type UpdateCategoriaMarcaMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type UpdateCategoriaMarcaMutationVariables = { id: number; data: BodyType<CategoriaMarca> };
+export type UpdateCategoriaMarcaMutationBody = CategoriaMarca;
+export type UpdateCategoriaMarcaMutationError = ErroresValidacion | void | ErrorResponse;
+export type UpdateCategoriaMarcaMutationVariables = { id: number; data: CategoriaMarca };
 
 /** @summary Update entity in CategoriasMarca */
-export const useUpdateCategoriaMarca = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+export const injectUpdateCategoriaMarca = <
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateCategoriaMarca>>,
-      TError,
-      UpdateCategoriaMarcaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof updateCategoriaMarca>>,
+    TError,
+    UpdateCategoriaMarcaMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof updateCategoriaMarca>>,
   TError,
   UpdateCategoriaMarcaMutationVariables,
   TContext
 > => {
-  return useMutation(getUpdateCategoriaMarcaMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const updateCategoriaMarcaMutationOptions = getUpdateCategoriaMarcaMutationOptions(http, options);
+
+  return injectMutation(() => updateCategoriaMarcaMutationOptions);
 };
-/**
- * @summary Get Marcas from CategoriasMarca
- */
 export const categoriasMarcaListMarcas = (
   id: number,
   params?: CategoriasMarcaListMarcasParams,
@@ -629,7 +584,12 @@ export const categoriasMarcaListMarcas = (
   signal?: AbortSignal,
 ) => {
   return httpClient<MarcaCollectionResponseResponse>(
-    { url: `/simaveh/CategoriasMarca(${id})/Marcas`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/CategoriasMarca(${id})/Marcas`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -640,12 +600,13 @@ export const getCategoriasMarcaListMarcasQueryKey = (id: number, params?: Catego
 
 export const getCategoriasMarcaListMarcasQueryOptions = <
   TData = Awaited<ReturnType<typeof categoriasMarcaListMarcas>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: CategoriasMarcaListMarcasParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof categoriasMarcaListMarcas>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof categoriasMarcaListMarcas>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -654,98 +615,49 @@ export const getCategoriasMarcaListMarcasQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getCategoriasMarcaListMarcasQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof categoriasMarcaListMarcas>>> = ({ signal }) =>
-    categoriasMarcaListMarcas(id, params, requestOptions, signal);
+    categoriasMarcaListMarcas(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof categoriasMarcaListMarcas>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type CategoriasMarcaListMarcasQueryResult = NonNullable<Awaited<ReturnType<typeof categoriasMarcaListMarcas>>>;
-export type CategoriasMarcaListMarcasQueryError = ErrorType<void | ErrorResponse>;
+export type CategoriasMarcaListMarcasQueryError = void | ErrorResponse;
 
 /** @summary Get Marcas from CategoriasMarca */
-export function useCategoriasMarcaListMarcas<
+export function injectCategoriasMarcaListMarcas<
   TData = Awaited<ReturnType<typeof categoriasMarcaListMarcas>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | CategoriasMarcaListMarcasParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof categoriasMarcaListMarcas>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof categoriasMarcaListMarcas>>,
-          TError,
-          Awaited<ReturnType<typeof categoriasMarcaListMarcas>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Marcas from CategoriasMarca */
-export function useCategoriasMarcaListMarcas<
-  TData = Awaited<ReturnType<typeof categoriasMarcaListMarcas>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: CategoriasMarcaListMarcasParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof categoriasMarcaListMarcas>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof categoriasMarcaListMarcas>>,
-          TError,
-          Awaited<ReturnType<typeof categoriasMarcaListMarcas>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Marcas from CategoriasMarca */
-export function useCategoriasMarcaListMarcas<
-  TData = Awaited<ReturnType<typeof categoriasMarcaListMarcas>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: CategoriasMarcaListMarcasParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof categoriasMarcaListMarcas>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Marcas from CategoriasMarca */
-export function useCategoriasMarcaListMarcas<
-  TData = Awaited<ReturnType<typeof categoriasMarcaListMarcas>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: CategoriasMarcaListMarcasParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof categoriasMarcaListMarcas>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getCategoriasMarcaListMarcasQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: CategoriasMarcaListMarcasParams | (() => CategoriasMarcaListMarcasParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof categoriasMarcaListMarcas>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof categoriasMarcaListMarcas>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getCategoriasMarcaListMarcasQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Quita una entidad relacionada de una coleccion de CategoriaMarca.
- */
 export const categoriasMarcaDeleteRef = (
   id: number,
   navigationProperty: 'Marcas',
@@ -761,15 +673,18 @@ export const categoriasMarcaDeleteRef = (
 
 export const getCategoriasMarcaDeleteRefMutationKey = () => ['categoriasMarcaDeleteRef'] as const;
 
-export const getCategoriasMarcaDeleteRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof categoriasMarcaDeleteRef>>,
-    TError,
-    CategoriasMarcaDeleteRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getCategoriasMarcaDeleteRefMutationOptions = <TError = void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof categoriasMarcaDeleteRef>>,
+      TError,
+      CategoriasMarcaDeleteRefMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof categoriasMarcaDeleteRef>>,
   TError,
   CategoriasMarcaDeleteRefMutationVariables,
@@ -788,7 +703,7 @@ export const getCategoriasMarcaDeleteRefMutationOptions = <TError = ErrorType<vo
   > = (props) => {
     const { id, navigationProperty, idRelacionado } = props ?? {};
 
-    return categoriasMarcaDeleteRef(id, navigationProperty, idRelacionado, requestOptions);
+    return categoriasMarcaDeleteRef(id, navigationProperty, idRelacionado, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -796,7 +711,7 @@ export const getCategoriasMarcaDeleteRefMutationOptions = <TError = ErrorType<vo
 
 export type CategoriasMarcaDeleteRefMutationResult = NonNullable<Awaited<ReturnType<typeof categoriasMarcaDeleteRef>>>;
 
-export type CategoriasMarcaDeleteRefMutationError = ErrorType<void>;
+export type CategoriasMarcaDeleteRefMutationError = void;
 export type CategoriasMarcaDeleteRefMutationVariables = {
   id: number;
   navigationProperty: 'Marcas';
@@ -804,32 +719,29 @@ export type CategoriasMarcaDeleteRefMutationVariables = {
 };
 
 /** @summary Quita una entidad relacionada de una coleccion de CategoriaMarca. */
-export const useCategoriasMarcaDeleteRef = <TError = ErrorType<void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof categoriasMarcaDeleteRef>>,
-      TError,
-      CategoriasMarcaDeleteRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectCategoriasMarcaDeleteRef = <TError = void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof categoriasMarcaDeleteRef>>,
+    TError,
+    CategoriasMarcaDeleteRefMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof categoriasMarcaDeleteRef>>,
   TError,
   CategoriasMarcaDeleteRefMutationVariables,
   TContext
 > => {
-  return useMutation(getCategoriasMarcaDeleteRefMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const categoriasMarcaDeleteRefMutationOptions = getCategoriasMarcaDeleteRefMutationOptions(http, options);
+
+  return injectMutation(() => categoriasMarcaDeleteRefMutationOptions);
 };
-/**
- * @summary Agrega una entidad existente a una coleccion de CategoriaMarca.
- */
 export const categoriasMarcaCreateRef = (
   id: number,
   navigationProperty: 'Marcas',
-  referenceCreate: BodyType<ReferenceCreate>,
+  referenceCreate: ReferenceCreate,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -847,15 +759,18 @@ export const categoriasMarcaCreateRef = (
 
 export const getCategoriasMarcaCreateRefMutationKey = () => ['categoriasMarcaCreateRef'] as const;
 
-export const getCategoriasMarcaCreateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof categoriasMarcaCreateRef>>,
-    TError,
-    CategoriasMarcaCreateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getCategoriasMarcaCreateRefMutationOptions = <TError = void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof categoriasMarcaCreateRef>>,
+      TError,
+      CategoriasMarcaCreateRefMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof categoriasMarcaCreateRef>>,
   TError,
   CategoriasMarcaCreateRefMutationVariables,
@@ -874,38 +789,38 @@ export const getCategoriasMarcaCreateRefMutationOptions = <TError = ErrorType<vo
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return categoriasMarcaCreateRef(id, navigationProperty, data, requestOptions);
+    return categoriasMarcaCreateRef(id, navigationProperty, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CategoriasMarcaCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof categoriasMarcaCreateRef>>>;
-export type CategoriasMarcaCreateRefMutationBody = BodyType<ReferenceCreate>;
-export type CategoriasMarcaCreateRefMutationError = ErrorType<void>;
+export type CategoriasMarcaCreateRefMutationBody = ReferenceCreate;
+export type CategoriasMarcaCreateRefMutationError = void;
 export type CategoriasMarcaCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'Marcas';
-  data: BodyType<ReferenceCreate>;
+  data: ReferenceCreate;
 };
 
 /** @summary Agrega una entidad existente a una coleccion de CategoriaMarca. */
-export const useCategoriasMarcaCreateRef = <TError = ErrorType<void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof categoriasMarcaCreateRef>>,
-      TError,
-      CategoriasMarcaCreateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectCategoriasMarcaCreateRef = <TError = void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof categoriasMarcaCreateRef>>,
+    TError,
+    CategoriasMarcaCreateRefMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof categoriasMarcaCreateRef>>,
   TError,
   CategoriasMarcaCreateRefMutationVariables,
   TContext
 > => {
-  return useMutation(getCategoriasMarcaCreateRefMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const categoriasMarcaCreateRefMutationOptions = getCategoriasMarcaCreateRefMutationOptions(http, options);
+
+  return injectMutation(() => categoriasMarcaCreateRefMutationOptions);
 };

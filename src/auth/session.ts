@@ -1,6 +1,6 @@
 /**
  * Token de la sesion, guardado en localStorage con su vencimiento.
- * Lo usan el interceptor de axios (para el header Authorization) y el AuthProvider.
+ * Lo usan el interceptor HTTP (para el header Authorization) y el AuthService.
  */
 
 const CLAVE = 'simaveh.sesion';
@@ -37,7 +37,7 @@ export function borrarSesion() {
 
 let alInvalidar: (() => void) | undefined;
 
-/** Registra quien reacciona cuando la API rechaza el token (lo hace el AuthProvider). */
+/** Registra quien reacciona cuando la API rechaza el token (lo hace el AuthService). */
 export function alInvalidarSesion(callback: (() => void) | undefined) {
   alInvalidar = callback;
 }

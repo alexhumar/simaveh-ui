@@ -14,7 +14,7 @@ Se muestran todas las propiedades simples de la entidad, con un input según su 
 | Entero / decimal | Campo numérico (miles `.`, decimal `,`; el entero no admite decimales) | Mínimo y máximo del contrato. Vacío: `null` si es opcional; "Campo obligatorio." si no.                                         |
 | Booleano         | Interruptor                                                            | —                                                                                                                               |
 | Enum             | Desplegable con los valores legibles                                   | Valor del enum; obligatorio si no es nullable                                                                                   |
-| Fecha y hora     | Selector de fecha y hora (`dd/mm/aaaa hh:mm`)                          | Obligatoria si no es nullable. Se envía en ISO 8601 con la zona horaria local, ej. `2026-11-27T19:00:00-03:00`.                 |
+| Fecha y hora     | Fecha (`dd/mm/aaaa`, con calendario) y hora (`hh:mm`, con lista)       | Obligatoria si no es nullable. Se envía en ISO 8601 con la zona horaria local, ej. `2026-11-27T19:00:00-03:00`.                 |
 
 - Los obligatorios llevan asterisco.
 - La **clave numérica** no se muestra: la asigna la API.

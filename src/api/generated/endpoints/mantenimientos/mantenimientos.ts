@@ -1,21 +1,19 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { HttpClient } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  CreateMutationOptions,
+  CreateMutationResult,
+  CreateQueryOptions,
+  CreateQueryResult,
   MutationFunction,
-  QueryClient,
   QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query';
+} from '@tanstack/angular-query';
 
 import type {
   ErrorResponse,
@@ -36,35 +34,84 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
-import type { ErrorType, BodyType } from '../../../http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
+type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
+type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
 
-/**
- * @summary Get entities from Mantenimientos
- */
+function filterParams(
+  params: object,
+  requiredNullableKeys?: ReadonlySet<string>,
+  preserveRequiredNullables?: false,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValue>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: true,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValueWithNullable>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: boolean | undefined,
+  passthroughKeys: ReadonlySet<string>,
+): Record<string, unknown>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> = new Set(),
+  preserveRequiredNullables = false,
+  passthroughKeys: ReadonlySet<string> = new Set(),
+): Record<string, unknown> {
+  const filteredParams: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
+    if (passthroughKeys.has(key)) {
+      if (value !== undefined) {
+        filteredParams[key] = value;
+      }
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const filtered = value
+        .filter(
+          (item) =>
+            item != null &&
+            (typeof item === 'string' ||
+              typeof item === 'number' ||
+              typeof item === 'boolean' ||
+              (item instanceof Date && !Number.isNaN(item.getTime()))),
+        )
+        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
+      if (filtered.length) {
+        filteredParams[key] = filtered;
+      }
+    } else if (value === null && requiredNullableKeys.has(key)) {
+      // With a paramsSerializer (preserveRequiredNullables) the literal null
+      // is passed through for it to consume; without one, emit an empty
+      // string so the required key still reaches the wire as `?key=`
+      // instead of being silently dropped. See #3712.
+      filteredParams[key] = preserveRequiredNullables ? null : '';
+    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      // useDates produces Date query params; serialize to ISO so they reach
+      // the wire instead of being dropped by the primitive check below. See #3856.
+      filteredParams[key] = value.toISOString();
+    } else if (
+      value != null &&
+      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    ) {
+      filteredParams[key] = value;
+    }
+  }
+  return filteredParams;
+}
 export const listMantenimiento = (
   params?: ListMantenimientoParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
   return httpClient<MantenimientoCollectionResponseResponse>(
-    { url: `/simaveh/Mantenimientos`, method: 'GET', params, signal },
+    { url: `/simaveh/Mantenimientos`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
     options,
   );
 };
@@ -75,11 +122,12 @@ export const getListMantenimientoQueryKey = (params?: ListMantenimientoParams) =
 
 export const getListMantenimientoQueryOptions = <
   TData = Awaited<ReturnType<typeof listMantenimiento>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   params?: ListMantenimientoParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMantenimiento>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listMantenimiento>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -88,96 +136,49 @@ export const getListMantenimientoQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getListMantenimientoQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listMantenimiento>>> = ({ signal }) =>
-    listMantenimiento(params, requestOptions, signal);
+    listMantenimiento(params, http, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof listMantenimiento>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type ListMantenimientoQueryResult = NonNullable<Awaited<ReturnType<typeof listMantenimiento>>>;
-export type ListMantenimientoQueryError = ErrorType<void | ErrorResponse>;
+export type ListMantenimientoQueryError = void | ErrorResponse;
 
 /** @summary Get entities from Mantenimientos */
-export function useListMantenimiento<
+export function injectListMantenimiento<
   TData = Awaited<ReturnType<typeof listMantenimiento>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  params: undefined | ListMantenimientoParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMantenimiento>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listMantenimiento>>,
-          TError,
-          Awaited<ReturnType<typeof listMantenimiento>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from Mantenimientos */
-export function useListMantenimiento<
-  TData = Awaited<ReturnType<typeof listMantenimiento>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListMantenimientoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMantenimiento>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listMantenimiento>>,
-          TError,
-          Awaited<ReturnType<typeof listMantenimiento>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from Mantenimientos */
-export function useListMantenimiento<
-  TData = Awaited<ReturnType<typeof listMantenimiento>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListMantenimientoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMantenimiento>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from Mantenimientos */
-export function useListMantenimiento<
-  TData = Awaited<ReturnType<typeof listMantenimiento>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListMantenimientoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMantenimiento>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListMantenimientoQueryOptions(params, options);
+  params?: ListMantenimientoParams | (() => ListMantenimientoParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listMantenimiento>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listMantenimiento>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getListMantenimientoQueryOptions(http, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Add new entity to Mantenimientos
- */
 export const createMantenimiento = (
-  mantenimiento: BodyType<Mantenimiento>,
+  mantenimiento: Mantenimiento,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -196,17 +197,20 @@ export const createMantenimiento = (
 export const getCreateMantenimientoMutationKey = () => ['createMantenimiento'] as const;
 
 export const getCreateMantenimientoMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createMantenimiento>>,
-    TError,
-    CreateMantenimientoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof createMantenimiento>>,
+      TError,
+      CreateMantenimientoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof createMantenimiento>>,
   TError,
   CreateMantenimientoMutationVariables,
@@ -225,50 +229,55 @@ export const getCreateMantenimientoMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createMantenimiento(data, requestOptions);
+    return createMantenimiento(data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreateMantenimientoMutationResult = NonNullable<Awaited<ReturnType<typeof createMantenimiento>>>;
-export type CreateMantenimientoMutationBody = BodyType<Mantenimiento>;
-export type CreateMantenimientoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type CreateMantenimientoMutationVariables = { data: BodyType<Mantenimiento> };
+export type CreateMantenimientoMutationBody = Mantenimiento;
+export type CreateMantenimientoMutationError = ErroresValidacion | void | ErrorResponse;
+export type CreateMantenimientoMutationVariables = { data: Mantenimiento };
 
 /** @summary Add new entity to Mantenimientos */
-export const useCreateMantenimiento = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+export const injectCreateMantenimiento = <
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createMantenimiento>>,
-      TError,
-      CreateMantenimientoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof createMantenimiento>>,
+    TError,
+    CreateMantenimientoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof createMantenimiento>>,
   TError,
   CreateMantenimientoMutationVariables,
   TContext
 > => {
-  return useMutation(getCreateMantenimientoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const createMantenimientoMutationOptions = getCreateMantenimientoMutationOptions(http, options);
+
+  return injectMutation(() => createMantenimientoMutationOptions);
 };
-/**
- * @summary Get entity from Mantenimientos by key
- */
 export const getMantenimiento = (
   id: number,
   params?: GetMantenimientoParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Mantenimiento>({ url: `/simaveh/Mantenimientos(${id})`, method: 'GET', params, signal }, options);
+  return httpClient<Mantenimiento>(
+    {
+      url: `/simaveh/Mantenimientos(${id})`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
+    options,
+  );
 };
 
 export const getGetMantenimientoQueryKey = (id: number, params?: GetMantenimientoParams) => {
@@ -277,12 +286,13 @@ export const getGetMantenimientoQueryKey = (id: number, params?: GetMantenimient
 
 export const getGetMantenimientoQueryOptions = <
   TData = Awaited<ReturnType<typeof getMantenimiento>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: GetMantenimientoParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMantenimiento>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getMantenimiento>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -291,101 +301,52 @@ export const getGetMantenimientoQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getGetMantenimientoQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getMantenimiento>>> = ({ signal }) =>
-    getMantenimiento(id, params, requestOptions, signal);
+    getMantenimiento(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof getMantenimiento>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type GetMantenimientoQueryResult = NonNullable<Awaited<ReturnType<typeof getMantenimiento>>>;
-export type GetMantenimientoQueryError = ErrorType<void | ErrorResponse>;
+export type GetMantenimientoQueryError = void | ErrorResponse;
 
 /** @summary Get entity from Mantenimientos by key */
-export function useGetMantenimiento<
+export function injectGetMantenimiento<
   TData = Awaited<ReturnType<typeof getMantenimiento>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | GetMantenimientoParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMantenimiento>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getMantenimiento>>,
-          TError,
-          Awaited<ReturnType<typeof getMantenimiento>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from Mantenimientos by key */
-export function useGetMantenimiento<
-  TData = Awaited<ReturnType<typeof getMantenimiento>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetMantenimientoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMantenimiento>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getMantenimiento>>,
-          TError,
-          Awaited<ReturnType<typeof getMantenimiento>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from Mantenimientos by key */
-export function useGetMantenimiento<
-  TData = Awaited<ReturnType<typeof getMantenimiento>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetMantenimientoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMantenimiento>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from Mantenimientos by key */
-export function useGetMantenimiento<
-  TData = Awaited<ReturnType<typeof getMantenimiento>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetMantenimientoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMantenimiento>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetMantenimientoQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: GetMantenimientoParams | (() => GetMantenimientoParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getMantenimiento>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getMantenimiento>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getGetMantenimientoQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Reemplaza un/a Mantenimiento existente (todas sus propiedades).
- */
 export const replaceMantenimiento = (
   id: number,
-  mantenimiento: BodyType<Mantenimiento>,
+  mantenimiento: Mantenimiento,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -403,18 +364,18 @@ export const replaceMantenimiento = (
 
 export const getReplaceMantenimientoMutationKey = () => ['replaceMantenimiento'] as const;
 
-export const getReplaceMantenimientoMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replaceMantenimiento>>,
-    TError,
-    ReplaceMantenimientoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getReplaceMantenimientoMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof replaceMantenimiento>>,
+      TError,
+      ReplaceMantenimientoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof replaceMantenimiento>>,
   TError,
   ReplaceMantenimientoMutationVariables,
@@ -433,58 +394,55 @@ export const getReplaceMantenimientoMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replaceMantenimiento(id, data, requestOptions);
+    return replaceMantenimiento(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplaceMantenimientoMutationResult = NonNullable<Awaited<ReturnType<typeof replaceMantenimiento>>>;
-export type ReplaceMantenimientoMutationBody = BodyType<Mantenimiento>;
-export type ReplaceMantenimientoMutationError = ErrorType<ErroresValidacion | void>;
-export type ReplaceMantenimientoMutationVariables = { id: number; data: BodyType<Mantenimiento> };
+export type ReplaceMantenimientoMutationBody = Mantenimiento;
+export type ReplaceMantenimientoMutationError = ErroresValidacion | void;
+export type ReplaceMantenimientoMutationVariables = { id: number; data: Mantenimiento };
 
 /** @summary Reemplaza un/a Mantenimiento existente (todas sus propiedades). */
-export const useReplaceMantenimiento = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replaceMantenimiento>>,
-      TError,
-      ReplaceMantenimientoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectReplaceMantenimiento = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof replaceMantenimiento>>,
+    TError,
+    ReplaceMantenimientoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof replaceMantenimiento>>,
   TError,
   ReplaceMantenimientoMutationVariables,
   TContext
 > => {
-  return useMutation(getReplaceMantenimientoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const replaceMantenimientoMutationOptions = getReplaceMantenimientoMutationOptions(http, options);
+
+  return injectMutation(() => replaceMantenimientoMutationOptions);
 };
-/**
- * @summary Delete entity from Mantenimientos
- */
 export const deleteMantenimiento = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
   return httpClient<void>({ url: `/simaveh/Mantenimientos(${id})`, method: 'DELETE', signal }, options);
 };
 
 export const getDeleteMantenimientoMutationKey = () => ['deleteMantenimiento'] as const;
 
-export const getDeleteMantenimientoMutationOptions = <
-  TError = ErrorType<void | ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteMantenimiento>>,
-    TError,
-    DeleteMantenimientoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getDeleteMantenimientoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof deleteMantenimiento>>,
+      TError,
+      DeleteMantenimientoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof deleteMantenimiento>>,
   TError,
   DeleteMantenimientoMutationVariables,
@@ -503,7 +461,7 @@ export const getDeleteMantenimientoMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deleteMantenimiento(id, requestOptions);
+    return deleteMantenimiento(id, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -511,35 +469,32 @@ export const getDeleteMantenimientoMutationOptions = <
 
 export type DeleteMantenimientoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMantenimiento>>>;
 
-export type DeleteMantenimientoMutationError = ErrorType<void | ErrorResponse>;
+export type DeleteMantenimientoMutationError = void | ErrorResponse;
 export type DeleteMantenimientoMutationVariables = { id: number };
 
 /** @summary Delete entity from Mantenimientos */
-export const useDeleteMantenimiento = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteMantenimiento>>,
-      TError,
-      DeleteMantenimientoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectDeleteMantenimiento = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof deleteMantenimiento>>,
+    TError,
+    DeleteMantenimientoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof deleteMantenimiento>>,
   TError,
   DeleteMantenimientoMutationVariables,
   TContext
 > => {
-  return useMutation(getDeleteMantenimientoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const deleteMantenimientoMutationOptions = getDeleteMantenimientoMutationOptions(http, options);
+
+  return injectMutation(() => deleteMantenimientoMutationOptions);
 };
-/**
- * @summary Update entity in Mantenimientos
- */
 export const updateMantenimiento = (
   id: number,
-  mantenimiento: BodyType<Mantenimiento>,
+  mantenimiento: Mantenimiento,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -558,17 +513,20 @@ export const updateMantenimiento = (
 export const getUpdateMantenimientoMutationKey = () => ['updateMantenimiento'] as const;
 
 export const getUpdateMantenimientoMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateMantenimiento>>,
-    TError,
-    UpdateMantenimientoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof updateMantenimiento>>,
+      TError,
+      UpdateMantenimientoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof updateMantenimiento>>,
   TError,
   UpdateMantenimientoMutationVariables,
@@ -587,43 +545,40 @@ export const getUpdateMantenimientoMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updateMantenimiento(id, data, requestOptions);
+    return updateMantenimiento(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdateMantenimientoMutationResult = NonNullable<Awaited<ReturnType<typeof updateMantenimiento>>>;
-export type UpdateMantenimientoMutationBody = BodyType<Mantenimiento>;
-export type UpdateMantenimientoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type UpdateMantenimientoMutationVariables = { id: number; data: BodyType<Mantenimiento> };
+export type UpdateMantenimientoMutationBody = Mantenimiento;
+export type UpdateMantenimientoMutationError = ErroresValidacion | void | ErrorResponse;
+export type UpdateMantenimientoMutationVariables = { id: number; data: Mantenimiento };
 
 /** @summary Update entity in Mantenimientos */
-export const useUpdateMantenimiento = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+export const injectUpdateMantenimiento = <
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateMantenimiento>>,
-      TError,
-      UpdateMantenimientoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof updateMantenimiento>>,
+    TError,
+    UpdateMantenimientoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof updateMantenimiento>>,
   TError,
   UpdateMantenimientoMutationVariables,
   TContext
 > => {
-  return useMutation(getUpdateMantenimientoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const updateMantenimientoMutationOptions = getUpdateMantenimientoMutationOptions(http, options);
+
+  return injectMutation(() => updateMantenimientoMutationOptions);
 };
-/**
- * @summary Get MonedaMontoRecambio from Mantenimientos
- */
 export const mantenimientosGetMonedaMontoRecambio = (
   id: number,
   params?: MantenimientosGetMonedaMontoRecambioParams,
@@ -631,7 +586,12 @@ export const mantenimientosGetMonedaMontoRecambio = (
   signal?: AbortSignal,
 ) => {
   return httpClient<Moneda>(
-    { url: `/simaveh/Mantenimientos(${id})/MonedaMontoRecambio`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/Mantenimientos(${id})/MonedaMontoRecambio`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -645,12 +605,15 @@ export const getMantenimientosGetMonedaMontoRecambioQueryKey = (
 
 export const getMantenimientosGetMonedaMontoRecambioQueryOptions = <
   TData = Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: MantenimientosGetMonedaMontoRecambioParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>, TError, TData>>;
+    query?: Partial<
+      CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>, TError, TData>
+    >;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -659,100 +622,55 @@ export const getMantenimientosGetMonedaMontoRecambioQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getMantenimientosGetMonedaMontoRecambioQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>> = ({ signal }) =>
-    mantenimientosGetMonedaMontoRecambio(id, params, requestOptions, signal);
+    mantenimientosGetMonedaMontoRecambio(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type MantenimientosGetMonedaMontoRecambioQueryResult = NonNullable<
   Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>
 >;
-export type MantenimientosGetMonedaMontoRecambioQueryError = ErrorType<void | ErrorResponse>;
+export type MantenimientosGetMonedaMontoRecambioQueryError = void | ErrorResponse;
 
 /** @summary Get MonedaMontoRecambio from Mantenimientos */
-export function useMantenimientosGetMonedaMontoRecambio<
+export function injectMantenimientosGetMonedaMontoRecambio<
   TData = Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | MantenimientosGetMonedaMontoRecambioParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>,
-          TError,
-          Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get MonedaMontoRecambio from Mantenimientos */
-export function useMantenimientosGetMonedaMontoRecambio<
-  TData = Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetMonedaMontoRecambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>,
-          TError,
-          Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get MonedaMontoRecambio from Mantenimientos */
-export function useMantenimientosGetMonedaMontoRecambio<
-  TData = Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetMonedaMontoRecambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get MonedaMontoRecambio from Mantenimientos */
-export function useMantenimientosGetMonedaMontoRecambio<
-  TData = Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetMonedaMontoRecambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getMantenimientosGetMonedaMontoRecambioQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: MantenimientosGetMonedaMontoRecambioParams | (() => MantenimientosGetMonedaMontoRecambioParams | undefined),
+  options?:
+    | {
+        query?: Partial<
+          CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>, TError, TData>
+        >;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<
+          CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>, TError, TData>
+        >;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getMantenimientosGetMonedaMontoRecambioQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Get Recambio from Mantenimientos
- */
 export const mantenimientosGetRecambio = (
   id: number,
   params?: MantenimientosGetRecambioParams,
@@ -760,7 +678,12 @@ export const mantenimientosGetRecambio = (
   signal?: AbortSignal,
 ) => {
   return httpClient<Recambio>(
-    { url: `/simaveh/Mantenimientos(${id})/Recambio`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/Mantenimientos(${id})/Recambio`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -771,12 +694,13 @@ export const getMantenimientosGetRecambioQueryKey = (id: number, params?: Manten
 
 export const getMantenimientosGetRecambioQueryOptions = <
   TData = Awaited<ReturnType<typeof mantenimientosGetRecambio>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: MantenimientosGetRecambioParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetRecambio>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetRecambio>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -785,98 +709,49 @@ export const getMantenimientosGetRecambioQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getMantenimientosGetRecambioQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof mantenimientosGetRecambio>>> = ({ signal }) =>
-    mantenimientosGetRecambio(id, params, requestOptions, signal);
+    mantenimientosGetRecambio(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof mantenimientosGetRecambio>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type MantenimientosGetRecambioQueryResult = NonNullable<Awaited<ReturnType<typeof mantenimientosGetRecambio>>>;
-export type MantenimientosGetRecambioQueryError = ErrorType<void | ErrorResponse>;
+export type MantenimientosGetRecambioQueryError = void | ErrorResponse;
 
 /** @summary Get Recambio from Mantenimientos */
-export function useMantenimientosGetRecambio<
+export function injectMantenimientosGetRecambio<
   TData = Awaited<ReturnType<typeof mantenimientosGetRecambio>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | MantenimientosGetRecambioParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetRecambio>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mantenimientosGetRecambio>>,
-          TError,
-          Awaited<ReturnType<typeof mantenimientosGetRecambio>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Recambio from Mantenimientos */
-export function useMantenimientosGetRecambio<
-  TData = Awaited<ReturnType<typeof mantenimientosGetRecambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetRecambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetRecambio>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mantenimientosGetRecambio>>,
-          TError,
-          Awaited<ReturnType<typeof mantenimientosGetRecambio>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Recambio from Mantenimientos */
-export function useMantenimientosGetRecambio<
-  TData = Awaited<ReturnType<typeof mantenimientosGetRecambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetRecambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetRecambio>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Recambio from Mantenimientos */
-export function useMantenimientosGetRecambio<
-  TData = Awaited<ReturnType<typeof mantenimientosGetRecambio>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetRecambioParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetRecambio>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getMantenimientosGetRecambioQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: MantenimientosGetRecambioParams | (() => MantenimientosGetRecambioParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetRecambio>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetRecambio>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getMantenimientosGetRecambioQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Get Reparador from Mantenimientos
- */
 export const mantenimientosGetReparador = (
   id: number,
   params?: MantenimientosGetReparadorParams,
@@ -884,7 +759,12 @@ export const mantenimientosGetReparador = (
   signal?: AbortSignal,
 ) => {
   return httpClient<Reparador>(
-    { url: `/simaveh/Mantenimientos(${id})/Reparador`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/Mantenimientos(${id})/Reparador`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -895,12 +775,13 @@ export const getMantenimientosGetReparadorQueryKey = (id: number, params?: Mante
 
 export const getMantenimientosGetReparadorQueryOptions = <
   TData = Awaited<ReturnType<typeof mantenimientosGetReparador>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: MantenimientosGetReparadorParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetReparador>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetReparador>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -909,98 +790,49 @@ export const getMantenimientosGetReparadorQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getMantenimientosGetReparadorQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof mantenimientosGetReparador>>> = ({ signal }) =>
-    mantenimientosGetReparador(id, params, requestOptions, signal);
+    mantenimientosGetReparador(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof mantenimientosGetReparador>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type MantenimientosGetReparadorQueryResult = NonNullable<Awaited<ReturnType<typeof mantenimientosGetReparador>>>;
-export type MantenimientosGetReparadorQueryError = ErrorType<void | ErrorResponse>;
+export type MantenimientosGetReparadorQueryError = void | ErrorResponse;
 
 /** @summary Get Reparador from Mantenimientos */
-export function useMantenimientosGetReparador<
+export function injectMantenimientosGetReparador<
   TData = Awaited<ReturnType<typeof mantenimientosGetReparador>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | MantenimientosGetReparadorParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetReparador>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mantenimientosGetReparador>>,
-          TError,
-          Awaited<ReturnType<typeof mantenimientosGetReparador>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Reparador from Mantenimientos */
-export function useMantenimientosGetReparador<
-  TData = Awaited<ReturnType<typeof mantenimientosGetReparador>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetReparadorParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetReparador>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mantenimientosGetReparador>>,
-          TError,
-          Awaited<ReturnType<typeof mantenimientosGetReparador>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Reparador from Mantenimientos */
-export function useMantenimientosGetReparador<
-  TData = Awaited<ReturnType<typeof mantenimientosGetReparador>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetReparadorParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetReparador>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Reparador from Mantenimientos */
-export function useMantenimientosGetReparador<
-  TData = Awaited<ReturnType<typeof mantenimientosGetReparador>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetReparadorParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetReparador>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getMantenimientosGetReparadorQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: MantenimientosGetReparadorParams | (() => MantenimientosGetReparadorParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetReparador>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetReparador>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getMantenimientosGetReparadorQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Get ServicioReparador from Mantenimientos
- */
 export const mantenimientosGetServicioReparador = (
   id: number,
   params?: MantenimientosGetServicioReparadorParams,
@@ -1008,7 +840,12 @@ export const mantenimientosGetServicioReparador = (
   signal?: AbortSignal,
 ) => {
   return httpClient<ServicioReparador>(
-    { url: `/simaveh/Mantenimientos(${id})/ServicioReparador`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/Mantenimientos(${id})/ServicioReparador`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -1022,12 +859,13 @@ export const getMantenimientosGetServicioReparadorQueryKey = (
 
 export const getMantenimientosGetServicioReparadorQueryOptions = <
   TData = Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: MantenimientosGetServicioReparadorParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -1036,104 +874,59 @@ export const getMantenimientosGetServicioReparadorQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getMantenimientosGetServicioReparadorQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>> = ({ signal }) =>
-    mantenimientosGetServicioReparador(id, params, requestOptions, signal);
+    mantenimientosGetServicioReparador(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type MantenimientosGetServicioReparadorQueryResult = NonNullable<
   Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>
 >;
-export type MantenimientosGetServicioReparadorQueryError = ErrorType<void | ErrorResponse>;
+export type MantenimientosGetServicioReparadorQueryError = void | ErrorResponse;
 
 /** @summary Get ServicioReparador from Mantenimientos */
-export function useMantenimientosGetServicioReparador<
+export function injectMantenimientosGetServicioReparador<
   TData = Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | MantenimientosGetServicioReparadorParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>,
-          TError,
-          Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get ServicioReparador from Mantenimientos */
-export function useMantenimientosGetServicioReparador<
-  TData = Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetServicioReparadorParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>,
-          TError,
-          Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get ServicioReparador from Mantenimientos */
-export function useMantenimientosGetServicioReparador<
-  TData = Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetServicioReparadorParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get ServicioReparador from Mantenimientos */
-export function useMantenimientosGetServicioReparador<
-  TData = Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: MantenimientosGetServicioReparadorParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getMantenimientosGetServicioReparadorQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: MantenimientosGetServicioReparadorParams | (() => MantenimientosGetServicioReparadorParams | undefined),
+  options?:
+    | {
+        query?: Partial<
+          CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>, TError, TData>
+        >;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<
+          CreateQueryOptions<Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>, TError, TData>
+        >;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getMantenimientosGetServicioReparadorQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Cambia la entidad relacionada de una navegacion simple de Mantenimiento.
- */
 export const mantenimientosUpdateRef = (
   id: number,
   navigationProperty: 'MonedaMontoRecambio' | 'Recambio' | 'Reparador' | 'ServicioReparador',
-  referenceUpdate: BodyType<ReferenceUpdate>,
+  referenceUpdate: ReferenceUpdate,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -1151,15 +944,18 @@ export const mantenimientosUpdateRef = (
 
 export const getMantenimientosUpdateRefMutationKey = () => ['mantenimientosUpdateRef'] as const;
 
-export const getMantenimientosUpdateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof mantenimientosUpdateRef>>,
-    TError,
-    MantenimientosUpdateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getMantenimientosUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof mantenimientosUpdateRef>>,
+      TError,
+      MantenimientosUpdateRefMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof mantenimientosUpdateRef>>,
   TError,
   MantenimientosUpdateRefMutationVariables,
@@ -1178,38 +974,38 @@ export const getMantenimientosUpdateRefMutationOptions = <TError = ErrorType<voi
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return mantenimientosUpdateRef(id, navigationProperty, data, requestOptions);
+    return mantenimientosUpdateRef(id, navigationProperty, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type MantenimientosUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof mantenimientosUpdateRef>>>;
-export type MantenimientosUpdateRefMutationBody = BodyType<ReferenceUpdate>;
-export type MantenimientosUpdateRefMutationError = ErrorType<void>;
+export type MantenimientosUpdateRefMutationBody = ReferenceUpdate;
+export type MantenimientosUpdateRefMutationError = void;
 export type MantenimientosUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'MonedaMontoRecambio' | 'Recambio' | 'Reparador' | 'ServicioReparador';
-  data: BodyType<ReferenceUpdate>;
+  data: ReferenceUpdate;
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Mantenimiento. */
-export const useMantenimientosUpdateRef = <TError = ErrorType<void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof mantenimientosUpdateRef>>,
-      TError,
-      MantenimientosUpdateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectMantenimientosUpdateRef = <TError = void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof mantenimientosUpdateRef>>,
+    TError,
+    MantenimientosUpdateRefMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof mantenimientosUpdateRef>>,
   TError,
   MantenimientosUpdateRefMutationVariables,
   TContext
 > => {
-  return useMutation(getMantenimientosUpdateRefMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const mantenimientosUpdateRefMutationOptions = getMantenimientosUpdateRefMutationOptions(http, options);
+
+  return injectMutation(() => mantenimientosUpdateRefMutationOptions);
 };

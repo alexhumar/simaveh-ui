@@ -11,8 +11,8 @@ export default defineConfig({
       mode: 'tags-split',
       target: 'src/api/generated/endpoints',
       schemas: 'src/api/generated/model',
-      client: 'react-query',
-      httpClient: 'axios',
+      client: 'angular-query',
+      httpClient: 'angular',
       clean: true,
       formatter: 'prettier',
       override: {
