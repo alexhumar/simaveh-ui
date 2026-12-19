@@ -1,21 +1,19 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { HttpClient } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  CreateMutationOptions,
+  CreateMutationResult,
+  CreateQueryOptions,
+  CreateQueryResult,
   MutationFunction,
-  QueryClient,
   QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query';
+} from '@tanstack/angular-query';
 
 import type {
   ErrorResponse,
@@ -30,35 +28,84 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
-import type { ErrorType, BodyType } from '../../../http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
+type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
+type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
 
-/**
- * @summary Get entities from Localidades
- */
+function filterParams(
+  params: object,
+  requiredNullableKeys?: ReadonlySet<string>,
+  preserveRequiredNullables?: false,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValue>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: true,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValueWithNullable>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: boolean | undefined,
+  passthroughKeys: ReadonlySet<string>,
+): Record<string, unknown>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> = new Set(),
+  preserveRequiredNullables = false,
+  passthroughKeys: ReadonlySet<string> = new Set(),
+): Record<string, unknown> {
+  const filteredParams: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
+    if (passthroughKeys.has(key)) {
+      if (value !== undefined) {
+        filteredParams[key] = value;
+      }
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const filtered = value
+        .filter(
+          (item) =>
+            item != null &&
+            (typeof item === 'string' ||
+              typeof item === 'number' ||
+              typeof item === 'boolean' ||
+              (item instanceof Date && !Number.isNaN(item.getTime()))),
+        )
+        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
+      if (filtered.length) {
+        filteredParams[key] = filtered;
+      }
+    } else if (value === null && requiredNullableKeys.has(key)) {
+      // With a paramsSerializer (preserveRequiredNullables) the literal null
+      // is passed through for it to consume; without one, emit an empty
+      // string so the required key still reaches the wire as `?key=`
+      // instead of being silently dropped. See #3712.
+      filteredParams[key] = preserveRequiredNullables ? null : '';
+    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      // useDates produces Date query params; serialize to ISO so they reach
+      // the wire instead of being dropped by the primitive check below. See #3856.
+      filteredParams[key] = value.toISOString();
+    } else if (
+      value != null &&
+      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    ) {
+      filteredParams[key] = value;
+    }
+  }
+  return filteredParams;
+}
 export const listLocalidad = (
   params?: ListLocalidadParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
   return httpClient<LocalidadCollectionResponseResponse>(
-    { url: `/simaveh/Localidades`, method: 'GET', params, signal },
+    { url: `/simaveh/Localidades`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
     options,
   );
 };
@@ -69,11 +116,12 @@ export const getListLocalidadQueryKey = (params?: ListLocalidadParams) => {
 
 export const getListLocalidadQueryOptions = <
   TData = Awaited<ReturnType<typeof listLocalidad>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   params?: ListLocalidadParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLocalidad>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listLocalidad>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -82,96 +130,46 @@ export const getListLocalidadQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getListLocalidadQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listLocalidad>>> = ({ signal }) =>
-    listLocalidad(params, requestOptions, signal);
+    listLocalidad(params, http, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof listLocalidad>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type ListLocalidadQueryResult = NonNullable<Awaited<ReturnType<typeof listLocalidad>>>;
-export type ListLocalidadQueryError = ErrorType<void | ErrorResponse>;
+export type ListLocalidadQueryError = void | ErrorResponse;
 
 /** @summary Get entities from Localidades */
-export function useListLocalidad<
-  TData = Awaited<ReturnType<typeof listLocalidad>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params: undefined | ListLocalidadParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLocalidad>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listLocalidad>>,
-          TError,
-          Awaited<ReturnType<typeof listLocalidad>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from Localidades */
-export function useListLocalidad<
-  TData = Awaited<ReturnType<typeof listLocalidad>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListLocalidadParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLocalidad>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listLocalidad>>,
-          TError,
-          Awaited<ReturnType<typeof listLocalidad>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from Localidades */
-export function useListLocalidad<
-  TData = Awaited<ReturnType<typeof listLocalidad>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListLocalidadParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLocalidad>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from Localidades */
-export function useListLocalidad<
-  TData = Awaited<ReturnType<typeof listLocalidad>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListLocalidadParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listLocalidad>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListLocalidadQueryOptions(params, options);
+export function injectListLocalidad<TData = Awaited<ReturnType<typeof listLocalidad>>, TError = void | ErrorResponse>(
+  params?: ListLocalidadParams | (() => ListLocalidadParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listLocalidad>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listLocalidad>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getListLocalidadQueryOptions(http, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Add new entity to Localidades
- */
 export const createLocalidad = (
-  localidad: BodyType<Localidad>,
+  localidad: Localidad,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -190,17 +188,20 @@ export const createLocalidad = (
 export const getCreateLocalidadMutationKey = () => ['createLocalidad'] as const;
 
 export const getCreateLocalidadMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createLocalidad>>,
-    TError,
-    CreateLocalidadMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof createLocalidad>>,
+      TError,
+      CreateLocalidadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof createLocalidad>>,
   TError,
   CreateLocalidadMutationVariables,
@@ -218,47 +219,52 @@ export const getCreateLocalidadMutationOptions = <
   ) => {
     const { data } = props ?? {};
 
-    return createLocalidad(data, requestOptions);
+    return createLocalidad(data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreateLocalidadMutationResult = NonNullable<Awaited<ReturnType<typeof createLocalidad>>>;
-export type CreateLocalidadMutationBody = BodyType<Localidad>;
-export type CreateLocalidadMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type CreateLocalidadMutationVariables = { data: BodyType<Localidad> };
+export type CreateLocalidadMutationBody = Localidad;
+export type CreateLocalidadMutationError = ErroresValidacion | void | ErrorResponse;
+export type CreateLocalidadMutationVariables = { data: Localidad };
 
 /** @summary Add new entity to Localidades */
-export const useCreateLocalidad = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createLocalidad>>,
-      TError,
-      CreateLocalidadMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectCreateLocalidad = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof createLocalidad>>,
+    TError,
+    CreateLocalidadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof createLocalidad>>,
   TError,
   CreateLocalidadMutationVariables,
   TContext
 > => {
-  return useMutation(getCreateLocalidadMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const createLocalidadMutationOptions = getCreateLocalidadMutationOptions(http, options);
+
+  return injectMutation(() => createLocalidadMutationOptions);
 };
-/**
- * @summary Get entity from Localidades by key
- */
 export const getLocalidad = (
   id: number,
   params?: GetLocalidadParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Localidad>({ url: `/simaveh/Localidades(${id})`, method: 'GET', params, signal }, options);
+  return httpClient<Localidad>(
+    {
+      url: `/simaveh/Localidades(${id})`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
+    options,
+  );
 };
 
 export const getGetLocalidadQueryKey = (id: number, params?: GetLocalidadParams) => {
@@ -267,12 +273,13 @@ export const getGetLocalidadQueryKey = (id: number, params?: GetLocalidadParams)
 
 export const getGetLocalidadQueryOptions = <
   TData = Awaited<ReturnType<typeof getLocalidad>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: GetLocalidadParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocalidad>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getLocalidad>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -281,101 +288,49 @@ export const getGetLocalidadQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getGetLocalidadQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalidad>>> = ({ signal }) =>
-    getLocalidad(id, params, requestOptions, signal);
+    getLocalidad(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof getLocalidad>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type GetLocalidadQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalidad>>>;
-export type GetLocalidadQueryError = ErrorType<void | ErrorResponse>;
+export type GetLocalidadQueryError = void | ErrorResponse;
 
 /** @summary Get entity from Localidades by key */
-export function useGetLocalidad<
-  TData = Awaited<ReturnType<typeof getLocalidad>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params: undefined | GetLocalidadParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocalidad>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getLocalidad>>,
-          TError,
-          Awaited<ReturnType<typeof getLocalidad>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from Localidades by key */
-export function useGetLocalidad<
-  TData = Awaited<ReturnType<typeof getLocalidad>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetLocalidadParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocalidad>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getLocalidad>>,
-          TError,
-          Awaited<ReturnType<typeof getLocalidad>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from Localidades by key */
-export function useGetLocalidad<
-  TData = Awaited<ReturnType<typeof getLocalidad>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetLocalidadParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocalidad>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from Localidades by key */
-export function useGetLocalidad<
-  TData = Awaited<ReturnType<typeof getLocalidad>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetLocalidadParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLocalidad>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetLocalidadQueryOptions(id, params, options);
+export function injectGetLocalidad<TData = Awaited<ReturnType<typeof getLocalidad>>, TError = void | ErrorResponse>(
+  id: number | (() => number),
+  params?: GetLocalidadParams | (() => GetLocalidadParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getLocalidad>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getLocalidad>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getGetLocalidadQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Reemplaza un/a Localidad existente (todas sus propiedades).
- */
 export const replaceLocalidad = (
   id: number,
-  localidad: BodyType<Localidad>,
+  localidad: Localidad,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -393,18 +348,18 @@ export const replaceLocalidad = (
 
 export const getReplaceLocalidadMutationKey = () => ['replaceLocalidad'] as const;
 
-export const getReplaceLocalidadMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replaceLocalidad>>,
-    TError,
-    ReplaceLocalidadMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getReplaceLocalidadMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof replaceLocalidad>>,
+      TError,
+      ReplaceLocalidadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof replaceLocalidad>>,
   TError,
   ReplaceLocalidadMutationVariables,
@@ -423,58 +378,55 @@ export const getReplaceLocalidadMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replaceLocalidad(id, data, requestOptions);
+    return replaceLocalidad(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplaceLocalidadMutationResult = NonNullable<Awaited<ReturnType<typeof replaceLocalidad>>>;
-export type ReplaceLocalidadMutationBody = BodyType<Localidad>;
-export type ReplaceLocalidadMutationError = ErrorType<ErroresValidacion | void>;
-export type ReplaceLocalidadMutationVariables = { id: number; data: BodyType<Localidad> };
+export type ReplaceLocalidadMutationBody = Localidad;
+export type ReplaceLocalidadMutationError = ErroresValidacion | void;
+export type ReplaceLocalidadMutationVariables = { id: number; data: Localidad };
 
 /** @summary Reemplaza un/a Localidad existente (todas sus propiedades). */
-export const useReplaceLocalidad = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replaceLocalidad>>,
-      TError,
-      ReplaceLocalidadMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectReplaceLocalidad = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof replaceLocalidad>>,
+    TError,
+    ReplaceLocalidadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof replaceLocalidad>>,
   TError,
   ReplaceLocalidadMutationVariables,
   TContext
 > => {
-  return useMutation(getReplaceLocalidadMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const replaceLocalidadMutationOptions = getReplaceLocalidadMutationOptions(http, options);
+
+  return injectMutation(() => replaceLocalidadMutationOptions);
 };
-/**
- * @summary Delete entity from Localidades
- */
 export const deleteLocalidad = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
   return httpClient<void>({ url: `/simaveh/Localidades(${id})`, method: 'DELETE', signal }, options);
 };
 
 export const getDeleteLocalidadMutationKey = () => ['deleteLocalidad'] as const;
 
-export const getDeleteLocalidadMutationOptions = <
-  TError = ErrorType<void | ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteLocalidad>>,
-    TError,
-    DeleteLocalidadMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getDeleteLocalidadMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof deleteLocalidad>>,
+      TError,
+      DeleteLocalidadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof deleteLocalidad>>,
   TError,
   DeleteLocalidadMutationVariables,
@@ -492,7 +444,7 @@ export const getDeleteLocalidadMutationOptions = <
   ) => {
     const { id } = props ?? {};
 
-    return deleteLocalidad(id, requestOptions);
+    return deleteLocalidad(id, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -500,35 +452,32 @@ export const getDeleteLocalidadMutationOptions = <
 
 export type DeleteLocalidadMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLocalidad>>>;
 
-export type DeleteLocalidadMutationError = ErrorType<void | ErrorResponse>;
+export type DeleteLocalidadMutationError = void | ErrorResponse;
 export type DeleteLocalidadMutationVariables = { id: number };
 
 /** @summary Delete entity from Localidades */
-export const useDeleteLocalidad = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteLocalidad>>,
-      TError,
-      DeleteLocalidadMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectDeleteLocalidad = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof deleteLocalidad>>,
+    TError,
+    DeleteLocalidadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof deleteLocalidad>>,
   TError,
   DeleteLocalidadMutationVariables,
   TContext
 > => {
-  return useMutation(getDeleteLocalidadMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const deleteLocalidadMutationOptions = getDeleteLocalidadMutationOptions(http, options);
+
+  return injectMutation(() => deleteLocalidadMutationOptions);
 };
-/**
- * @summary Update entity in Localidades
- */
 export const updateLocalidad = (
   id: number,
-  localidad: BodyType<Localidad>,
+  localidad: Localidad,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -547,17 +496,20 @@ export const updateLocalidad = (
 export const getUpdateLocalidadMutationKey = () => ['updateLocalidad'] as const;
 
 export const getUpdateLocalidadMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateLocalidad>>,
-    TError,
-    UpdateLocalidadMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof updateLocalidad>>,
+      TError,
+      UpdateLocalidadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof updateLocalidad>>,
   TError,
   UpdateLocalidadMutationVariables,
@@ -575,47 +527,52 @@ export const getUpdateLocalidadMutationOptions = <
   ) => {
     const { id, data } = props ?? {};
 
-    return updateLocalidad(id, data, requestOptions);
+    return updateLocalidad(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdateLocalidadMutationResult = NonNullable<Awaited<ReturnType<typeof updateLocalidad>>>;
-export type UpdateLocalidadMutationBody = BodyType<Localidad>;
-export type UpdateLocalidadMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type UpdateLocalidadMutationVariables = { id: number; data: BodyType<Localidad> };
+export type UpdateLocalidadMutationBody = Localidad;
+export type UpdateLocalidadMutationError = ErroresValidacion | void | ErrorResponse;
+export type UpdateLocalidadMutationVariables = { id: number; data: Localidad };
 
 /** @summary Update entity in Localidades */
-export const useUpdateLocalidad = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateLocalidad>>,
-      TError,
-      UpdateLocalidadMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectUpdateLocalidad = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof updateLocalidad>>,
+    TError,
+    UpdateLocalidadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof updateLocalidad>>,
   TError,
   UpdateLocalidadMutationVariables,
   TContext
 > => {
-  return useMutation(getUpdateLocalidadMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const updateLocalidadMutationOptions = getUpdateLocalidadMutationOptions(http, options);
+
+  return injectMutation(() => updateLocalidadMutationOptions);
 };
-/**
- * @summary Get Partido from Localidades
- */
 export const localidadesGetPartido = (
   id: number,
   params?: LocalidadesGetPartidoParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Partido>({ url: `/simaveh/Localidades(${id})/Partido`, method: 'GET', params, signal }, options);
+  return httpClient<Partido>(
+    {
+      url: `/simaveh/Localidades(${id})/Partido`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
+    options,
+  );
 };
 
 export const getLocalidadesGetPartidoQueryKey = (id: number, params?: LocalidadesGetPartidoParams) => {
@@ -624,12 +581,13 @@ export const getLocalidadesGetPartidoQueryKey = (id: number, params?: Localidade
 
 export const getLocalidadesGetPartidoQueryOptions = <
   TData = Awaited<ReturnType<typeof localidadesGetPartido>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: LocalidadesGetPartidoParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof localidadesGetPartido>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof localidadesGetPartido>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -638,102 +596,53 @@ export const getLocalidadesGetPartidoQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getLocalidadesGetPartidoQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof localidadesGetPartido>>> = ({ signal }) =>
-    localidadesGetPartido(id, params, requestOptions, signal);
+    localidadesGetPartido(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof localidadesGetPartido>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type LocalidadesGetPartidoQueryResult = NonNullable<Awaited<ReturnType<typeof localidadesGetPartido>>>;
-export type LocalidadesGetPartidoQueryError = ErrorType<void | ErrorResponse>;
+export type LocalidadesGetPartidoQueryError = void | ErrorResponse;
 
 /** @summary Get Partido from Localidades */
-export function useLocalidadesGetPartido<
+export function injectLocalidadesGetPartido<
   TData = Awaited<ReturnType<typeof localidadesGetPartido>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | LocalidadesGetPartidoParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof localidadesGetPartido>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof localidadesGetPartido>>,
-          TError,
-          Awaited<ReturnType<typeof localidadesGetPartido>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Partido from Localidades */
-export function useLocalidadesGetPartido<
-  TData = Awaited<ReturnType<typeof localidadesGetPartido>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: LocalidadesGetPartidoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof localidadesGetPartido>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof localidadesGetPartido>>,
-          TError,
-          Awaited<ReturnType<typeof localidadesGetPartido>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Partido from Localidades */
-export function useLocalidadesGetPartido<
-  TData = Awaited<ReturnType<typeof localidadesGetPartido>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: LocalidadesGetPartidoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof localidadesGetPartido>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Partido from Localidades */
-export function useLocalidadesGetPartido<
-  TData = Awaited<ReturnType<typeof localidadesGetPartido>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: LocalidadesGetPartidoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof localidadesGetPartido>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getLocalidadesGetPartidoQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: LocalidadesGetPartidoParams | (() => LocalidadesGetPartidoParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof localidadesGetPartido>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof localidadesGetPartido>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getLocalidadesGetPartidoQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Cambia la entidad relacionada de una navegacion simple de Localidad.
- */
 export const localidadesUpdateRef = (
   id: number,
   navigationProperty: 'Partido',
-  referenceUpdate: BodyType<ReferenceUpdate>,
+  referenceUpdate: ReferenceUpdate,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -751,15 +660,18 @@ export const localidadesUpdateRef = (
 
 export const getLocalidadesUpdateRefMutationKey = () => ['localidadesUpdateRef'] as const;
 
-export const getLocalidadesUpdateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof localidadesUpdateRef>>,
-    TError,
-    LocalidadesUpdateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getLocalidadesUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof localidadesUpdateRef>>,
+      TError,
+      LocalidadesUpdateRefMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof localidadesUpdateRef>>,
   TError,
   LocalidadesUpdateRefMutationVariables,
@@ -778,38 +690,38 @@ export const getLocalidadesUpdateRefMutationOptions = <TError = ErrorType<void>,
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return localidadesUpdateRef(id, navigationProperty, data, requestOptions);
+    return localidadesUpdateRef(id, navigationProperty, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type LocalidadesUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof localidadesUpdateRef>>>;
-export type LocalidadesUpdateRefMutationBody = BodyType<ReferenceUpdate>;
-export type LocalidadesUpdateRefMutationError = ErrorType<void>;
+export type LocalidadesUpdateRefMutationBody = ReferenceUpdate;
+export type LocalidadesUpdateRefMutationError = void;
 export type LocalidadesUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'Partido';
-  data: BodyType<ReferenceUpdate>;
+  data: ReferenceUpdate;
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Localidad. */
-export const useLocalidadesUpdateRef = <TError = ErrorType<void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof localidadesUpdateRef>>,
-      TError,
-      LocalidadesUpdateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectLocalidadesUpdateRef = <TError = void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof localidadesUpdateRef>>,
+    TError,
+    LocalidadesUpdateRefMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof localidadesUpdateRef>>,
   TError,
   LocalidadesUpdateRefMutationVariables,
   TContext
 > => {
-  return useMutation(getLocalidadesUpdateRefMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const localidadesUpdateRefMutationOptions = getLocalidadesUpdateRefMutationOptions(http, options);
+
+  return injectMutation(() => localidadesUpdateRefMutationOptions);
 };

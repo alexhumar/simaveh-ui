@@ -1,0 +1,15 @@
+@if (lista.error(); as error) {
+  <app-api-error-alert [error]="error" [title]="'No se pudo cargar ' + definition().plural.toLowerCase()" />
+} @else {
+  <a [routerLink]="ruta()" class="enlace">
+    <mat-card class="tarjeta">
+      <span class="icono">
+        <tabler-icon [icon]="icono()" [size]="24" [stroke]="1.6" aria-hidden="true" />
+      </span>
+      <div>
+        <div class="tenue texto-chico">{{ definition().plural }}</div>
+        <div class="total">{{ lista.data()?.['@odata.count'] ?? '—' }}</div>
+      </div>
+    </mat-card>
+  </a>
+}

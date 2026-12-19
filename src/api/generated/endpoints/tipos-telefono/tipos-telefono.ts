@@ -1,21 +1,19 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { HttpClient } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  CreateMutationOptions,
+  CreateMutationResult,
+  CreateQueryOptions,
+  CreateQueryResult,
   MutationFunction,
-  QueryClient,
   QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query';
+} from '@tanstack/angular-query';
 
 import type {
   ErrorResponse,
@@ -27,35 +25,84 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
-import type { ErrorType, BodyType } from '../../../http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
+type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
+type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
 
-/**
- * @summary Get entities from TiposTelefono
- */
+function filterParams(
+  params: object,
+  requiredNullableKeys?: ReadonlySet<string>,
+  preserveRequiredNullables?: false,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValue>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: true,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValueWithNullable>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: boolean | undefined,
+  passthroughKeys: ReadonlySet<string>,
+): Record<string, unknown>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> = new Set(),
+  preserveRequiredNullables = false,
+  passthroughKeys: ReadonlySet<string> = new Set(),
+): Record<string, unknown> {
+  const filteredParams: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
+    if (passthroughKeys.has(key)) {
+      if (value !== undefined) {
+        filteredParams[key] = value;
+      }
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const filtered = value
+        .filter(
+          (item) =>
+            item != null &&
+            (typeof item === 'string' ||
+              typeof item === 'number' ||
+              typeof item === 'boolean' ||
+              (item instanceof Date && !Number.isNaN(item.getTime()))),
+        )
+        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
+      if (filtered.length) {
+        filteredParams[key] = filtered;
+      }
+    } else if (value === null && requiredNullableKeys.has(key)) {
+      // With a paramsSerializer (preserveRequiredNullables) the literal null
+      // is passed through for it to consume; without one, emit an empty
+      // string so the required key still reaches the wire as `?key=`
+      // instead of being silently dropped. See #3712.
+      filteredParams[key] = preserveRequiredNullables ? null : '';
+    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      // useDates produces Date query params; serialize to ISO so they reach
+      // the wire instead of being dropped by the primitive check below. See #3856.
+      filteredParams[key] = value.toISOString();
+    } else if (
+      value != null &&
+      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    ) {
+      filteredParams[key] = value;
+    }
+  }
+  return filteredParams;
+}
 export const listTipoTelefono = (
   params?: ListTipoTelefonoParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
   return httpClient<TipoTelefonoCollectionResponseResponse>(
-    { url: `/simaveh/TiposTelefono`, method: 'GET', params, signal },
+    { url: `/simaveh/TiposTelefono`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
     options,
   );
 };
@@ -66,11 +113,12 @@ export const getListTipoTelefonoQueryKey = (params?: ListTipoTelefonoParams) => 
 
 export const getListTipoTelefonoQueryOptions = <
   TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   params?: ListTipoTelefonoParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoTelefono>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTipoTelefono>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -79,96 +127,49 @@ export const getListTipoTelefonoQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getListTipoTelefonoQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listTipoTelefono>>> = ({ signal }) =>
-    listTipoTelefono(params, requestOptions, signal);
+    listTipoTelefono(params, http, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof listTipoTelefono>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type ListTipoTelefonoQueryResult = NonNullable<Awaited<ReturnType<typeof listTipoTelefono>>>;
-export type ListTipoTelefonoQueryError = ErrorType<void | ErrorResponse>;
+export type ListTipoTelefonoQueryError = void | ErrorResponse;
 
 /** @summary Get entities from TiposTelefono */
-export function useListTipoTelefono<
+export function injectListTipoTelefono<
   TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  params: undefined | ListTipoTelefonoParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoTelefono>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listTipoTelefono>>,
-          TError,
-          Awaited<ReturnType<typeof listTipoTelefono>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from TiposTelefono */
-export function useListTipoTelefono<
-  TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListTipoTelefonoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoTelefono>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listTipoTelefono>>,
-          TError,
-          Awaited<ReturnType<typeof listTipoTelefono>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from TiposTelefono */
-export function useListTipoTelefono<
-  TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListTipoTelefonoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoTelefono>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from TiposTelefono */
-export function useListTipoTelefono<
-  TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListTipoTelefonoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTipoTelefono>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListTipoTelefonoQueryOptions(params, options);
+  params?: ListTipoTelefonoParams | (() => ListTipoTelefonoParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTipoTelefono>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listTipoTelefono>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getListTipoTelefonoQueryOptions(http, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Add new entity to TiposTelefono
- */
 export const createTipoTelefono = (
-  tipoTelefono: BodyType<TipoTelefono>,
+  tipoTelefono: TipoTelefono,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -187,17 +188,20 @@ export const createTipoTelefono = (
 export const getCreateTipoTelefonoMutationKey = () => ['createTipoTelefono'] as const;
 
 export const getCreateTipoTelefonoMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createTipoTelefono>>,
-    TError,
-    CreateTipoTelefonoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof createTipoTelefono>>,
+      TError,
+      CreateTipoTelefonoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof createTipoTelefono>>,
   TError,
   CreateTipoTelefonoMutationVariables,
@@ -216,47 +220,55 @@ export const getCreateTipoTelefonoMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createTipoTelefono(data, requestOptions);
+    return createTipoTelefono(data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreateTipoTelefonoMutationResult = NonNullable<Awaited<ReturnType<typeof createTipoTelefono>>>;
-export type CreateTipoTelefonoMutationBody = BodyType<TipoTelefono>;
-export type CreateTipoTelefonoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type CreateTipoTelefonoMutationVariables = { data: BodyType<TipoTelefono> };
+export type CreateTipoTelefonoMutationBody = TipoTelefono;
+export type CreateTipoTelefonoMutationError = ErroresValidacion | void | ErrorResponse;
+export type CreateTipoTelefonoMutationVariables = { data: TipoTelefono };
 
 /** @summary Add new entity to TiposTelefono */
-export const useCreateTipoTelefono = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createTipoTelefono>>,
-      TError,
-      CreateTipoTelefonoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectCreateTipoTelefono = <
+  TError = ErroresValidacion | void | ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof createTipoTelefono>>,
+    TError,
+    CreateTipoTelefonoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof createTipoTelefono>>,
   TError,
   CreateTipoTelefonoMutationVariables,
   TContext
 > => {
-  return useMutation(getCreateTipoTelefonoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const createTipoTelefonoMutationOptions = getCreateTipoTelefonoMutationOptions(http, options);
+
+  return injectMutation(() => createTipoTelefonoMutationOptions);
 };
-/**
- * @summary Get entity from TiposTelefono by key
- */
 export const getTipoTelefono = (
   id: number,
   params?: GetTipoTelefonoParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<TipoTelefono>({ url: `/simaveh/TiposTelefono(${id})`, method: 'GET', params, signal }, options);
+  return httpClient<TipoTelefono>(
+    {
+      url: `/simaveh/TiposTelefono(${id})`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
+    options,
+  );
 };
 
 export const getGetTipoTelefonoQueryKey = (id: number, params?: GetTipoTelefonoParams) => {
@@ -265,12 +277,13 @@ export const getGetTipoTelefonoQueryKey = (id: number, params?: GetTipoTelefonoP
 
 export const getGetTipoTelefonoQueryOptions = <
   TData = Awaited<ReturnType<typeof getTipoTelefono>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: GetTipoTelefonoParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoTelefono>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTipoTelefono>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -279,101 +292,52 @@ export const getGetTipoTelefonoQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getGetTipoTelefonoQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getTipoTelefono>>> = ({ signal }) =>
-    getTipoTelefono(id, params, requestOptions, signal);
+    getTipoTelefono(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof getTipoTelefono>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type GetTipoTelefonoQueryResult = NonNullable<Awaited<ReturnType<typeof getTipoTelefono>>>;
-export type GetTipoTelefonoQueryError = ErrorType<void | ErrorResponse>;
+export type GetTipoTelefonoQueryError = void | ErrorResponse;
 
 /** @summary Get entity from TiposTelefono by key */
-export function useGetTipoTelefono<
+export function injectGetTipoTelefono<
   TData = Awaited<ReturnType<typeof getTipoTelefono>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | GetTipoTelefonoParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoTelefono>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getTipoTelefono>>,
-          TError,
-          Awaited<ReturnType<typeof getTipoTelefono>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from TiposTelefono by key */
-export function useGetTipoTelefono<
-  TData = Awaited<ReturnType<typeof getTipoTelefono>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetTipoTelefonoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoTelefono>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getTipoTelefono>>,
-          TError,
-          Awaited<ReturnType<typeof getTipoTelefono>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from TiposTelefono by key */
-export function useGetTipoTelefono<
-  TData = Awaited<ReturnType<typeof getTipoTelefono>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetTipoTelefonoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoTelefono>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from TiposTelefono by key */
-export function useGetTipoTelefono<
-  TData = Awaited<ReturnType<typeof getTipoTelefono>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetTipoTelefonoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTipoTelefono>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetTipoTelefonoQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: GetTipoTelefonoParams | (() => GetTipoTelefonoParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTipoTelefono>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getTipoTelefono>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getGetTipoTelefonoQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Reemplaza un/a TipoTelefono existente (todas sus propiedades).
- */
 export const replaceTipoTelefono = (
   id: number,
-  tipoTelefono: BodyType<TipoTelefono>,
+  tipoTelefono: TipoTelefono,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -391,18 +355,18 @@ export const replaceTipoTelefono = (
 
 export const getReplaceTipoTelefonoMutationKey = () => ['replaceTipoTelefono'] as const;
 
-export const getReplaceTipoTelefonoMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replaceTipoTelefono>>,
-    TError,
-    ReplaceTipoTelefonoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getReplaceTipoTelefonoMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof replaceTipoTelefono>>,
+      TError,
+      ReplaceTipoTelefonoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof replaceTipoTelefono>>,
   TError,
   ReplaceTipoTelefonoMutationVariables,
@@ -421,58 +385,55 @@ export const getReplaceTipoTelefonoMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replaceTipoTelefono(id, data, requestOptions);
+    return replaceTipoTelefono(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplaceTipoTelefonoMutationResult = NonNullable<Awaited<ReturnType<typeof replaceTipoTelefono>>>;
-export type ReplaceTipoTelefonoMutationBody = BodyType<TipoTelefono>;
-export type ReplaceTipoTelefonoMutationError = ErrorType<ErroresValidacion | void>;
-export type ReplaceTipoTelefonoMutationVariables = { id: number; data: BodyType<TipoTelefono> };
+export type ReplaceTipoTelefonoMutationBody = TipoTelefono;
+export type ReplaceTipoTelefonoMutationError = ErroresValidacion | void;
+export type ReplaceTipoTelefonoMutationVariables = { id: number; data: TipoTelefono };
 
 /** @summary Reemplaza un/a TipoTelefono existente (todas sus propiedades). */
-export const useReplaceTipoTelefono = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replaceTipoTelefono>>,
-      TError,
-      ReplaceTipoTelefonoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectReplaceTipoTelefono = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof replaceTipoTelefono>>,
+    TError,
+    ReplaceTipoTelefonoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof replaceTipoTelefono>>,
   TError,
   ReplaceTipoTelefonoMutationVariables,
   TContext
 > => {
-  return useMutation(getReplaceTipoTelefonoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const replaceTipoTelefonoMutationOptions = getReplaceTipoTelefonoMutationOptions(http, options);
+
+  return injectMutation(() => replaceTipoTelefonoMutationOptions);
 };
-/**
- * @summary Delete entity from TiposTelefono
- */
 export const deleteTipoTelefono = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
   return httpClient<void>({ url: `/simaveh/TiposTelefono(${id})`, method: 'DELETE', signal }, options);
 };
 
 export const getDeleteTipoTelefonoMutationKey = () => ['deleteTipoTelefono'] as const;
 
-export const getDeleteTipoTelefonoMutationOptions = <
-  TError = ErrorType<void | ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteTipoTelefono>>,
-    TError,
-    DeleteTipoTelefonoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getDeleteTipoTelefonoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof deleteTipoTelefono>>,
+      TError,
+      DeleteTipoTelefonoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof deleteTipoTelefono>>,
   TError,
   DeleteTipoTelefonoMutationVariables,
@@ -491,7 +452,7 @@ export const getDeleteTipoTelefonoMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deleteTipoTelefono(id, requestOptions);
+    return deleteTipoTelefono(id, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -499,35 +460,32 @@ export const getDeleteTipoTelefonoMutationOptions = <
 
 export type DeleteTipoTelefonoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTipoTelefono>>>;
 
-export type DeleteTipoTelefonoMutationError = ErrorType<void | ErrorResponse>;
+export type DeleteTipoTelefonoMutationError = void | ErrorResponse;
 export type DeleteTipoTelefonoMutationVariables = { id: number };
 
 /** @summary Delete entity from TiposTelefono */
-export const useDeleteTipoTelefono = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteTipoTelefono>>,
-      TError,
-      DeleteTipoTelefonoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectDeleteTipoTelefono = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof deleteTipoTelefono>>,
+    TError,
+    DeleteTipoTelefonoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof deleteTipoTelefono>>,
   TError,
   DeleteTipoTelefonoMutationVariables,
   TContext
 > => {
-  return useMutation(getDeleteTipoTelefonoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const deleteTipoTelefonoMutationOptions = getDeleteTipoTelefonoMutationOptions(http, options);
+
+  return injectMutation(() => deleteTipoTelefonoMutationOptions);
 };
-/**
- * @summary Update entity in TiposTelefono
- */
 export const updateTipoTelefono = (
   id: number,
-  tipoTelefono: BodyType<TipoTelefono>,
+  tipoTelefono: TipoTelefono,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -546,17 +504,20 @@ export const updateTipoTelefono = (
 export const getUpdateTipoTelefonoMutationKey = () => ['updateTipoTelefono'] as const;
 
 export const getUpdateTipoTelefonoMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateTipoTelefono>>,
-    TError,
-    UpdateTipoTelefonoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof updateTipoTelefono>>,
+      TError,
+      UpdateTipoTelefonoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof updateTipoTelefono>>,
   TError,
   UpdateTipoTelefonoMutationVariables,
@@ -575,34 +536,37 @@ export const getUpdateTipoTelefonoMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updateTipoTelefono(id, data, requestOptions);
+    return updateTipoTelefono(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdateTipoTelefonoMutationResult = NonNullable<Awaited<ReturnType<typeof updateTipoTelefono>>>;
-export type UpdateTipoTelefonoMutationBody = BodyType<TipoTelefono>;
-export type UpdateTipoTelefonoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type UpdateTipoTelefonoMutationVariables = { id: number; data: BodyType<TipoTelefono> };
+export type UpdateTipoTelefonoMutationBody = TipoTelefono;
+export type UpdateTipoTelefonoMutationError = ErroresValidacion | void | ErrorResponse;
+export type UpdateTipoTelefonoMutationVariables = { id: number; data: TipoTelefono };
 
 /** @summary Update entity in TiposTelefono */
-export const useUpdateTipoTelefono = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateTipoTelefono>>,
-      TError,
-      UpdateTipoTelefonoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectUpdateTipoTelefono = <
+  TError = ErroresValidacion | void | ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof updateTipoTelefono>>,
+    TError,
+    UpdateTipoTelefonoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof updateTipoTelefono>>,
   TError,
   UpdateTipoTelefonoMutationVariables,
   TContext
 > => {
-  return useMutation(getUpdateTipoTelefonoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const updateTipoTelefonoMutationOptions = getUpdateTipoTelefonoMutationOptions(http, options);
+
+  return injectMutation(() => updateTipoTelefonoMutationOptions);
 };

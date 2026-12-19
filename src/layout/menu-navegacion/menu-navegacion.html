@@ -1,0 +1,42 @@
+<ng-template #enlace let-e>
+  <a
+    mat-list-item
+    [routerLink]="e.to"
+    routerLinkActive
+    #activo="routerLinkActive"
+    [routerLinkActiveOptions]="e.exacto ? EXACTO : SUBRUTAS"
+    [activated]="activo.isActive"
+    (click)="navegar.emit()"
+  >
+    @if (e.icono) {
+      <tabler-icon matListItemIcon [icon]="e.icono" [size]="20" aria-hidden="true" />
+    }
+    <span matListItemTitle>{{ e.label }}</span>
+  </a>
+</ng-template>
+
+<mat-nav-list>
+  <ng-container *ngTemplateOutlet="enlace; context: { $implicit: inicio }" />
+  @if (permisos().esAdmin) {
+    <mat-accordion multi displayMode="flat">
+      @for (g of grupos; track g.label) {
+        <mat-expansion-panel class="mat-elevation-z0" [expanded]="g.label === grupoActual">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <tabler-icon [icon]="g.icono" [size]="20" aria-hidden="true" />
+              {{ g.label }}
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          @for (e of g.enlaces; track e.to) {
+            <ng-container *ngTemplateOutlet="enlace; context: { $implicit: e }" />
+          }
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+  } @else {
+    <h3 matSubheader>Mis datos</h3>
+    @for (e of propias(); track e.to) {
+      <ng-container *ngTemplateOutlet="enlace; context: { $implicit: e }" />
+    }
+  }
+</mat-nav-list>

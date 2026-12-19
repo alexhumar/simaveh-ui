@@ -1,4 +1,4 @@
-import type { AxiosRequestConfig } from 'axios';
+import type { HttpClient } from '@angular/common/http';
 
 /** Entidad tal como la devuelve la API (propiedades en PascalCase). */
 export type EntityRecord = Record<string, unknown>;
@@ -71,23 +71,21 @@ export interface ODataCollection {
   '@odata.count'?: number;
 }
 
-type RequestOptions = AxiosRequestConfig;
-
 /**
- * Firma comun de las funciones CRUD generadas por orval.
+ * Firma comun de las funciones CRUD generadas por orval. Reciben el `HttpClient` despues de los datos.
  * Los modelos generados no tienen index signature y no son asignables a `EntityRecord`, asi que `entity-api.ts`
  * convierte cada set con `as unknown as EntityApi`. La sintaxis de metodo (parametros bivariantes) deja que las
  * firmas concretas encajen en los parametros.
  */
 export interface EntityApi {
-  list(params?: ODataListParams, options?: RequestOptions, signal?: AbortSignal): Promise<ODataCollection>;
+  list(params: ODataListParams | undefined, http: HttpClient, signal?: AbortSignal): Promise<ODataCollection>;
   get(
     id: EntityKey,
-    params?: Pick<ODataListParams, '$select' | '$expand'>,
-    options?: RequestOptions,
+    params: Pick<ODataListParams, '$select' | '$expand'> | undefined,
+    http: HttpClient,
     signal?: AbortSignal,
   ): Promise<EntityRecord>;
-  create(data: EntityRecord, options?: RequestOptions): Promise<EntityRecord>;
-  update(id: EntityKey, data: EntityRecord, options?: RequestOptions): Promise<unknown>;
-  remove(id: EntityKey, options?: RequestOptions): Promise<unknown>;
+  create(data: EntityRecord, http: HttpClient): Promise<EntityRecord>;
+  update(id: EntityKey, data: EntityRecord, http: HttpClient): Promise<unknown>;
+  remove(id: EntityKey, http: HttpClient): Promise<unknown>;
 }

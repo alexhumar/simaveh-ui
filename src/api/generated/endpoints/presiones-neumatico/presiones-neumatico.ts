@@ -1,21 +1,19 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { HttpClient } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  CreateMutationOptions,
+  CreateMutationResult,
+  CreateQueryOptions,
+  CreateQueryResult,
   MutationFunction,
-  QueryClient,
   QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query';
+} from '@tanstack/angular-query';
 
 import type {
   ErrorResponse,
@@ -33,35 +31,89 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
-import type { ErrorType, BodyType } from '../../../http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
+type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
+type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
 
-/**
- * @summary Get entities from PresionesNeumatico
- */
+function filterParams(
+  params: object,
+  requiredNullableKeys?: ReadonlySet<string>,
+  preserveRequiredNullables?: false,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValue>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: true,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValueWithNullable>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: boolean | undefined,
+  passthroughKeys: ReadonlySet<string>,
+): Record<string, unknown>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> = new Set(),
+  preserveRequiredNullables = false,
+  passthroughKeys: ReadonlySet<string> = new Set(),
+): Record<string, unknown> {
+  const filteredParams: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
+    if (passthroughKeys.has(key)) {
+      if (value !== undefined) {
+        filteredParams[key] = value;
+      }
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const filtered = value
+        .filter(
+          (item) =>
+            item != null &&
+            (typeof item === 'string' ||
+              typeof item === 'number' ||
+              typeof item === 'boolean' ||
+              (item instanceof Date && !Number.isNaN(item.getTime()))),
+        )
+        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
+      if (filtered.length) {
+        filteredParams[key] = filtered;
+      }
+    } else if (value === null && requiredNullableKeys.has(key)) {
+      // With a paramsSerializer (preserveRequiredNullables) the literal null
+      // is passed through for it to consume; without one, emit an empty
+      // string so the required key still reaches the wire as `?key=`
+      // instead of being silently dropped. See #3712.
+      filteredParams[key] = preserveRequiredNullables ? null : '';
+    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      // useDates produces Date query params; serialize to ISO so they reach
+      // the wire instead of being dropped by the primitive check below. See #3856.
+      filteredParams[key] = value.toISOString();
+    } else if (
+      value != null &&
+      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    ) {
+      filteredParams[key] = value;
+    }
+  }
+  return filteredParams;
+}
 export const listPresionNeumatico = (
   params?: ListPresionNeumaticoParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
   return httpClient<PresionNeumaticoCollectionResponseResponse>(
-    { url: `/simaveh/PresionesNeumatico`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/PresionesNeumatico`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -72,11 +124,12 @@ export const getListPresionNeumaticoQueryKey = (params?: ListPresionNeumaticoPar
 
 export const getListPresionNeumaticoQueryOptions = <
   TData = Awaited<ReturnType<typeof listPresionNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   params?: ListPresionNeumaticoParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPresionNeumatico>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPresionNeumatico>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -85,96 +138,49 @@ export const getListPresionNeumaticoQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getListPresionNeumaticoQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listPresionNeumatico>>> = ({ signal }) =>
-    listPresionNeumatico(params, requestOptions, signal);
+    listPresionNeumatico(params, http, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof listPresionNeumatico>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type ListPresionNeumaticoQueryResult = NonNullable<Awaited<ReturnType<typeof listPresionNeumatico>>>;
-export type ListPresionNeumaticoQueryError = ErrorType<void | ErrorResponse>;
+export type ListPresionNeumaticoQueryError = void | ErrorResponse;
 
 /** @summary Get entities from PresionesNeumatico */
-export function useListPresionNeumatico<
+export function injectListPresionNeumatico<
   TData = Awaited<ReturnType<typeof listPresionNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  params: undefined | ListPresionNeumaticoParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPresionNeumatico>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listPresionNeumatico>>,
-          TError,
-          Awaited<ReturnType<typeof listPresionNeumatico>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from PresionesNeumatico */
-export function useListPresionNeumatico<
-  TData = Awaited<ReturnType<typeof listPresionNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListPresionNeumaticoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPresionNeumatico>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listPresionNeumatico>>,
-          TError,
-          Awaited<ReturnType<typeof listPresionNeumatico>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from PresionesNeumatico */
-export function useListPresionNeumatico<
-  TData = Awaited<ReturnType<typeof listPresionNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListPresionNeumaticoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPresionNeumatico>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from PresionesNeumatico */
-export function useListPresionNeumatico<
-  TData = Awaited<ReturnType<typeof listPresionNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListPresionNeumaticoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPresionNeumatico>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListPresionNeumaticoQueryOptions(params, options);
+  params?: ListPresionNeumaticoParams | (() => ListPresionNeumaticoParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPresionNeumatico>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPresionNeumatico>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getListPresionNeumaticoQueryOptions(http, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Add new entity to PresionesNeumatico
- */
 export const createPresionNeumatico = (
-  presionNeumatico: BodyType<PresionNeumatico>,
+  presionNeumatico: PresionNeumatico,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -193,17 +199,20 @@ export const createPresionNeumatico = (
 export const getCreatePresionNeumaticoMutationKey = () => ['createPresionNeumatico'] as const;
 
 export const getCreatePresionNeumaticoMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createPresionNeumatico>>,
-    TError,
-    CreatePresionNeumaticoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof createPresionNeumatico>>,
+      TError,
+      CreatePresionNeumaticoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof createPresionNeumatico>>,
   TError,
   CreatePresionNeumaticoMutationVariables,
@@ -222,43 +231,40 @@ export const getCreatePresionNeumaticoMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createPresionNeumatico(data, requestOptions);
+    return createPresionNeumatico(data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreatePresionNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof createPresionNeumatico>>>;
-export type CreatePresionNeumaticoMutationBody = BodyType<PresionNeumatico>;
-export type CreatePresionNeumaticoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type CreatePresionNeumaticoMutationVariables = { data: BodyType<PresionNeumatico> };
+export type CreatePresionNeumaticoMutationBody = PresionNeumatico;
+export type CreatePresionNeumaticoMutationError = ErroresValidacion | void | ErrorResponse;
+export type CreatePresionNeumaticoMutationVariables = { data: PresionNeumatico };
 
 /** @summary Add new entity to PresionesNeumatico */
-export const useCreatePresionNeumatico = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+export const injectCreatePresionNeumatico = <
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createPresionNeumatico>>,
-      TError,
-      CreatePresionNeumaticoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof createPresionNeumatico>>,
+    TError,
+    CreatePresionNeumaticoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof createPresionNeumatico>>,
   TError,
   CreatePresionNeumaticoMutationVariables,
   TContext
 > => {
-  return useMutation(getCreatePresionNeumaticoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const createPresionNeumaticoMutationOptions = getCreatePresionNeumaticoMutationOptions(http, options);
+
+  return injectMutation(() => createPresionNeumaticoMutationOptions);
 };
-/**
- * @summary Get entity from PresionesNeumatico by key
- */
 export const getPresionNeumatico = (
   id: number,
   params?: GetPresionNeumaticoParams,
@@ -266,7 +272,12 @@ export const getPresionNeumatico = (
   signal?: AbortSignal,
 ) => {
   return httpClient<PresionNeumatico>(
-    { url: `/simaveh/PresionesNeumatico(${id})`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/PresionesNeumatico(${id})`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -277,12 +288,13 @@ export const getGetPresionNeumaticoQueryKey = (id: number, params?: GetPresionNe
 
 export const getGetPresionNeumaticoQueryOptions = <
   TData = Awaited<ReturnType<typeof getPresionNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: GetPresionNeumaticoParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPresionNeumatico>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPresionNeumatico>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -291,101 +303,52 @@ export const getGetPresionNeumaticoQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getGetPresionNeumaticoQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getPresionNeumatico>>> = ({ signal }) =>
-    getPresionNeumatico(id, params, requestOptions, signal);
+    getPresionNeumatico(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof getPresionNeumatico>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type GetPresionNeumaticoQueryResult = NonNullable<Awaited<ReturnType<typeof getPresionNeumatico>>>;
-export type GetPresionNeumaticoQueryError = ErrorType<void | ErrorResponse>;
+export type GetPresionNeumaticoQueryError = void | ErrorResponse;
 
 /** @summary Get entity from PresionesNeumatico by key */
-export function useGetPresionNeumatico<
+export function injectGetPresionNeumatico<
   TData = Awaited<ReturnType<typeof getPresionNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | GetPresionNeumaticoParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPresionNeumatico>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPresionNeumatico>>,
-          TError,
-          Awaited<ReturnType<typeof getPresionNeumatico>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from PresionesNeumatico by key */
-export function useGetPresionNeumatico<
-  TData = Awaited<ReturnType<typeof getPresionNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetPresionNeumaticoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPresionNeumatico>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPresionNeumatico>>,
-          TError,
-          Awaited<ReturnType<typeof getPresionNeumatico>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from PresionesNeumatico by key */
-export function useGetPresionNeumatico<
-  TData = Awaited<ReturnType<typeof getPresionNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetPresionNeumaticoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPresionNeumatico>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from PresionesNeumatico by key */
-export function useGetPresionNeumatico<
-  TData = Awaited<ReturnType<typeof getPresionNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetPresionNeumaticoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPresionNeumatico>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetPresionNeumaticoQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: GetPresionNeumaticoParams | (() => GetPresionNeumaticoParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPresionNeumatico>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPresionNeumatico>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getGetPresionNeumaticoQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Reemplaza un/a PresionNeumatico existente (todas sus propiedades).
- */
 export const replacePresionNeumatico = (
   id: number,
-  presionNeumatico: BodyType<PresionNeumatico>,
+  presionNeumatico: PresionNeumatico,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -403,18 +366,18 @@ export const replacePresionNeumatico = (
 
 export const getReplacePresionNeumaticoMutationKey = () => ['replacePresionNeumatico'] as const;
 
-export const getReplacePresionNeumaticoMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replacePresionNeumatico>>,
-    TError,
-    ReplacePresionNeumaticoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getReplacePresionNeumaticoMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof replacePresionNeumatico>>,
+      TError,
+      ReplacePresionNeumaticoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof replacePresionNeumatico>>,
   TError,
   ReplacePresionNeumaticoMutationVariables,
@@ -433,40 +396,37 @@ export const getReplacePresionNeumaticoMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replacePresionNeumatico(id, data, requestOptions);
+    return replacePresionNeumatico(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplacePresionNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof replacePresionNeumatico>>>;
-export type ReplacePresionNeumaticoMutationBody = BodyType<PresionNeumatico>;
-export type ReplacePresionNeumaticoMutationError = ErrorType<ErroresValidacion | void>;
-export type ReplacePresionNeumaticoMutationVariables = { id: number; data: BodyType<PresionNeumatico> };
+export type ReplacePresionNeumaticoMutationBody = PresionNeumatico;
+export type ReplacePresionNeumaticoMutationError = ErroresValidacion | void;
+export type ReplacePresionNeumaticoMutationVariables = { id: number; data: PresionNeumatico };
 
 /** @summary Reemplaza un/a PresionNeumatico existente (todas sus propiedades). */
-export const useReplacePresionNeumatico = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replacePresionNeumatico>>,
-      TError,
-      ReplacePresionNeumaticoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectReplacePresionNeumatico = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof replacePresionNeumatico>>,
+    TError,
+    ReplacePresionNeumaticoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof replacePresionNeumatico>>,
   TError,
   ReplacePresionNeumaticoMutationVariables,
   TContext
 > => {
-  return useMutation(getReplacePresionNeumaticoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const replacePresionNeumaticoMutationOptions = getReplacePresionNeumaticoMutationOptions(http, options);
+
+  return injectMutation(() => replacePresionNeumaticoMutationOptions);
 };
-/**
- * @summary Delete entity from PresionesNeumatico
- */
 export const deletePresionNeumatico = (
   id: number,
   options?: SecondParameter<typeof httpClient>,
@@ -477,18 +437,18 @@ export const deletePresionNeumatico = (
 
 export const getDeletePresionNeumaticoMutationKey = () => ['deletePresionNeumatico'] as const;
 
-export const getDeletePresionNeumaticoMutationOptions = <
-  TError = ErrorType<void | ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deletePresionNeumatico>>,
-    TError,
-    DeletePresionNeumaticoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getDeletePresionNeumaticoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof deletePresionNeumatico>>,
+      TError,
+      DeletePresionNeumaticoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof deletePresionNeumatico>>,
   TError,
   DeletePresionNeumaticoMutationVariables,
@@ -507,7 +467,7 @@ export const getDeletePresionNeumaticoMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deletePresionNeumatico(id, requestOptions);
+    return deletePresionNeumatico(id, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -515,35 +475,32 @@ export const getDeletePresionNeumaticoMutationOptions = <
 
 export type DeletePresionNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof deletePresionNeumatico>>>;
 
-export type DeletePresionNeumaticoMutationError = ErrorType<void | ErrorResponse>;
+export type DeletePresionNeumaticoMutationError = void | ErrorResponse;
 export type DeletePresionNeumaticoMutationVariables = { id: number };
 
 /** @summary Delete entity from PresionesNeumatico */
-export const useDeletePresionNeumatico = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deletePresionNeumatico>>,
-      TError,
-      DeletePresionNeumaticoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectDeletePresionNeumatico = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof deletePresionNeumatico>>,
+    TError,
+    DeletePresionNeumaticoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof deletePresionNeumatico>>,
   TError,
   DeletePresionNeumaticoMutationVariables,
   TContext
 > => {
-  return useMutation(getDeletePresionNeumaticoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const deletePresionNeumaticoMutationOptions = getDeletePresionNeumaticoMutationOptions(http, options);
+
+  return injectMutation(() => deletePresionNeumaticoMutationOptions);
 };
-/**
- * @summary Update entity in PresionesNeumatico
- */
 export const updatePresionNeumatico = (
   id: number,
-  presionNeumatico: BodyType<PresionNeumatico>,
+  presionNeumatico: PresionNeumatico,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -562,17 +519,20 @@ export const updatePresionNeumatico = (
 export const getUpdatePresionNeumaticoMutationKey = () => ['updatePresionNeumatico'] as const;
 
 export const getUpdatePresionNeumaticoMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updatePresionNeumatico>>,
-    TError,
-    UpdatePresionNeumaticoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof updatePresionNeumatico>>,
+      TError,
+      UpdatePresionNeumaticoMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof updatePresionNeumatico>>,
   TError,
   UpdatePresionNeumaticoMutationVariables,
@@ -591,43 +551,40 @@ export const getUpdatePresionNeumaticoMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updatePresionNeumatico(id, data, requestOptions);
+    return updatePresionNeumatico(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdatePresionNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof updatePresionNeumatico>>>;
-export type UpdatePresionNeumaticoMutationBody = BodyType<PresionNeumatico>;
-export type UpdatePresionNeumaticoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type UpdatePresionNeumaticoMutationVariables = { id: number; data: BodyType<PresionNeumatico> };
+export type UpdatePresionNeumaticoMutationBody = PresionNeumatico;
+export type UpdatePresionNeumaticoMutationError = ErroresValidacion | void | ErrorResponse;
+export type UpdatePresionNeumaticoMutationVariables = { id: number; data: PresionNeumatico };
 
 /** @summary Update entity in PresionesNeumatico */
-export const useUpdatePresionNeumatico = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+export const injectUpdatePresionNeumatico = <
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updatePresionNeumatico>>,
-      TError,
-      UpdatePresionNeumaticoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof updatePresionNeumatico>>,
+    TError,
+    UpdatePresionNeumaticoMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof updatePresionNeumatico>>,
   TError,
   UpdatePresionNeumaticoMutationVariables,
   TContext
 > => {
-  return useMutation(getUpdatePresionNeumaticoMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const updatePresionNeumaticoMutationOptions = getUpdatePresionNeumaticoMutationOptions(http, options);
+
+  return injectMutation(() => updatePresionNeumaticoMutationOptions);
 };
-/**
- * @summary Get Neumatico from PresionesNeumatico
- */
 export const presionesNeumaticoGetNeumatico = (
   id: number,
   params?: PresionesNeumaticoGetNeumaticoParams,
@@ -635,7 +592,12 @@ export const presionesNeumaticoGetNeumatico = (
   signal?: AbortSignal,
 ) => {
   return httpClient<Neumatico>(
-    { url: `/simaveh/PresionesNeumatico(${id})/Neumatico`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/PresionesNeumatico(${id})/Neumatico`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -649,12 +611,13 @@ export const getPresionesNeumaticoGetNeumaticoQueryKey = (
 
 export const getPresionesNeumaticoGetNeumaticoQueryOptions = <
   TData = Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: PresionesNeumaticoGetNeumaticoParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -663,100 +626,51 @@ export const getPresionesNeumaticoGetNeumaticoQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getPresionesNeumaticoGetNeumaticoQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>> = ({ signal }) =>
-    presionesNeumaticoGetNeumatico(id, params, requestOptions, signal);
+    presionesNeumaticoGetNeumatico(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type PresionesNeumaticoGetNeumaticoQueryResult = NonNullable<
   Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>
 >;
-export type PresionesNeumaticoGetNeumaticoQueryError = ErrorType<void | ErrorResponse>;
+export type PresionesNeumaticoGetNeumaticoQueryError = void | ErrorResponse;
 
 /** @summary Get Neumatico from PresionesNeumatico */
-export function usePresionesNeumaticoGetNeumatico<
+export function injectPresionesNeumaticoGetNeumatico<
   TData = Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | PresionesNeumaticoGetNeumaticoParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>,
-          TError,
-          Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Neumatico from PresionesNeumatico */
-export function usePresionesNeumaticoGetNeumatico<
-  TData = Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: PresionesNeumaticoGetNeumaticoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>,
-          TError,
-          Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Neumatico from PresionesNeumatico */
-export function usePresionesNeumaticoGetNeumatico<
-  TData = Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: PresionesNeumaticoGetNeumaticoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Neumatico from PresionesNeumatico */
-export function usePresionesNeumaticoGetNeumatico<
-  TData = Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: PresionesNeumaticoGetNeumaticoParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getPresionesNeumaticoGetNeumaticoQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: PresionesNeumaticoGetNeumaticoParams | (() => PresionesNeumaticoGetNeumaticoParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoGetNeumatico>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getPresionesNeumaticoGetNeumaticoQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Get RecomendacionesModeloVehiculo from PresionesNeumatico
- */
 export const presionesNeumaticoListRecomendacionesModeloVehiculo = (
   id: number,
   params?: PresionesNeumaticoListRecomendacionesModeloVehiculoParams,
@@ -764,7 +678,12 @@ export const presionesNeumaticoListRecomendacionesModeloVehiculo = (
   signal?: AbortSignal,
 ) => {
   return httpClient<ModeloVehiculoCollectionResponseResponse>(
-    { url: `/simaveh/PresionesNeumatico(${id})/RecomendacionesModeloVehiculo`, method: 'GET', params, signal },
+    {
+      url: `/simaveh/PresionesNeumatico(${id})/RecomendacionesModeloVehiculo`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
     options,
   );
 };
@@ -778,13 +697,14 @@ export const getPresionesNeumaticoListRecomendacionesModeloVehiculoQueryKey = (
 
 export const getPresionesNeumaticoListRecomendacionesModeloVehiculoQueryOptions = <
   TData = Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: PresionesNeumaticoListRecomendacionesModeloVehiculoParams,
   options?: {
     query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>, TError, TData>
+      CreateQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>, TError, TData>
     >;
     request?: SecondParameter<typeof httpClient>;
   },
@@ -795,108 +715,65 @@ export const getPresionesNeumaticoListRecomendacionesModeloVehiculoQueryOptions 
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>> = ({
     signal,
-  }) => presionesNeumaticoListRecomendacionesModeloVehiculo(id, params, requestOptions, signal);
+  }) => presionesNeumaticoListRecomendacionesModeloVehiculo(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type PresionesNeumaticoListRecomendacionesModeloVehiculoQueryResult = NonNullable<
   Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>
 >;
-export type PresionesNeumaticoListRecomendacionesModeloVehiculoQueryError = ErrorType<void | ErrorResponse>;
+export type PresionesNeumaticoListRecomendacionesModeloVehiculoQueryError = void | ErrorResponse;
 
 /** @summary Get RecomendacionesModeloVehiculo from PresionesNeumatico */
-export function usePresionesNeumaticoListRecomendacionesModeloVehiculo<
+export function injectPresionesNeumaticoListRecomendacionesModeloVehiculo<
   TData = Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | PresionesNeumaticoListRecomendacionesModeloVehiculoParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>, TError, TData>
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>,
-          TError,
-          Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get RecomendacionesModeloVehiculo from PresionesNeumatico */
-export function usePresionesNeumaticoListRecomendacionesModeloVehiculo<
-  TData = Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: PresionesNeumaticoListRecomendacionesModeloVehiculoParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>, TError, TData>
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>,
-          TError,
-          Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get RecomendacionesModeloVehiculo from PresionesNeumatico */
-export function usePresionesNeumaticoListRecomendacionesModeloVehiculo<
-  TData = Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: PresionesNeumaticoListRecomendacionesModeloVehiculoParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get RecomendacionesModeloVehiculo from PresionesNeumatico */
-export function usePresionesNeumaticoListRecomendacionesModeloVehiculo<
-  TData = Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: PresionesNeumaticoListRecomendacionesModeloVehiculoParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getPresionesNeumaticoListRecomendacionesModeloVehiculoQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?:
+    | PresionesNeumaticoListRecomendacionesModeloVehiculoParams
+    | (() => PresionesNeumaticoListRecomendacionesModeloVehiculoParams | undefined),
+  options?:
+    | {
+        query?: Partial<
+          CreateQueryOptions<
+            Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>,
+            TError,
+            TData
+          >
+        >;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<
+          CreateQueryOptions<
+            Awaited<ReturnType<typeof presionesNeumaticoListRecomendacionesModeloVehiculo>>,
+            TError,
+            TData
+          >
+        >;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getPresionesNeumaticoListRecomendacionesModeloVehiculoQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Quita una entidad relacionada de una coleccion de PresionNeumatico.
- */
 export const presionesNeumaticoDeleteRef = (
   id: number,
   navigationProperty: 'RecomendacionesModeloVehiculo',
@@ -916,15 +793,18 @@ export const presionesNeumaticoDeleteRef = (
 
 export const getPresionesNeumaticoDeleteRefMutationKey = () => ['presionesNeumaticoDeleteRef'] as const;
 
-export const getPresionesNeumaticoDeleteRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof presionesNeumaticoDeleteRef>>,
-    TError,
-    PresionesNeumaticoDeleteRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getPresionesNeumaticoDeleteRefMutationOptions = <TError = void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof presionesNeumaticoDeleteRef>>,
+      TError,
+      PresionesNeumaticoDeleteRefMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof presionesNeumaticoDeleteRef>>,
   TError,
   PresionesNeumaticoDeleteRefMutationVariables,
@@ -943,7 +823,7 @@ export const getPresionesNeumaticoDeleteRefMutationOptions = <TError = ErrorType
   > = (props) => {
     const { id, navigationProperty, idRelacionado } = props ?? {};
 
-    return presionesNeumaticoDeleteRef(id, navigationProperty, idRelacionado, requestOptions);
+    return presionesNeumaticoDeleteRef(id, navigationProperty, idRelacionado, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -953,7 +833,7 @@ export type PresionesNeumaticoDeleteRefMutationResult = NonNullable<
   Awaited<ReturnType<typeof presionesNeumaticoDeleteRef>>
 >;
 
-export type PresionesNeumaticoDeleteRefMutationError = ErrorType<void>;
+export type PresionesNeumaticoDeleteRefMutationError = void;
 export type PresionesNeumaticoDeleteRefMutationVariables = {
   id: number;
   navigationProperty: 'RecomendacionesModeloVehiculo';
@@ -961,32 +841,29 @@ export type PresionesNeumaticoDeleteRefMutationVariables = {
 };
 
 /** @summary Quita una entidad relacionada de una coleccion de PresionNeumatico. */
-export const usePresionesNeumaticoDeleteRef = <TError = ErrorType<void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof presionesNeumaticoDeleteRef>>,
-      TError,
-      PresionesNeumaticoDeleteRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectPresionesNeumaticoDeleteRef = <TError = void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof presionesNeumaticoDeleteRef>>,
+    TError,
+    PresionesNeumaticoDeleteRefMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof presionesNeumaticoDeleteRef>>,
   TError,
   PresionesNeumaticoDeleteRefMutationVariables,
   TContext
 > => {
-  return useMutation(getPresionesNeumaticoDeleteRefMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const presionesNeumaticoDeleteRefMutationOptions = getPresionesNeumaticoDeleteRefMutationOptions(http, options);
+
+  return injectMutation(() => presionesNeumaticoDeleteRefMutationOptions);
 };
-/**
- * @summary Cambia la entidad relacionada de una navegacion simple de PresionNeumatico.
- */
 export const presionesNeumaticoUpdateRef = (
   id: number,
   navigationProperty: 'Neumatico',
-  referenceUpdate: BodyType<ReferenceUpdate>,
+  referenceUpdate: ReferenceUpdate,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -1004,15 +881,18 @@ export const presionesNeumaticoUpdateRef = (
 
 export const getPresionesNeumaticoUpdateRefMutationKey = () => ['presionesNeumaticoUpdateRef'] as const;
 
-export const getPresionesNeumaticoUpdateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof presionesNeumaticoUpdateRef>>,
-    TError,
-    PresionesNeumaticoUpdateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getPresionesNeumaticoUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof presionesNeumaticoUpdateRef>>,
+      TError,
+      PresionesNeumaticoUpdateRefMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof presionesNeumaticoUpdateRef>>,
   TError,
   PresionesNeumaticoUpdateRefMutationVariables,
@@ -1031,7 +911,7 @@ export const getPresionesNeumaticoUpdateRefMutationOptions = <TError = ErrorType
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return presionesNeumaticoUpdateRef(id, navigationProperty, data, requestOptions);
+    return presionesNeumaticoUpdateRef(id, navigationProperty, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -1040,41 +920,38 @@ export const getPresionesNeumaticoUpdateRefMutationOptions = <TError = ErrorType
 export type PresionesNeumaticoUpdateRefMutationResult = NonNullable<
   Awaited<ReturnType<typeof presionesNeumaticoUpdateRef>>
 >;
-export type PresionesNeumaticoUpdateRefMutationBody = BodyType<ReferenceUpdate>;
-export type PresionesNeumaticoUpdateRefMutationError = ErrorType<void>;
+export type PresionesNeumaticoUpdateRefMutationBody = ReferenceUpdate;
+export type PresionesNeumaticoUpdateRefMutationError = void;
 export type PresionesNeumaticoUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'Neumatico';
-  data: BodyType<ReferenceUpdate>;
+  data: ReferenceUpdate;
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de PresionNeumatico. */
-export const usePresionesNeumaticoUpdateRef = <TError = ErrorType<void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof presionesNeumaticoUpdateRef>>,
-      TError,
-      PresionesNeumaticoUpdateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectPresionesNeumaticoUpdateRef = <TError = void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof presionesNeumaticoUpdateRef>>,
+    TError,
+    PresionesNeumaticoUpdateRefMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof presionesNeumaticoUpdateRef>>,
   TError,
   PresionesNeumaticoUpdateRefMutationVariables,
   TContext
 > => {
-  return useMutation(getPresionesNeumaticoUpdateRefMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const presionesNeumaticoUpdateRefMutationOptions = getPresionesNeumaticoUpdateRefMutationOptions(http, options);
+
+  return injectMutation(() => presionesNeumaticoUpdateRefMutationOptions);
 };
-/**
- * @summary Agrega una entidad existente a una coleccion de PresionNeumatico.
- */
 export const presionesNeumaticoCreateRef = (
   id: number,
   navigationProperty: 'RecomendacionesModeloVehiculo',
-  referenceCreate: BodyType<ReferenceCreate>,
+  referenceCreate: ReferenceCreate,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -1092,15 +969,18 @@ export const presionesNeumaticoCreateRef = (
 
 export const getPresionesNeumaticoCreateRefMutationKey = () => ['presionesNeumaticoCreateRef'] as const;
 
-export const getPresionesNeumaticoCreateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof presionesNeumaticoCreateRef>>,
-    TError,
-    PresionesNeumaticoCreateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getPresionesNeumaticoCreateRefMutationOptions = <TError = void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof presionesNeumaticoCreateRef>>,
+      TError,
+      PresionesNeumaticoCreateRefMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof presionesNeumaticoCreateRef>>,
   TError,
   PresionesNeumaticoCreateRefMutationVariables,
@@ -1119,7 +999,7 @@ export const getPresionesNeumaticoCreateRefMutationOptions = <TError = ErrorType
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return presionesNeumaticoCreateRef(id, navigationProperty, data, requestOptions);
+    return presionesNeumaticoCreateRef(id, navigationProperty, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -1128,31 +1008,31 @@ export const getPresionesNeumaticoCreateRefMutationOptions = <TError = ErrorType
 export type PresionesNeumaticoCreateRefMutationResult = NonNullable<
   Awaited<ReturnType<typeof presionesNeumaticoCreateRef>>
 >;
-export type PresionesNeumaticoCreateRefMutationBody = BodyType<ReferenceCreate>;
-export type PresionesNeumaticoCreateRefMutationError = ErrorType<void>;
+export type PresionesNeumaticoCreateRefMutationBody = ReferenceCreate;
+export type PresionesNeumaticoCreateRefMutationError = void;
 export type PresionesNeumaticoCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'RecomendacionesModeloVehiculo';
-  data: BodyType<ReferenceCreate>;
+  data: ReferenceCreate;
 };
 
 /** @summary Agrega una entidad existente a una coleccion de PresionNeumatico. */
-export const usePresionesNeumaticoCreateRef = <TError = ErrorType<void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof presionesNeumaticoCreateRef>>,
-      TError,
-      PresionesNeumaticoCreateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectPresionesNeumaticoCreateRef = <TError = void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof presionesNeumaticoCreateRef>>,
+    TError,
+    PresionesNeumaticoCreateRefMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof presionesNeumaticoCreateRef>>,
   TError,
   PresionesNeumaticoCreateRefMutationVariables,
   TContext
 > => {
-  return useMutation(getPresionesNeumaticoCreateRefMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const presionesNeumaticoCreateRefMutationOptions = getPresionesNeumaticoCreateRefMutationOptions(http, options);
+
+  return injectMutation(() => presionesNeumaticoCreateRefMutationOptions);
 };

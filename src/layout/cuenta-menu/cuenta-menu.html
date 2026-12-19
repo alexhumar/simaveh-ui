@@ -1,0 +1,15 @@
+@if (auth.cuenta(); as cuenta) {
+  <button type="button" class="avatar" aria-label="Cuenta" [matMenuTriggerFor]="menu">{{ iniciales() }}</button>
+  <mat-menu #menu="matMenu" xPosition="before">
+    <div class="etiqueta">{{ cuenta.usuario }} · {{ cuenta.roles.join(', ') || 'sin rol' }}</div>
+    <button mat-menu-item type="button" (click)="cambiarPassword.emit()">
+      <tabler-icon [icon]="IconKey" [size]="16" aria-hidden="true" />
+      <span>Cambiar contraseña</span>
+    </button>
+    <mat-divider />
+    <button mat-menu-item type="button" class="item-peligro" (click)="auth.logout()">
+      <tabler-icon [icon]="IconLogout" [size]="16" aria-hidden="true" />
+      <span>Cerrar sesión</span>
+    </button>
+  </mat-menu>
+}
