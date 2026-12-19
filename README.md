@@ -53,11 +53,11 @@ Flujo cuando cambia la API: `npm run api:sync && npm run api:gen && npm run type
 src/
   api/                   cliente HTTP: mutator de orval, operaciones $ref y cliente generado (no editar generated/)
   entities/              metadata + presentacion de cada entidad (config.ts, a mano) y helpers
-  lib/                   helpers puros: OData, debounce, paginacion, patentes
+  lib/                   helpers puros: OData, debounce, fechas, numeros, patentes
   app/                   arranque: providers, rutas, QueryClient
   core/                  servicios de toda la app: sesion y permisos, notificaciones, modo claro/oscuro
   layout/                cascara: header, menu lateral, menu de la cuenta
-  shared/ui, shared/forms  componentes reutilizables (alertas, encabezado, paginacion...) y controles de formulario
+  shared/ui, shared/forms  componentes reutilizables (alertas, encabezado, textos del paginador...) y ayudas de formulario
   features/              pantallas por area: inicio, auth, cuentas y entities (CRUD generico, con sus rutas)
   styles.scss            tema de Angular Material (petroleo + Barlow) y utilidades de layout
 ```

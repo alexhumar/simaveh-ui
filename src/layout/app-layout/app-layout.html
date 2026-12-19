@@ -1,7 +1,7 @@
 <header>
-  <div class="lado">
+  <mat-toolbar>
     @if (movil()) {
-      <button matIconButton type="button" aria-label="Abrir menú" (click)="menuAbierto.set(!menuAbierto())">
+      <button matIconButton type="button" aria-label="Abrir menú" (click)="menu.toggle()">
         <tabler-icon [icon]="IconMenu2" [size]="20" aria-hidden="true" />
       </button>
     }
@@ -9,9 +9,8 @@
       <app-logo [size]="28" />
       <span>SiMaVeh</span>
     </a>
-  </div>
-  <div class="lado">
-    <span class="version tenue"
+    <span class="espacio"></span>
+    <span class="version tenue texto-xs"
       >UI v{{ versionUi }}
       @if (version.data(); as v) {
         · API v{{ v.version }}
@@ -19,17 +18,12 @@
     </span>
     <app-color-scheme-toggle />
     <app-cuenta-menu (cambiarPassword)="abrirCambioPassword()" />
-  </div>
+  </mat-toolbar>
 </header>
 
-<mat-sidenav-container class="contenedor">
-  <mat-sidenav
-    class="navbar"
-    [mode]="movil() ? 'over' : 'side'"
-    [opened]="!movil() || menuAbierto()"
-    (closedStart)="menuAbierto.set(false)"
-  >
-    <app-menu-navegacion (navegar)="menuAbierto.set(false)" />
+<mat-sidenav-container>
+  <mat-sidenav #menu [mode]="movil() ? 'over' : 'side'" [opened]="!movil()">
+    <app-menu-navegacion (navegar)="movil() && menu.close()" />
   </mat-sidenav>
   <mat-sidenav-content>
     <main>

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
-import { FormField, form, validateStandardSchema } from '@angular/forms/signals';
+import { FormField, FormRoot, form, validateStandardSchema } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
 import { MatError, MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
@@ -13,7 +13,7 @@ import { ColorSchemeToggle } from '../../../layout/color-scheme-toggle/color-sch
 import { Logo } from '../../../shared/ui/logo/logo';
 import { ApiErrorAlert } from '../../../shared/ui/api-error-alert/api-error-alert';
 import { VerPassword } from '../../../shared/forms/ver-password/ver-password';
-import { ErroresAlEnviar, mensajeError, provideErroresAlEnviar } from '../../../shared/forms/errores-al-enviar';
+import { mensajeError } from '../../../shared/forms/mensaje-error';
 
 const loginSchema = z.object({
   usuario: z.string().trim().min(1, 'Ingresá el usuario.'),
@@ -23,9 +23,9 @@ const loginSchema = z.object({
 @Component({
   selector: 'app-login-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideErroresAlEnviar()],
   imports: [
     FormField,
+    FormRoot,
     MatButton,
     MatCard,
     MatError,
@@ -46,10 +46,11 @@ export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly errores = inject(ErroresAlEnviar);
 
   protected readonly modelo = signal({ usuario: '', password: '' });
-  protected readonly formulario = form(this.modelo, (p) => validateStandardSchema(p, loginSchema));
+  protected readonly formulario = form(this.modelo, (p) => validateStandardSchema(p, loginSchema), {
+    submission: { action: () => this.ingresar() },
+  });
   protected readonly error = signal<unknown>(null);
   protected readonly enviando = signal(false);
   protected readonly mensajeError = mensajeError;
@@ -64,10 +65,7 @@ export class LoginPage {
     });
   }
 
-  protected async enviar(evento: Event): Promise<void> {
-    evento.preventDefault();
-    this.errores.enviado.set(true);
-    if (this.formulario().invalid()) return;
+  private async ingresar(): Promise<void> {
     const { usuario, password } = loginSchema.parse(this.modelo());
     this.error.set(null);
     this.enviando.set(true);

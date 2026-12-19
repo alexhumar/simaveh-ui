@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, un
 import { MatButton } from '@angular/material/button';
 import { MatFormField, MatPrefix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { MatOption, MatSelect } from '@angular/material/select';
+import { MatPaginator, type PageEvent } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import {
   MatCell,
@@ -23,7 +23,6 @@ import IconPlus from '@tabler/icons-angular/icons/IconPlus';
 import IconSearch from '@tabler/icons-angular/icons/IconSearch';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
-import { Paginacion } from '../../../shared/ui/paginacion/paginacion';
 import { ApiErrorAlert } from '../../../shared/ui/api-error-alert/api-error-alert';
 import { PageLoader } from '../../../shared/ui/page-loader/page-loader';
 import {
@@ -95,11 +94,10 @@ function columnsOf(definition: EntityDefinition): Column[] {
     MatHeaderRowDef,
     MatInput,
     MatNoDataRow,
-    MatOption,
+    MatPaginator,
     MatPrefix,
     MatRow,
     MatRowDef,
-    MatSelect,
     MatSort,
     MatSortHeader,
     MatTable,
@@ -108,7 +106,6 @@ function columnsOf(definition: EntityDefinition): Column[] {
     ApiErrorAlert,
     PageHeader,
     PageLoader,
-    Paginacion,
   ],
   templateUrl: './entity-list-page.html',
   styleUrl: './entity-list-page.css',
@@ -122,7 +119,7 @@ export class EntityListPage {
 
   protected readonly IconPlus = IconPlus;
   protected readonly IconSearch = IconSearch;
-  protected readonly TAMANIOS_PAGINA = TAMANIOS_PAGINA;
+  protected readonly TAMANIOS_PAGINA = TAMANIOS_PAGINA.map(Number);
 
   // Busqueda, pagina, filas y orden viven en la URL; el texto se aplica con debounce.
   protected readonly listado = injectEstadoListado(this.definition);
@@ -134,7 +131,7 @@ export class EntityListPage {
 
   protected readonly columnas = computed(() => columnsOf(this.definition()));
   protected readonly nombresColumnas = computed(() => this.columnas().map((c) => c.name));
-  private readonly top = computed(() => Number(this.estado().tam));
+  protected readonly top = computed(() => Number(this.estado().tam));
 
   protected readonly lista = injectEntityList(
     () => this.definition().set,
@@ -165,7 +162,7 @@ export class EntityListPage {
     }));
   });
   protected readonly total = computed(() => this.lista.data()?.['@odata.count'] ?? 0);
-  protected readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.total() / this.top())));
+  private readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.total() / this.top())));
   protected readonly hayCamposDeTexto = computed(() => searchFieldsOf(this.definition()).length > 0);
   protected readonly canSearch = computed(() => this.hayCamposDeTexto() || this.definition().key.kind === 'number');
   protected readonly puedeCrear = computed(() => this.auth.permisos().puedeCrear(this.definition().set));
@@ -183,11 +180,11 @@ export class EntityListPage {
     });
   }
 
-  protected readonly totalTexto = computed(() => {
-    const definition = this.definition();
-    const total = this.total();
-    return `${total} ${total === 1 ? definition.singular.toLowerCase() : definition.plural.toLowerCase()}`;
-  });
+  /** Cambio en el paginador: de filas por pagina (vuelve a la primera) o de pagina (la URL las cuenta desde 1). */
+  protected paginar({ pageSize, pageIndex }: PageEvent): void {
+    if (pageSize !== this.top()) this.listado.setTam(String(pageSize));
+    else this.listado.setPagina(pageIndex + 1);
+  }
 
   protected abrir(fila: Fila): void {
     void this.router.navigateByUrl(fila.ruta, { state: this.estadoDetalle() });

@@ -1,9 +1,10 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
+import { MatToolbar } from '@angular/material/toolbar';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { TablerIconComponent } from '@tabler/icons-angular';
 import IconMenu2 from '@tabler/icons-angular/icons/IconMenu2';
@@ -29,6 +30,7 @@ const MOVIL = '(max-width: 767.98px)';
     MatSidenav,
     MatSidenavContainer,
     MatSidenavContent,
+    MatToolbar,
     RouterLink,
     RouterOutlet,
     TablerIconComponent,
@@ -54,7 +56,6 @@ export class AppLayout {
       .pipe(map((estado) => estado.matches)),
     { initialValue: matchMedia(MOVIL).matches },
   );
-  protected readonly menuAbierto = signal(false);
   /** Rol Usuario sin persona vinculada: la API no le muestra datos propios ni le deja crear. */
   protected readonly sinVinculo = computed(() => {
     const cuenta = this.auth.cuenta();

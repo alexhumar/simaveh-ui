@@ -1,7 +1,7 @@
 {
   "name": "simaveh-ui",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.9.0",
   "type": "module",
   "scripts": {
     "dev": "ng serve",
@@ -23,7 +23,6 @@
     "@angular/core": "~22.3.3",
     "@angular/forms": "~22.3.3",
     "@angular/material": "~22.3.2",
-    "@angular/material-date-fns-adapter": "~22.3.2",
     "@angular/platform-browser": "~22.3.3",
     "@angular/router": "~22.3.3",
     "@fontsource/barlow": "^5.3.1",

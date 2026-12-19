@@ -1,51 +1,42 @@
 <ng-template #enlace let-e>
   <a
-    class="item"
+    mat-list-item
     [routerLink]="e.to"
-    routerLinkActive="activo"
+    routerLinkActive
+    #activo="routerLinkActive"
     [routerLinkActiveOptions]="e.exacto ? EXACTO : SUBRUTAS"
-    ariaCurrentWhenActive="page"
+    [activated]="activo.isActive"
     (click)="navegar.emit()"
   >
     @if (e.icono) {
-      <tabler-icon [icon]="e.icono" [size]="18" [stroke]="1.6" aria-hidden="true" />
+      <tabler-icon matListItemIcon [icon]="e.icono" [size]="20" aria-hidden="true" />
     }
-    <span>{{ e.label }}</span>
+    <span matListItemTitle>{{ e.label }}</span>
   </a>
 </ng-template>
 
-<nav>
+<mat-nav-list>
   <ng-container *ngTemplateOutlet="enlace; context: { $implicit: inicio }" />
   @if (permisos().esAdmin) {
-    @for (g of grupos; track g.label) {
-      <button
-        type="button"
-        class="item grupo"
-        [attr.aria-expanded]="abiertos().has(g.label)"
-        (click)="alternar(g.label)"
-      >
-        <tabler-icon [icon]="g.icono" [size]="18" [stroke]="1.6" aria-hidden="true" />
-        <span>{{ g.label }}</span>
-        <tabler-icon
-          class="chevron"
-          [class.abierto]="abiertos().has(g.label)"
-          [icon]="IconChevronRight"
-          [size]="14"
-          aria-hidden="true"
-        />
-      </button>
-      @if (abiertos().has(g.label)) {
-        <div class="hijos">
+    <mat-accordion multi displayMode="flat">
+      @for (g of grupos; track g.label) {
+        <mat-expansion-panel class="mat-elevation-z0" [expanded]="g.label === grupoActual">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <tabler-icon [icon]="g.icono" [size]="20" aria-hidden="true" />
+              {{ g.label }}
+            </mat-panel-title>
+          </mat-expansion-panel-header>
           @for (e of g.enlaces; track e.to) {
             <ng-container *ngTemplateOutlet="enlace; context: { $implicit: e }" />
           }
-        </div>
+        </mat-expansion-panel>
       }
-    }
+    </mat-accordion>
   } @else {
-    <div class="seccion">Mis datos</div>
+    <h3 matSubheader>Mis datos</h3>
     @for (e of propias(); track e.to) {
       <ng-container *ngTemplateOutlet="enlace; context: { $implicit: e }" />
     }
   }
-</nav>
+</mat-nav-list>

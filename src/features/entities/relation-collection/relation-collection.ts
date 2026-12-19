@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { FormRoot, form } from '@angular/forms/signals';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
+import { MatList, MatListItem, MatListItemMeta } from '@angular/material/list';
+import { MatPaginator } from '@angular/material/paginator';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
@@ -8,9 +11,8 @@ import { TablerIconComponent } from '@tabler/icons-angular';
 import IconPlus from '@tabler/icons-angular/icons/IconPlus';
 import IconX from '@tabler/icons-angular/icons/IconX';
 import type { EntitySet } from '../../../api/generated/entities';
-import { Notificaciones } from '../../../core/notificaciones/notificaciones';
+import { Notificaciones } from '../../../core/notificaciones';
 import { AuthService } from '../../../core/auth/auth.service';
-import { Paginacion } from '../../../shared/ui/paginacion/paginacion';
 import { ApiErrorAlert } from '../../../shared/ui/api-error-alert/api-error-alert';
 import { ENTITIES, displayEntity, entityPath, fieldLabel, keyOf, setOfEntity } from '../../../entities/registry';
 import type { EntityKey, NavigationMeta } from '../../../entities/types';
@@ -27,16 +29,20 @@ const PAGE_SIZE = 10;
   selector: 'app-relation-collection',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FormRoot,
     MatButton,
     MatCard,
     MatIconButton,
+    MatList,
+    MatListItem,
+    MatListItemMeta,
+    MatPaginator,
     MatProgressSpinner,
     MatTooltip,
     RouterLink,
     TablerIconComponent,
     ApiErrorAlert,
     EntitySelect,
-    Paginacion,
   ],
   templateUrl: './relation-collection.html',
   styleUrl: './relation-collection.css',
@@ -53,15 +59,19 @@ export class RelationCollection {
   protected readonly IconPlus = IconPlus;
   protected readonly IconX = IconX;
 
-  protected readonly page = signal(1);
-  protected readonly toAdd = signal<EntityRef | null>(null);
+  /** Pagina actual, desde 0 (como la cuenta `mat-paginator`). */
+  protected readonly pagina = signal(0);
+  protected readonly formulario = form(signal<{ elegida: EntityRef | null }>({ elegida: null }), {
+    submission: { action: async () => this.agregar() },
+  });
+  protected readonly elegida = computed(() => this.formulario.elegida().value());
   protected readonly targetSets = computed(() => this.navigation().targetSets as EntitySet[]);
   protected readonly titulo = computed(() => fieldLabel(this.navigation().name));
 
   private readonly navegacion = () => this.navigation().name;
   protected readonly lista = injectNavigationCollection(this.set, this.entityKey, this.navegacion, () => ({
     $top: PAGE_SIZE,
-    $skip: (this.page() - 1) * PAGE_SIZE,
+    $skip: this.pagina() * PAGE_SIZE,
     $count: true,
   }));
   private readonly referencias = injectCollectionReference(this.set, this.entityKey, this.navegacion);
@@ -69,7 +79,6 @@ export class RelationCollection {
   protected readonly remove = this.referencias.remove;
 
   protected readonly total = computed(() => this.lista.data()?.['@odata.count'] ?? 0);
-  protected readonly paginas = computed(() => Math.ceil(this.total() / PAGE_SIZE));
   protected readonly items = computed(() =>
     (this.lista.data()?.value ?? []).map((entity) => {
       const targetSet = setOfEntity(entity, this.targetSets());
@@ -93,12 +102,12 @@ export class RelationCollection {
     () => this.navigation().canRemove && this.auth.permisos().puedeModificar(this.set()),
   );
 
-  protected agregar(): void {
-    const toAdd = this.toAdd();
-    if (!toAdd) return;
+  private agregar(): void {
+    const elegida = this.elegida();
+    if (!elegida) return;
     this.add.mutate(
-      { targetSet: toAdd.set, targetKey: toAdd.key },
-      { onSuccess: () => this.toAdd.set(null), onError: (e) => this.alFallar(e) },
+      { targetSet: elegida.set, targetKey: elegida.key },
+      { onSuccess: () => this.formulario.elegida().value.set(null), onError: (e) => this.alFallar(e) },
     );
   }
 
@@ -109,7 +118,7 @@ export class RelationCollection {
       {
         // Era el ultimo de una pagina que no es la primera: esa pagina deja de existir.
         onSuccess: () => {
-          if (items === 1 && this.page() > 1) this.page.update((p) => p - 1);
+          if (items === 1 && this.pagina() > 0) this.pagina.update((p) => p - 1);
         },
         onError: (e) => this.alFallar(e),
       },
@@ -117,10 +126,6 @@ export class RelationCollection {
   }
 
   private alFallar(error: unknown): void {
-    this.notificaciones.show({
-      color: 'red',
-      title: 'No se pudo actualizar la relación',
-      message: getApiErrorMessages(error).join(' '),
-    });
+    this.notificaciones.show(`No se pudo actualizar la relación. ${getApiErrorMessages(error).join(' ')}`);
   }
 }

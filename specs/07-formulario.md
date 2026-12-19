@@ -8,15 +8,17 @@ Requieren permiso de alta o de modificación ([04](04-permisos-en-la-ui.md)). Si
 
 Se muestran todas las propiedades simples de la entidad, con un input según su tipo:
 
-| Tipo             | Input                                                                  | Validación en la interfaz                                                                                                       |
-| ---------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Texto            | Campo de texto                                                         | Si es obligatorio (no nullable en el contrato), no vacío. Si es opcional, vacío se manda como `null`. Se recortan los espacios. |
-| Entero / decimal | Campo numérico (miles `.`, decimal `,`; el entero no admite decimales) | Mínimo y máximo del contrato. Vacío: `null` si es opcional; "Campo obligatorio." si no.                                         |
-| Booleano         | Interruptor                                                            | —                                                                                                                               |
-| Enum             | Desplegable con los valores legibles                                   | Valor del enum; obligatorio si no es nullable                                                                                   |
-| Fecha y hora     | Fecha (`dd/mm/aaaa`, con calendario) y hora (`hh:mm`, con lista)       | Obligatoria si no es nullable. Se envía en ISO 8601 con la zona horaria local, ej. `2026-11-27T19:00:00-03:00`.                 |
+| Tipo             | Input                                                                                       | Validación en la interfaz                                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Texto            | Campo de texto                                                                              | Si es obligatorio (no nullable en el contrato), no vacío. Si es opcional, vacío se manda como `null`. Se recortan los espacios.                   |
+| Entero / decimal | Campo numérico (miles `.`, decimal `,`; el entero no admite decimales; los años, sin miles) | Mínimo y máximo del contrato ("Mínimo 0."): un valor fuera de rango no se corrige solo. Vacío: `null` si es opcional; "Campo obligatorio." si no. |
+| Booleano         | Interruptor                                                                                 | —                                                                                                                                                 |
+| Enum             | Desplegable con los valores legibles                                                        | Valor del enum; obligatorio si no es nullable                                                                                                     |
+| Fecha y hora     | Un solo campo, el de fecha y hora del navegador                                             | Obligatoria si no es nullable. Se envía en ISO 8601 con la zona horaria local, ej. `2026-11-27T19:00:00-03:00`.                                   |
 
 - Los obligatorios llevan asterisco.
+- Los **errores de validación** aparecen debajo del campo al **salir de él**. Al guardar se marcan todos los que falten, también los de las relaciones, y no se envía nada hasta corregirlos. Vale para todos los formularios, incluidos los de inicio de sesión, contraseña y cuentas.
+- El campo de fecha y hora es el del navegador: el formato en que se ve (`dd/mm/aaaa` o `mm/dd/aaaa`, 24 h o a. m./p. m.) y el calendario dependen del idioma del navegador, no de la aplicación.
 - La **clave numérica** no se muestra: la asigna la API.
 - La **clave de texto** (ej. el código de una Moneda) se carga **solo en el alta** y es obligatoria. En la edición no se puede cambiar.
 - Las reglas del dominio que el contrato no expresa (ej. `AnioFabricacion > 1890`, `FechaFin >= FechaInicio`) las valida la API, y sus mensajes se muestran al guardar. El contrato tampoco marca como obligatorios los textos que el dominio exige (ver `simaveh/specs/04-api-odata.md`), así que esos errores también llegan de la API.
@@ -29,7 +31,9 @@ Se muestran todas las propiedades simples de la entidad, con un input según su 
   - Muestra hasta 20 opciones, ordenadas como el listado.
   - Muestra cada opción con su texto de representación ([09](09-presentacion-por-entidad.md#representación-de-una-entidad)).
 - **Tipos abstractos**: si la relación admite varios tipos (ej. la persona de un teléfono: Reparador o Usuario; el recambio de un mantenimiento: Repuesto o Kit; el target de un repuesto: Pieza, Aceite o Fluido), primero se elige el tipo y después la entidad.
-- Una relación ya asignada **no se puede vaciar**, solo reemplazar: la API no tiene la operación. En el alta, mientras no se guardó, sí se puede borrar la selección.
+- Hay que **elegir una opción de la lista**: si se escribe sin elegir, al salir el campo queda vacío.
+- Una relación ya asignada **no se puede vaciar**, solo reemplazar: la API no tiene la operación. En la edición se muestra como obligatoria, con asterisco; si se borra, da "Campo obligatorio." y no se guarda. Las que no estaban asignadas son opcionales y tienen un botón para quitar la selección.
+- En una relación a un tipo abstracto, cambiar el tipo borra la selección.
 - Las colecciones no se editan en el formulario: se gestionan desde el detalle ([06](06-detalle.md#colecciones)).
 - Para quien no es Administrador:
   - No aparece el selector del dueño de un automóvil (lo asigna la API).
@@ -45,7 +49,7 @@ Errores:
 
 - **Si falla el alta o la edición**, se muestra "No se pudo guardar" con los mensajes de la API, y el formulario queda como estaba.
 - **Si la entidad se guardó pero falló alguna relación**:
-  - En el **alta**, se pasa a la **edición del registro creado** (para no crearlo dos veces) con un aviso amarillo: "_Entidad_ guardada — No se pudo asignar: Marca, …".
+  - En el **alta**, se pasa a la **edición del registro creado** (para no crearlo dos veces) con una notificación: "_Entidad_ guardada/o. No se pudo asignar: Marca, …".
   - En la **edición**, se queda en el formulario con el aviso "Relaciones sin asignar", la lista y el error de la API.
 
 Después de guardar, se refrescan los datos de la entidad y de las entidades relacionadas en todas las pantallas.

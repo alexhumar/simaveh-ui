@@ -32,8 +32,8 @@ Un mismo modal, "Nueva cuenta" o "Editar cuenta _usuario_":
 **Persona vinculada**:
 
 - Con rol **Usuario** es obligatoria. Un selector permite elegir entre:
-  - **Persona existente**: selector con búsqueda sobre los Usuarios del dominio. Si falta: "Una cuenta con rol Usuario tiene que estar vinculada a una persona.".
-  - **Crear persona nueva**: nombre, apellido y documento, los tres obligatorios. La API crea la persona en el mismo paso.
+  - **Persona existente**: selector con búsqueda sobre los Usuarios del dominio; hay que elegir una opción de la lista. Si falta: "Una cuenta con rol Usuario tiene que estar vinculada a una persona.".
+  - **Crear persona nueva**: nombre, apellido y documento, los tres obligatorios (en el celular, uno debajo del otro). La API crea la persona en el mismo paso.
 - Debajo, la explicación: "La cuenta ve y gestiona solo los datos de esta persona (sus vehículos, services y mantenimientos).".
 - Con rol **Administrador** es opcional ("Opcional para administradores.") y solo se ofrece una persona existente.
 - En la edición se muestra la persona actual con su nombre, en cuanto se carga.

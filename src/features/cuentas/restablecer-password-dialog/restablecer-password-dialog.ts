@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormField, form, validateStandardSchema } from '@angular/forms/signals';
+import { FormField, FormRoot, form, validateStandardSchema } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
@@ -15,10 +15,10 @@ import { QueryClient } from '@tanstack/angular-query';
 import { z } from 'zod';
 import { injectRestablecerPassword } from '../../../api/generated/endpoints/cuentas/cuentas';
 import type { Cuenta } from '../../../api/generated/model/cuenta';
-import { Notificaciones } from '../../../core/notificaciones/notificaciones';
+import { Notificaciones } from '../../../core/notificaciones';
 import { ApiErrorAlert } from '../../../shared/ui/api-error-alert/api-error-alert';
 import { VerPassword } from '../../../shared/forms/ver-password/ver-password';
-import { ErroresAlEnviar, mensajeError, provideErroresAlEnviar } from '../../../shared/forms/errores-al-enviar';
+import { mensajeError } from '../../../shared/forms/mensaje-error';
 import { POLITICA_PASSWORD } from '../../auth/politica-password';
 import { refrescarCuentas } from '../refrescar-cuentas';
 
@@ -29,9 +29,9 @@ const passwordConConfirmacion = z
 @Component({
   selector: 'app-restablecer-password-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideErroresAlEnviar()],
   imports: [
     FormField,
+    FormRoot,
     MatButton,
     MatDialogActions,
     MatDialogContent,
@@ -52,25 +52,23 @@ export class RestablecerPasswordDialog {
   protected readonly ref = inject(MatDialogRef);
   private readonly queryClient = inject(QueryClient);
   private readonly notificaciones = inject(Notificaciones);
-  private readonly errores = inject(ErroresAlEnviar);
   protected readonly cuenta = inject<{ cuenta: Cuenta }>(MAT_DIALOG_DATA).cuenta;
 
   protected readonly POLITICA_PASSWORD = POLITICA_PASSWORD;
   protected readonly mensajeError = mensajeError;
   protected readonly modelo = signal({ password: '', confirmacion: '' });
-  protected readonly formulario = form(this.modelo, (p) => validateStandardSchema(p, passwordConConfirmacion));
+  protected readonly formulario = form(this.modelo, (p) => validateStandardSchema(p, passwordConConfirmacion), {
+    submission: { action: async () => this.guardar() },
+  });
   protected readonly restablecer = injectRestablecerPassword();
 
-  protected enviar(evento: Event): void {
-    evento.preventDefault();
-    this.errores.enviado.set(true);
-    if (this.formulario().invalid()) return;
+  private guardar(): void {
     this.restablecer.mutate(
       { id: this.cuenta.id, data: { password: this.modelo().password } },
       {
         onSuccess: async () => {
           await refrescarCuentas(this.queryClient);
-          this.notificaciones.show({ color: 'green', message: `Contraseña de ${this.cuenta.usuario} restablecida.` });
+          this.notificaciones.show(`Contraseña de ${this.cuenta.usuario} restablecida.`);
           this.ref.close();
         },
       },

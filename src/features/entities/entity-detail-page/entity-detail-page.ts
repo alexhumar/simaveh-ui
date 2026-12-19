@@ -7,7 +7,7 @@ import { TablerIconComponent } from '@tabler/icons-angular';
 import IconArrowLeft from '@tabler/icons-angular/icons/IconArrowLeft';
 import IconPencil from '@tabler/icons-angular/icons/IconPencil';
 import IconTrash from '@tabler/icons-angular/icons/IconTrash';
-import { Notificaciones } from '../../../core/notificaciones/notificaciones';
+import { Notificaciones } from '../../../core/notificaciones';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ConfirmarDialog, type ConfirmarDialogData } from '../../../shared/ui/confirmar-dialog/confirmar-dialog';
 import { PageHeader } from '../../../shared/ui/page-header/page-header';
@@ -128,10 +128,7 @@ export class EntityDetailPage {
       .afterClosed()
       .subscribe((eliminado) => {
         if (!eliminado) return;
-        this.notificaciones.show({
-          color: 'green',
-          message: `${definition.singular} ${concordar(definition, 'eliminad')}.`,
-        });
+        this.notificaciones.show(`${definition.singular} ${concordar(definition, 'eliminad')}.`);
         void this.router.navigateByUrl(this.listado());
       });
   }

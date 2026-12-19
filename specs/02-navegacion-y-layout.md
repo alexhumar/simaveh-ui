@@ -22,7 +22,7 @@
 ## Header
 
 - Botón de menú (solo en pantallas chicas), el logo (un cartel vial con una ruta) y el título **SiMaVeh**, que llevan al inicio. El mismo logo es el ícono de la pestaña.
-- Versiones: `UI v0.8.0 · API v0.12.1` (se oculta en pantallas muy chicas).
+- Versiones: `UI v0.9.0 · API v0.12.1` (se oculta en pantallas muy chicas).
 - Alternador de **modo claro / oscuro** ([abajo](#tema-claro-y-oscuro)).
 - **Menú de la cuenta**: muestra el usuario y su rol, e incluye "Cambiar contraseña" y "Cerrar sesión", con íconos.
 
@@ -35,7 +35,7 @@ Cambia según el rol. Inicio, cada grupo y Administración llevan un ícono; en 
 - Inicio.
 - Un grupo desplegable por área, en este orden: Vehículos, Mantenimiento, Repuestos e insumos, Reparadores, Personas, Geografía, Monedas y Catálogos. Cada grupo lista sus entidades ([09](09-presentacion-por-entidad.md)).
 - "Administración" → "Cuentas".
-- El grupo de la sección actual aparece abierto.
+- El grupo de la sección actual aparece abierto. Se pueden tener varios abiertos a la vez.
 
 **Usuario**
 
@@ -85,8 +85,9 @@ Estilo "señalética vial", aplicado con un tema propio de Angular Material (Mat
 - Tipografía **Barlow**, inspirada en los carteles de ruta, incluida en la aplicación (no se descarga de un servicio externo). Las cifras de tablas y totales usan números tabulares, para que queden alineadas.
 - Color principal **azul petróleo**. Los estados usan sus colores habituales: rojo (vencido, eliminar, error), amarillo (próximo, avisos) y verde (activo, éxito).
 - El único elemento "de marca" es la patente como placa ([09](09-presentacion-por-entidad.md#patente-como-placa)). El resto de la interfaz es sobria.
-- Los componentes (campos, botones, tablas, menús, diálogos) tienen el aspecto de Material 3, con bordes rectos y campos con contorno. No son idénticos a los de la versión anterior con Mantine (decisión del usuario, ver [decisiones](decisiones.md)).
-- Las notificaciones aparecen arriba a la derecha, de a una: una nueva reemplaza a la anterior.
+- Los componentes (campos, botones, tablas, menús, diálogos, paginador, notificaciones) tienen el **aspecto y el comportamiento de Material 3**, sin adaptarlos: botones redondeados, tarjetas y campos con contorno (decisión del usuario, ver [decisiones](decisiones.md)).
+- Las notificaciones aparecen abajo, al centro, de a una: una nueva reemplaza a la anterior. Se van solas a los 5 segundos o con el botón "Cerrar".
+- Mientras se guarda, el botón muestra un indicador de progreso y queda deshabilitado.
 
 ## Tema claro y oscuro
 

@@ -1,6 +1,6 @@
 <div class="esquina"><app-color-scheme-toggle /></div>
 <mat-card class="tarjeta">
-  <form class="stack" (submit)="enviar($event)" novalidate>
+  <form class="stack" [formRoot]="formulario">
     <div class="marca">
       <app-logo [size]="44" />
       <div>
@@ -22,10 +22,8 @@
     @if (error() !== null) {
       <app-api-error-alert [error]="error()" title="No se pudo iniciar sesión" />
     }
-    <button matButton="filled" type="submit" class="ancho-completo" [disabled]="enviando()">
-      @if (enviando()) {
-        <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
-      }
+    <button matButton="filled" type="submit" class="ancho-completo" [disabled]="enviando()" [showProgress]="enviando()">
+      <mat-progress-spinner progressIndicator mode="indeterminate" diameter="20" />
       Ingresar
     </button>
   </form>

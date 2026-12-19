@@ -3,34 +3,26 @@
   <app-page-header [title]="def.plural">
     @if (puedeCrear()) {
       <a acciones matButton="filled" [routerLink]="rutaNueva()">
-        <tabler-icon [icon]="IconPlus" [size]="18" aria-hidden="true" />
+        <tabler-icon matButtonIcon [icon]="IconPlus" [size]="18" aria-hidden="true" />
         {{ textoNuevo() }}
       </a>
     }
   </app-page-header>
 
-  <div class="group">
-    @if (canSearch()) {
-      <mat-form-field class="busqueda">
-        <tabler-icon matPrefix class="prefijo" [icon]="IconSearch" [size]="16" aria-hidden="true" />
-        <input
-          matInput
-          type="search"
-          [placeholder]="hayCamposDeTexto() ? 'Buscar...' : 'Buscar por Id...'"
-          [value]="estado().busqueda"
-          (input)="listado.setBusqueda($any($event.target).value)"
-          [attr.aria-label]="'Buscar ' + def.plural.toLowerCase()"
-        />
-      </mat-form-field>
-    }
-    <mat-form-field class="filas">
-      <mat-select [value]="estado().tam" (valueChange)="listado.setTam($event)" aria-label="Filas por página">
-        @for (t of TAMANIOS_PAGINA; track t) {
-          <mat-option [value]="t">{{ t }}</mat-option>
-        }
-      </mat-select>
+  @if (canSearch()) {
+    <!-- Sin lugar reservado para errores: la busqueda no los tiene. -->
+    <mat-form-field subscriptSizing="dynamic">
+      <tabler-icon matPrefix class="prefijo" [icon]="IconSearch" [size]="18" aria-hidden="true" />
+      <input
+        matInput
+        type="search"
+        [placeholder]="hayCamposDeTexto() ? 'Buscar...' : 'Buscar por Id...'"
+        [value]="estado().busqueda"
+        (input)="listado.setBusqueda($any($event.target).value)"
+        [attr.aria-label]="'Buscar ' + def.plural.toLowerCase()"
+      />
     </mat-form-field>
-  </div>
+  }
 
   @if (lista.error(); as error) {
     <app-api-error-alert [error]="error" [title]="'No se pudieron cargar ' + def.plural.toLowerCase()" />
@@ -75,7 +67,7 @@
               </span>
               @if (!estado().busqueda && puedeCrear()) {
                 <a matButton="tonal" [routerLink]="rutaNueva()">
-                  <tabler-icon [icon]="IconPlus" [size]="18" aria-hidden="true" />
+                  <tabler-icon matButtonIcon [icon]="IconPlus" [size]="18" aria-hidden="true" />
                   {{ textoNuevo() }}
                 </a>
               }
@@ -86,12 +78,13 @@
     </div>
   }
 
-  <div class="group-between">
-    <span class="tenue texto-chico">{{ totalTexto() }}</span>
-    <app-paginacion
-      [total]="totalPaginas()"
-      [value]="estado().pagina < totalPaginas() ? estado().pagina : totalPaginas()"
-      (change)="listado.setPagina($event)"
-    />
-  </div>
+  <mat-paginator
+    showFirstLastButtons
+    aria-label="Paginación"
+    [length]="total()"
+    [pageSize]="top()"
+    [pageSizeOptions]="TAMANIOS_PAGINA"
+    [pageIndex]="estado().pagina - 1"
+    (page)="paginar($event)"
+  />
 </div>

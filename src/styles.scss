@@ -38,21 +38,6 @@ html {
     )
   );
 
-  // Formas mas cercanas a la estetica anterior: botones con radio chico y tarjetas con radio medio.
-  @include mat.button-overrides(
-    (
-      filled-container-shape: 4px,
-      outlined-container-shape: 4px,
-      tonal-container-shape: 4px,
-      text-container-shape: 4px,
-    )
-  );
-  @include mat.card-overrides(
-    (
-      outlined-container-shape: 8px,
-    )
-  );
-
   // Colores de estado (alertas, insignias, notificaciones): rojo, amarillo, naranja, verde y gris.
   --estado-rojo: light-dark(#c92a2a, #ff8787);
   --estado-rojo-fondo: light-dark(#fff5f5, rgb(250 82 82 / 15%));
@@ -109,19 +94,22 @@ tabler-icon {
   display: inline-flex;
   flex-shrink: 0;
 }
+// Material solo separa del texto a los `mat-icon`.
+.mdc-button > tabler-icon {
+  margin: 0 8px 0 -8px;
+}
 
 // ---- Utilidades de layout (Material no trae equivalentes de Stack, Group o SimpleGrid) ----
 
-.stack {
+.stack,
+.mat-mdc-dialog-content.stack {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
+// Si el contenido no entra en un dialogo, tiene que aparecer el scroll y no encogerse un control.
+.stack > * {
+  flex-shrink: 0;
 }
 .group-between {
   display: flex;
@@ -139,7 +127,7 @@ tabler-icon {
 }
 .grid-2 {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   @media (min-width: 768px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -147,7 +135,7 @@ tabler-icon {
 }
 .grid-2-md {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   @media (min-width: 992px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -161,9 +149,6 @@ tabler-icon {
 }
 .texto-xs {
   font-size: 0.75rem;
-}
-.tabular {
-  font-variant-numeric: tabular-nums;
 }
 .ancho-completo {
   width: 100%;
@@ -197,7 +182,7 @@ table.tabla {
   }
 }
 
-// ---- Botones de peligro (eliminar): rojo lleno, rojo tonal y texto/icono rojo ----
+// ---- Botones de peligro (eliminar): rojo lleno y rojo tonal ----
 
 .boton-peligro {
   @include mat.button-overrides(
@@ -207,12 +192,6 @@ table.tabla {
       tonal-container-color: var(--mat-sys-error-container),
       tonal-label-text-color: var(--mat-sys-on-error-container),
       tonal-state-layer-color: var(--mat-sys-on-error-container),
-      text-label-text-color: var(--mat-sys-error),
-    )
-  );
-  @include mat.icon-button-overrides(
-    (
-      icon-color: var(--mat-sys-error),
     )
   );
 }
@@ -220,20 +199,4 @@ table.tabla {
   color: var(--mat-sys-error);
   --mat-menu-item-label-text-color: var(--mat-sys-error);
   --mat-menu-item-icon-color: var(--mat-sys-error);
-}
-
-// Spinner dentro de un boton mientras se guarda.
-.boton-spinner {
-  display: inline-block;
-  margin-right: 6px;
-  vertical-align: middle;
-}
-
-// ---- Notificaciones (MatSnackBar con NotificacionComponent) ----
-
-.mat-mdc-snack-bar-container.notificacion {
-  --mdc-snackbar-container-color: var(--mat-sys-surface-container-high);
-  --mat-snack-bar-container-color: var(--mat-sys-surface-container-high);
-  --mdc-snackbar-supporting-text-color: var(--mat-sys-on-surface);
-  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-surface);
 }

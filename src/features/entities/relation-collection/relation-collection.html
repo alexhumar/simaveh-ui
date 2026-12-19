@@ -1,27 +1,25 @@
 <mat-card class="tarjeta stack">
-  <div class="group-between">
-    <h4>{{ titulo() }}</h4>
-    <span class="tenue texto-chico">{{ total() }}</span>
-  </div>
+  <h4>{{ titulo() }}</h4>
 
   @if (canAdd()) {
-    <div class="agregar">
+    <form class="agregar" [formRoot]="formulario">
       <app-entity-select
-        class="selector"
         [sets]="targetSets()"
-        [(value)]="toAdd"
+        [field]="formulario.elegida"
         placeholder="Buscar para agregar..."
         [excludeKeys]="clavesActuales()"
       />
-      <button matButton="filled" type="button" [disabled]="!toAdd() || add.isPending()" (click)="agregar()">
-        @if (add.isPending()) {
-          <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
-        } @else {
-          <tabler-icon [icon]="IconPlus" [size]="18" aria-hidden="true" />
-        }
+      <button
+        matButton="filled"
+        type="submit"
+        [disabled]="!elegida() || add.isPending()"
+        [showProgress]="add.isPending()"
+      >
+        <mat-progress-spinner progressIndicator mode="indeterminate" diameter="20" />
+        <tabler-icon matButtonIcon [icon]="IconPlus" [size]="18" aria-hidden="true" />
         Agregar
       </button>
-    </div>
+    </form>
   }
 
   @if (lista.error(); as error) {
@@ -31,42 +29,39 @@
     <div class="tenue texto-chico">Sin elementos.</div>
   }
   @if (items().length > 0) {
-    <table class="tabla">
-      <tbody>
-        @for (item of items(); track item.targetSet + '-' + item.key) {
-          <tr>
-            <td>
-              @if (item.ruta) {
-                <a [routerLink]="item.ruta">{{ item.texto }}</a>
-              } @else {
-                {{ item.texto }}
-              }
-            </td>
-            @if (canRemove() && item.targetSet) {
-              <td class="quitar">
-                <button
-                  matIconButton
-                  type="button"
-                  class="boton-peligro"
-                  matTooltip="Quitar de la relación"
-                  [attr.aria-label]="'Quitar ' + item.texto"
-                  [disabled]="remove.isPending()"
-                  (click)="quitar(item.targetSet, item.key)"
-                >
-                  @if (remove.isPending() && remove.variables()?.targetKey === item.key) {
-                    <mat-progress-spinner mode="indeterminate" diameter="16" />
-                  } @else {
-                    <tabler-icon [icon]="IconX" [size]="16" aria-hidden="true" />
-                  }
-                </button>
-              </td>
-            }
-          </tr>
-        }
-      </tbody>
-    </table>
+    <mat-list>
+      @for (item of items(); track item.targetSet + '-' + item.key) {
+        <mat-list-item>
+          @if (item.ruta) {
+            <a [routerLink]="item.ruta">{{ item.texto }}</a>
+          } @else {
+            {{ item.texto }}
+          }
+          @if (canRemove() && item.targetSet) {
+            <button
+              matListItemMeta
+              matIconButton
+              type="button"
+              matTooltip="Quitar de la relación"
+              [attr.aria-label]="'Quitar ' + item.texto"
+              [disabled]="remove.isPending()"
+              [showProgress]="remove.isPending() && remove.variables()?.targetKey === item.key"
+              (click)="quitar(item.targetSet, item.key)"
+            >
+              <mat-progress-spinner progressIndicator mode="indeterminate" diameter="20" />
+              <tabler-icon [icon]="IconX" [size]="16" aria-hidden="true" />
+            </button>
+          }
+        </mat-list-item>
+      }
+    </mat-list>
   }
-  @if (total() > PAGE_SIZE) {
-    <app-paginacion size="sm" [total]="paginas()" [value]="page()" (change)="page.set($event)" />
-  }
+  <mat-paginator
+    hidePageSize
+    [length]="total()"
+    [pageSize]="PAGE_SIZE"
+    [pageIndex]="pagina()"
+    (page)="pagina.set($event.pageIndex)"
+    [attr.aria-label]="'Páginas de ' + titulo()"
+  />
 </mat-card>

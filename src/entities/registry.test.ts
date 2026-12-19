@@ -92,6 +92,11 @@ describe('formatValue', () => {
     expect(formatValue(1234.5, { kind: 'decimal' })).toBe('1.234,5');
     expect(formatValue('NoPosee', { kind: 'enum' })).toBe('No posee');
   });
+
+  it('muestra los años sin separador de miles', () => {
+    expect(formatValue(2020, { kind: 'integer', name: 'AnioFabricacion' })).toBe('2020');
+    expect(formatValue(2020, { kind: 'integer', name: 'Kilometros' })).toBe('2.020');
+  });
 });
 
 describe('displayEntity y setOfEntity', () => {

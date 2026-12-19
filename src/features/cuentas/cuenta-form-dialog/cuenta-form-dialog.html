@@ -1,5 +1,5 @@
 <h2 mat-dialog-title>{{ cuenta ? 'Editar cuenta ' + cuenta.usuario : 'Nueva cuenta' }}</h2>
-<form (submit)="enviar($event)" novalidate>
+<form [formRoot]="formulario">
   <mat-dialog-content class="stack">
     @if (!cuenta) {
       <mat-form-field>
@@ -14,7 +14,7 @@
       <mat-error>{{ mensajeError(formulario.email) }}</mat-error>
     </mat-form-field>
     @if (!cuenta) {
-      <mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
         <mat-label>Contraseña inicial</mat-label>
         <input #pw matInput type="password" autocomplete="new-password" [formField]="formulario.password" />
         <app-ver-password matSuffix [input]="pw" />
@@ -40,8 +40,7 @@
       <mat-button-toggle-group
         hideSingleSelectionIndicator
         aria-label="Persona vinculada"
-        [value]="modelo().modoPersona"
-        (change)="setModoPersona($event.value)"
+        [formField]="formulario.modoPersona"
       >
         <mat-button-toggle value="existente">Persona existente</mat-button-toggle>
         <mat-button-toggle value="nueva">Crear persona nueva</mat-button-toggle>
@@ -69,15 +68,11 @@
       <app-entity-select
         label="Persona vinculada (Usuario)"
         [sets]="['Usuarios']"
-        [value]="personaActual()"
-        (valueChange)="setPersona($event)"
+        [field]="formulario.persona"
         [placeholder]="requierePersona() ? 'Elegí una persona' : 'Sin vincular'"
-        [clearable]="!requierePersona()"
-        [withAsterisk]="requierePersona()"
-        [error]="faltaPersona() ? 'Una cuenta con rol Usuario tiene que estar vinculada a una persona.' : undefined"
       />
     }
-    <div class="tenue texto-xs ayuda">
+    <div class="tenue texto-xs">
       {{
         requierePersona()
           ? 'La cuenta ve y gestiona solo los datos de esta persona (sus vehículos, services y mantenimientos).'
@@ -93,10 +88,8 @@
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button matButton="outlined" type="button" (click)="ref.close()">Cancelar</button>
-    <button matButton="filled" type="submit" [disabled]="pendiente()">
-      @if (pendiente()) {
-        <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
-      }
+    <button matButton="filled" type="submit" [disabled]="pendiente()" [showProgress]="pendiente()">
+      <mat-progress-spinner progressIndicator mode="indeterminate" diameter="20" />
       Guardar
     </button>
   </mat-dialog-actions>

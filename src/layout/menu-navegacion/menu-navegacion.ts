@@ -1,8 +1,20 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, output, signal, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import {
+  MatAccordion,
+  MatExpansionPanel,
+  MatExpansionPanelHeader,
+  MatExpansionPanelTitle,
+} from '@angular/material/expansion';
+import {
+  MatListItem,
+  MatListItemIcon,
+  MatListItemTitle,
+  MatListSubheaderCssMatStyler,
+  MatNavList,
+} from '@angular/material/list';
 import { Router, RouterLink, RouterLinkActive, type IsActiveMatchOptions } from '@angular/router';
 import { TablerIconComponent, type TablerIcon } from '@tabler/icons-angular';
-import IconChevronRight from '@tabler/icons-angular/icons/IconChevronRight';
 import IconHome from '@tabler/icons-angular/icons/IconHome';
 import IconShieldLock from '@tabler/icons-angular/icons/IconShieldLock';
 import IconUserCircle from '@tabler/icons-angular/icons/IconUserCircle';
@@ -36,16 +48,29 @@ const ADMINISTRACION = 'Administración';
 @Component({
   selector: 'app-menu-navegacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, TablerIconComponent],
+  imports: [
+    NgTemplateOutlet,
+    MatAccordion,
+    MatExpansionPanel,
+    MatExpansionPanelHeader,
+    MatExpansionPanelTitle,
+    MatListItem,
+    MatListItemIcon,
+    MatListItemTitle,
+    MatListSubheaderCssMatStyler,
+    MatNavList,
+    RouterLink,
+    RouterLinkActive,
+    TablerIconComponent,
+  ],
   templateUrl: './menu-navegacion.html',
   styleUrl: './menu-navegacion.css',
 })
-export class MenuNavegacion implements OnInit {
+export class MenuNavegacion {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly navegar = output();
 
-  protected readonly IconChevronRight = IconChevronRight;
   protected readonly EXACTO: IsActiveMatchOptions = { paths: 'exact', ...IGNORAR };
   protected readonly SUBRUTAS: IsActiveMatchOptions = { paths: 'subset', ...IGNORAR };
   protected readonly permisos = this.auth.permisos;
@@ -82,23 +107,8 @@ export class MenuNavegacion implements OnInit {
     return enlaces;
   });
 
-  /** Grupos abiertos. */
-  protected readonly abiertos = signal(new Set<string>());
-
-  /** De entrada se abre el grupo que contiene la sección actual. */
-  ngOnInit(): void {
-    const section = this.router.url.split(/[/?#]/)[1] ?? '';
-    const grupo = MENU.find((m) => m.entities.some((e) => e.slug === section))?.group;
-    if (grupo) this.abiertos.set(new Set([grupo]));
-    else if (section === 'administracion') this.abiertos.set(new Set([ADMINISTRACION]));
-  }
-
-  protected alternar(grupo: string): void {
-    this.abiertos.update((actuales) => {
-      const nuevos = new Set(actuales);
-      if (nuevos.has(grupo)) nuevos.delete(grupo);
-      else nuevos.add(grupo);
-      return nuevos;
-    });
-  }
+  /** Grupo de la seccion actual: es el que aparece abierto al entrar. */
+  protected readonly grupoActual = this.grupos.find((g) =>
+    g.enlaces.some((e) => `${this.router.url.split(/[?#]/)[0]}/`.startsWith(`${e.to}/`)),
+  )?.label;
 }

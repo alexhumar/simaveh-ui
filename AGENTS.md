@@ -8,7 +8,7 @@ Front-End de **SiMaVeh**, API REST **OData** (ASP.NET) para administrar y regist
 
 Stack: Angular 22 (standalone, signals, zoneless) con Angular CLI, TypeScript 6.0 (Angular 22 no acepta 7), Angular Material 22 + CDK (UI), Tabler Icons (`@tabler/icons-angular`), Barlow (`@fontsource/barlow`), TanStack Query 5 para Angular (`@tanstack/angular-query`, estado del servidor), `HttpClient`, Angular Router, Signal Forms (`@angular/forms/signals`) + zod 4 (formularios), date-fns, orval (generacion del cliente), Vitest (via `ng test`), oxlint, Prettier.
 
-Hasta la 0.7.0 el front era React + Mantine; se migro a Angular en la 0.8.0 sin cambios de funcionalidad (ver `specs/decisiones.md`).
+Hasta la 0.7.0 el front era React + Mantine; se migro a Angular en la 0.8.0 sin cambios de funcionalidad (ver `specs/decisiones.md`). En la 0.9.0 se rediseño con los controles y el comportamiento nativos de Material.
 
 Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres de entidades y propiedades respetan los de la API (`Marca`, `Nombre`, `ServicioReparador`, ...).
 
@@ -25,7 +25,7 @@ Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres 
 | `npm run api:sync`  | Descarga el contrato desde la API (requiere la API levantada)        |
 | `npm run api:gen`   | Genera `src/api/generated/` (orval + metadata de entidades)          |
 
-**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, odata, http, estado del listado, patente); todavia no hay tests de componentes. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
+**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, odata, http, estado del listado, fechas, numeros, patente); todavia no hay tests de componentes. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
 
 ## Specs
 
@@ -100,17 +100,18 @@ src/
   api/generated/         cliente y metadata generados (no editar)
   entities/              metadata a mano y helpers (TS puro, sin Angular):
                          types.ts, config.ts (presentacion por entidad), registry.ts (textos, claves, busqueda, formato)
-  lib/                   TS puro con tests: odata, debounce, paginacion, patente
+  lib/                   TS puro: odata, debounce, fechas (ISO <-> datetime-local), numero (formato es-AR), patente
   app/                   raiz: app (componente), app.config.ts (providers), app.routes.ts, query-client.ts,
                          reuso-rutas.ts
   core/                  servicios de toda la app, sin pantallas:
     auth/                sesion: token (session.ts), AuthService (cuenta, permisos), authInterceptor, guards
-    notificaciones/      Notificaciones (snackbar) + notificacion/ (su componente)
+    notificaciones.ts    Notificaciones (snackbar de Material)
     color-scheme.ts      modo claro/oscuro
   layout/                cascara: app-layout/, menu-navegacion/, cuenta-menu/, color-scheme-toggle/
-  shared/ui/             alert/, badge/, page-header/, page-loader/, api-error-alert/, paginacion/, patente/, logo/,
-                         not-found/, sin-acceso/, confirmar-dialog/, menu-icons.ts (icono por grupo)
-  shared/forms/          number-input/, datetime-input/, ver-password/, errores-al-enviar.ts
+  shared/ui/             alert/, badge/, page-header/, page-loader/, api-error-alert/, patente/, logo/,
+                         not-found/, sin-acceso/, confirmar-dialog/, menu-icons.ts (icono por grupo),
+                         paginador-es.ts (textos de mat-paginator)
+  shared/forms/          numero.ts (directiva appNumero), mensaje-error.ts, ver-password/
   features/inicio/       inicio-page/, count-card/, proximos-mantenimientos-card/
   features/auth/         login-page/, cambiar-password-dialog/, politica-password.ts
   features/cuentas/      cuentas-page/, cuenta-form-dialog/, restablecer-password-dialog/, refrescar-cuentas.ts
@@ -168,35 +169,37 @@ src/
   - `singular`, `plural`, `femenino` (para "Nuevo"/"Nueva") y `group`.
   - Opcionales: `listColumns`, `searchFields`, `defaultSort` y `tituloComo` (`'patente'`: el titulo del detalle como placa).
   - `TYPE_DISPLAY_FIELDS`: como se muestra una entidad cuando aparece como relacion o en un selector.
+  - `CAMPOS_SIN_MILES`: campos numericos que no son cantidades (`AnioFabricacion`), sin separador de miles en listado, detalle y formulario.
   - `FIELD_LABELS`: etiquetas que no salen bien al separar el PascalCase. Las demas se humanizan con tildes (diccionario `WORDS` en registry).
   - `satisfies Record<EntitySet, EntityConfig>` hace que falle la compilacion si aparece un entity set nuevo sin configurar.
 - Lista:
   - Busqueda: `contains` sobre los campos de texto, o `Id eq n` si el texto es numerico.
   - Orden por columna, paginacion y `$expand` de las relaciones simples.
   - **El estado vive en la URL** (`injectEstadoListado`): `?q=&pagina=&tam=&orden=-Campo`. Se conserva al volver del detalle y funciona con atras/adelante.
+  - `mat-paginator` cuenta las paginas desde 0 y la URL desde 1: la conversion se hace en `entity-list-page`. Sus textos (`PaginadorEs`) se proveen en `entities.routes.ts`, no en `app.config.ts`, para que el paginador no entre en el bundle inicial.
   - El input escribe la URL directo (reemplazando la entrada del historial) y la consulta aplica el texto con debounce.
   - Cambiar busqueda, filas u orden vuelve a la pagina 1. No escribir la URL dentro de un `computed`.
   - El estado del listado viaja al detalle en `history.state` (`[state]` del `routerLink`), para que "Volver" lo restaure.
   - La primera columna es un link al detalle (teclado, abrir en otra pestaña); el click en la fila tambien navega.
 - Detalle:
   - Campos y relaciones simples, con link al detalle de la relacionada.
-  - Una tarjeta por coleccion, paginada, con agregar y quitar segun `canAdd` y `canRemove`.
+  - Una tarjeta por coleccion (`mat-list` + `mat-paginator`), con agregar y quitar segun `canAdd` y `canRemove`.
 - Formulario:
   - El schema zod se arma desde los campos: `nullable` → opcional; `min`/`max`; enums.
-  - Signal Forms: `form(modelo, p => validateStandardSchema(p, schema))`, mas `required()` en los obligatorios (el atributo `[required]` no se puede poner junto a `[formField]`). Al enviar se usa `schema.parse(...)` para obtener los valores transformados (trim, `''` → `null`).
-  - Los errores se ven recien despues del primer intento de guardar: cada formulario provee `ErroresAlEnviar` como `ErrorStateMatcher` (`provideErroresAlEnviar()`, `src/shared/forms/errores-al-enviar.ts`).
-  - Inputs por tipo: `matInput`, `app-number-input` (formato es-AR), `mat-slide-toggle`, `mat-select` de enum y `app-datetime-input` (datepicker + timepicker). Los controles propios implementan `FormValueControl`.
-  - En los controles propios el `[formField]` esta en el control y no en su `matInput`, que entonces no tiene `NgControl` y nunca recalcula `errorState` (su `errorStateMatcher` no se consulta). Por eso llevan el error con `sincronizarErrorState` (`errores-al-enviar.ts`); sin eso, ni el `mat-error` ni el borde rojo aparecen.
-  - Las relaciones obligatorias que no son campos del formulario (el padre en un alta desde el padre, la persona de una cuenta de rol Usuario) se marcan en el mismo intento que los demas errores, no recien cuando el resto es valido. Las fechas se mandan en ISO con zona horaria (`formatISO` de date-fns).
+  - Signal Forms: `form(modelo, p => validateStandardSchema(p, schema), { submission: { action } })` con `[formRoot]` en el `<form>`: al enviar marca todos los campos y ejecuta la accion solo si son validos. Se suma `required()` en los obligatorios (el atributo `[required]` no se puede poner junto a `[formField]`). Al enviar se usa `schema.parse(...)` para obtener los valores transformados (trim, `''` → `null`).
+  - **`[formField]` va siempre sobre el `matInput`** (o el `mat-select`, `mat-slide-toggle`, ...), nunca sobre un componente que lo envuelva: asi el error, el asterisco y el borde rojo los maneja Material. Los errores se ven al salir del campo (default de Material), con `<mat-error>{{ mensajeError(campo) }}</mat-error>` (`src/shared/forms/mensaje-error.ts`).
+  - Inputs por tipo: `matInput`, `matInput` con la directiva `appNumero` (formato es-AR; no usar `type="number"`, que leeria `1.234` como 1,234), `mat-slide-toggle`, `mat-select` de enum y `matInput type="datetime-local"`.
+  - Las relaciones obligatorias usan `required()` como cualquier campo: el padre en un alta desde el padre, la persona de una cuenta de rol Usuario y las ya asignadas en una edicion (la API no tiene DELETE para vaciarlas).
+  - Las fechas viven en el modelo como texto local (`''` si estan vacias) y se convierten con `isoALocal` / `localAIso` (`src/lib/fechas.ts`). Se mandan en ISO con zona horaria.
   - La clave de texto solo se carga en el alta.
-  - Las relaciones simples asignables se eligen con `EntitySelect` (busqueda remota; en tipos abstractos se elige primero el set).
+  - Las relaciones simples asignables son parte del modelo del formulario (`{ campos, relaciones }`) y se eligen con `EntitySelect`, que recibe el campo (`[field]`) y lo enlaza a su autocompletado (busqueda remota, `requireSelection`; en tipos abstractos se elige primero el set).
   - `injectSaveEntity` hace POST o PATCH y despues los `PUT $ref` de las relaciones que cambiaron. Si falla un `$ref` despues de un alta, navega a la edicion del registro creado y avisa que relacion falto.
 - Personalizar una entidad puntual:
   - Primero probar con `config.ts`.
   - Si no alcanza, crear una pagina propia en `src/features/<entidad>/` y registrar una ruta especifica (`/marcas/...`) antes de `:slug` en `src/app/app.routes.ts` (o, si es una subpantalla generica, en `entities.routes.ts`).
   - Reutilizar las funciones de `features/entities/data/entity-queries.ts` o las de orval.
 - Funciones genericas (`injectEntityList`, `injectEntity`, `injectNavigationCollection`, `injectSaveEntity`, `injectDeleteEntity`, `injectCollectionReference`, en `entity-queries.ts`): reciben getters (`() => this.set()`), asi reaccionan a los inputs; usan `ENTITY_API` (funciones de orval) con query keys en el formato de orval (la URL). Asi `invalidateEntitySet` invalida tanto lo generico como lo generado.
-- Despues de una mutacion: llamar a `invalidateEntitySet` (las funciones genericas ya lo hacen, con `invalidarEscritura`: invalidan tambien los sets que la API modifica como efecto, por ejemplo `Automoviles` al guardar un servicio reparador porque sube su kilometraje, y los proximos mantenimientos) y mostrar una notificacion (`Notificaciones.show`, `src/core/notificaciones/notificaciones.ts`, sobre el snackbar de Material).
+- Despues de una mutacion: llamar a `invalidateEntitySet` (las funciones genericas ya lo hacen, con `invalidarEscritura`: invalidan tambien los sets que la API modifica como efecto, por ejemplo `Automoviles` al guardar un servicio reparador porque sube su kilometraje, y los proximos mantenimientos) y mostrar una notificacion (`Notificaciones.show(mensaje)`, `src/core/notificaciones.ts`, sobre el snackbar de Material).
 - Errores y carga: usar `PageLoader` y `ApiErrorAlert`, no reinventarlos.
 - Encabezado de cada pantalla con `PageHeader` (titulo, migas y acciones). Textos con genero con `textoNuevo` y `concordar` (registry), no con `femenino ? 'a' : 'o'`.
 - **Organizacion** (pedido del usuario; es la recomendada por Angular 22):
@@ -206,7 +209,9 @@ src/
 - **Plantillas sin logica**: lo que se muestra se arma en `computed` (modelos de vista: filas, campos, links ya resueltos) y la plantilla solo lo lee. No llamar desde la plantilla a funciones que formatean o arman arrays (se ejecutan en cada deteccion de cambios), ni exponer helpers del registry como propiedades del componente.
 - Enlaces activos del menu con `routerLinkActive` (no se calcula a mano).
 - Componentes standalone con `ChangeDetectionStrategy.OnPush`, `input()`/`output()`/`model()`, `inject()` y control flow (`@if`, `@for`). Estado local con signals; nada de `NgModule` ni zone.js.
-- UI con componentes de Angular Material. Evitar CSS propio salvo que haga falta: para el layout usar las utilidades de `src/styles.scss` (`.stack`, `.group`, `.group-between`, `.group-end`, `.grid-2`, `.grid-2-md`, `.tenue`, `.texto-chico`, `.tabular`, `.boton-peligro`, `table.tabla`). Material no trae alertas, insignias ni paginacion con numeros: usar `app-alert`, `app-badge` y `app-paginacion`.
+- **Usar el comportamiento por defecto de Material antes que un control propio** (decision del usuario, 0.9.0): no envolver sus controles, ni cambiar su forma, posicion o momento de validacion para imitar otro diseno. Un control propio se justifica solo si Material no lo trae o si evita un error de datos (ej. `appNumero`).
+- UI con componentes de Angular Material. Evitar CSS propio salvo que haga falta: para el layout usar las utilidades de `src/styles.scss` (`.stack`, `.group-between`, `.group-end`, `.grid-2`, `.grid-2-md`, `.tenue`, `.texto-chico`, `.boton-peligro`, `table.tabla`). Material no trae alertas ni insignias de texto: usar `app-alert` y `app-badge`.
+- Boton con una accion en curso: `[showProgress]` de `matButton` con un `mat-progress-spinner progressIndicator` adentro. El icono de un `matButton` lleva `matButtonIcon`.
 - Diálogos con `MatDialog`; para confirmar una accion destructiva, `ConfirmarDialog` (`src/shared/ui/confirmar-dialog/`). El ancho por defecto de los dialogos (440 px) esta en `app.config.ts` (`MAT_DIALOG_DEFAULT_OPTIONS`): no repetirlo al abrirlos.
 - **Estetica** (spec 02, "Estetica"): Barlow, primario petroleo (paleta generada con `ng g @angular/material:theme-color --primary-color=#1c5d78` en `src/styles/_theme-colors.scss`) y defaults en `app.config.ts` (`mat-form-field` con contorno, `mat-card` con borde: no repetirlos). Los colores de estado son variables CSS (`--estado-rojo`, ...) con `light-dark()`. La placa de la patente es el unico elemento "de marca".
 - **Modo claro / oscuro**: `ColorScheme` (`src/core/color-scheme.ts`) pone `color-scheme` en `<html>` y el tema usa `theme-type: color-scheme`. La clave de `localStorage` sigue siendo `mantine-color-scheme-value`, para conservar la eleccion de la version anterior; `index.html` la aplica antes de arrancar.
@@ -246,7 +251,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.8.0** (migracion a Angular; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.9.0** (rediseño con Material nativo; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.
@@ -254,7 +259,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 - `src/api/generated/` **se versiona en git** para que los diffs muestren los cambios de contrato. Se regenera y se commitea en el mismo commit que actualiza `openapi/simaveh.json`.
   - Los generados llevan un **encabezado fijo**, sin la version ni la descripcion de la API (`override.header` en `orval.config.ts`). Asi, un cambio de version o de descripcion de la API solo modifica `openapi/simaveh.json`, y el diff de los generados muestra unicamente cambios reales del contrato. No volver al encabezado por defecto de orval; lo mismo vale para el que escribe `scripts/gen-entity-metadata.ts`.
 - **Fin de linea**: `.gitattributes` fija LF (`* text=auto eol=lf`), igual que Prettier y orval, asi no aparecen avisos LF/CRLF ni archivos "modificados" sin cambios.
-- **Bundle**: Angular CLI no separa dependencias en chunks manuales. Las pantallas se cargan en diferido, el dialogo de cambio de contrasena con `import()` y el adapter de fechas solo con `app-datetime-input`. `angular.json` tiene budgets (bundle inicial: aviso en 1 MB, error en 1,5 MB).
+- **Bundle**: Angular CLI no separa dependencias en chunks manuales. Las pantallas se cargan en diferido y el dialogo de cambio de contrasena con `import()`. `angular.json` tiene budgets (bundle inicial: aviso en 1 MB, error en 1,5 MB).
 
 ## Pendientes conocidos
 

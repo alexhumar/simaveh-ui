@@ -18,7 +18,7 @@ Pantalla `/:slug`, común a las 33 entidades.
 - Formato de los valores:
   - Booleanos: "Sí" / "No".
   - Fechas: `dd/mm/aa hh:mm` (formato argentino).
-  - Números: separador de miles `.` y decimal `,`, con hasta 4 decimales.
+  - Números: separador de miles `.` y decimal `,`, con hasta 4 decimales. Los años (`AnioFabricacion`) van sin separador: "2020".
   - Enums: el valor con las palabras separadas ("NoPosee" → "No posee", "CamionLigero" → "Camion ligero").
   - Vacíos: "—".
 - Las relaciones simples de las columnas se traen en el mismo pedido (`$expand`).
@@ -41,7 +41,7 @@ Pantalla `/:slug`, común a las 33 entidades.
 ## Paginación
 
 - Filas por página: 10 o **25** (por defecto). No se ofrecen más porque la API devuelve a lo sumo 25 elementos por respuesta (ver [decisiones](decisiones.md)).
-- Abajo: el total de registros ("12 marcas") y el paginador.
+- Abajo, el paginador de Material: el selector "Filas por página", el rango y el total de registros ("1 – 25 de 312"; "0 de 0" si no hay) y los botones de primera, anterior, siguiente y última página. No hay números de página.
 - Mientras se carga otra página, la tabla anterior queda visible y atenuada (no parpadea).
 
 ## Estado en la URL

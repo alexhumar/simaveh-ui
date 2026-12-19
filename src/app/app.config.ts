@@ -30,7 +30,7 @@ export const appConfig: ApplicationConfig = {
       withDevtools(() => ({ buttonPosition: 'bottom-left' })),
     ),
     { provide: LOCALE_ID, useValue: 'es-AR' },
-    { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline', subscriptSizing: 'dynamic' } },
+    { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline' } },
     { provide: MAT_CARD_CONFIG, useValue: { appearance: 'outlined' } },
     // Ancho de los dialogos (el formulario de cuentas pide uno mayor al abrirse).
     { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { ...new MatDialogConfig(), width: '440px' } },

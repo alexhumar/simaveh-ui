@@ -2,6 +2,19 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-19 — Rediseño con Material nativo (UI 0.9.0)
+
+Planteo del usuario: la migración a Angular había conservado el diseño pensado para React y Mantine, y para imitarlo hacían falta controles propios. Esos controles eran la parte más frágil (de ahí salieron los defectos D-005 y D-006 de `simaveh-e2e`). Se rediseñó a partir de lo que Material ya resuelve, para tener menos lógica propia.
+
+- **Alcance: Material nativo** (elegido por el usuario). Cambian los controles y el aspecto; no cambian las pantallas, las rutas, los permisos ni los flujos. Se conservan Barlow, el azul petróleo, la patente como placa, el modo claro / oscuro y los íconos de Tabler.
+- **Los errores aparecen al salir del campo** (elegido por el usuario), que es el comportamiento de Material. Reemplaza la decisión del 2026-12-10 de mostrarlos recién al intentar guardar.
+- **La fecha y la hora usan el campo del navegador** (elegido por el usuario), en lugar de un calendario y una lista de horas. El formato que se ve depende del idioma del navegador. Se quitó el adaptador de fechas de Material.
+- **El paginador es el de Material** (elegido por el usuario), con el rango y el total, sin números de página. Reemplaza a `app-paginacion`.
+- **Los números siguen con formato argentino**, con una directiva propia, en lugar del campo numérico del navegador: ahí `1.234` podría guardarse como 1,234 en un importe, sin aviso. Un valor fuera de rango ya no se corrige solo: se muestra el error.
+- **Los años se muestran sin separador de miles** ("2020", no "2.020"), pedido del usuario. Los campos numéricos que no son cantidades se listan en `CAMPOS_SIN_MILES` (`src/entities/config.ts`).
+- **Una relación ya asignada es obligatoria en la edición**. La API no permite vaciarla; antes, borrarla no tenía efecto y no se avisaba.
+- **Se conservan `app-alert`, `app-badge` y las tablas estáticas propias**: Material no trae alertas, y sus chips son para elementos interactivos.
+
 ## 2026-12-19 — Versión mínima de la API (UI 0.8.0)
 
 - **La UI 0.8.0 requiere la API 0.12.1** (confirmado por el usuario; antes, 0.12.0). Con la 0.12.0 la interfaz ofrece dos acciones que la API rechaza con 501: agregar una categoría desde el detalle de una marca y asignar el vehículo de un servicio de reparador. Además, borrar un registro en uso responde 500, sin explicar el motivo; la 0.12.1 responde 409 con el mensaje.

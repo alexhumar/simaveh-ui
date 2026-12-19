@@ -15,7 +15,7 @@ import IconTrash from '@tabler/icons-angular/icons/IconTrash';
 import { injectDeleteCuenta, injectListCuentas } from '../../../api/generated/endpoints/cuentas/cuentas';
 import { getListUsuarioQueryOptions } from '../../../api/generated/endpoints/usuarios/usuarios';
 import type { Cuenta } from '../../../api/generated/model/cuenta';
-import { Notificaciones } from '../../../core/notificaciones/notificaciones';
+import { Notificaciones } from '../../../core/notificaciones';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Badge } from '../../../shared/ui/badge/badge';
 import { ConfirmarDialog, type ConfirmarDialogData } from '../../../shared/ui/confirmar-dialog/confirmar-dialog';
@@ -140,7 +140,7 @@ export class CuentasPage {
       .open(ConfirmarDialog, { data })
       .afterClosed()
       .subscribe((eliminada) => {
-        if (eliminada) this.notificaciones.show({ color: 'green', message: 'Cuenta eliminada.' });
+        if (eliminada) this.notificaciones.show('Cuenta eliminada.');
       });
   }
 }

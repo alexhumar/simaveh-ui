@@ -1,7 +1,7 @@
 <div class="stack formulario">
   <app-page-header [migas]="migas()" [title]="title()" />
   <mat-card class="tarjeta">
-    <form class="stack" (submit)="enviar($event)" novalidate>
+    <form class="stack" [formRoot]="formulario">
       @if (fields().length > 0) {
         <div class="grid-2">
           @for (c of campos(); track c.meta.name) {
@@ -14,16 +14,18 @@
                 </div>
               }
               @case ('integer') {
-                <app-number-input
-                  [formField]="$any(control)"
-                  [label]="c.label"
-                  [allowDecimal]="false"
-                  [minimo]="f.min"
-                  [maximo]="f.max"
-                />
+                <mat-form-field>
+                  <mat-label>{{ c.label }}</mat-label>
+                  <input matInput appNumero entero [sinMiles]="c.sinMiles" [formField]="$any(control)" />
+                  <mat-error>{{ mensajeError(control) }}</mat-error>
+                </mat-form-field>
               }
               @case ('decimal') {
-                <app-number-input [formField]="$any(control)" [label]="c.label" [minimo]="f.min" [maximo]="f.max" />
+                <mat-form-field>
+                  <mat-label>{{ c.label }}</mat-label>
+                  <input matInput appNumero [formField]="$any(control)" />
+                  <mat-error>{{ mensajeError(control) }}</mat-error>
+                </mat-form-field>
               }
               @case ('enum') {
                 <mat-form-field>
@@ -48,7 +50,11 @@
                 </mat-form-field>
               }
               @case ('datetime') {
-                <app-datetime-input [formField]="$any(control)" [label]="c.label" [clearable]="f.nullable" />
+                <mat-form-field>
+                  <mat-label>{{ c.label }}</mat-label>
+                  <input matInput type="datetime-local" [formField]="$any(control)" />
+                  <mat-error>{{ mensajeError(control) }}</mat-error>
+                </mat-form-field>
               }
               @default {
                 <mat-form-field>
@@ -66,16 +72,8 @@
       }
       @if (navigations().length > 0) {
         <div class="grid-2">
-          @for (r of relaciones(); track r.meta.name) {
-            <app-entity-select
-              [label]="r.label"
-              [sets]="r.sets"
-              [value]="navValues()[r.meta.name] ?? null"
-              (valueChange)="setNav(r.meta, $event)"
-              [withAsterisk]="r.esPadre"
-              [error]="r.esPadre && faltaPadre() ? REQUIRED : undefined"
-              [clearable]="r.limpiable"
-            />
+          @for (r of relaciones(); track r.nombre) {
+            <app-entity-select [label]="r.label" [sets]="r.sets" [field]="r.control" />
           }
         </div>
       }
@@ -91,10 +89,8 @@
 
       <div class="group-end">
         <a matButton="outlined" [routerLink]="cancelar()">Cancelar</a>
-        <button matButton="filled" type="submit" [disabled]="save.isPending()">
-          @if (save.isPending()) {
-            <mat-progress-spinner class="boton-spinner" mode="indeterminate" diameter="16" />
-          }
+        <button matButton="filled" type="submit" [disabled]="save.isPending()" [showProgress]="save.isPending()">
+          <mat-progress-spinner progressIndicator mode="indeterminate" diameter="20" />
           Guardar
         </button>
       </div>

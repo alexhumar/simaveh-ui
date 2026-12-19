@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import {
   FormField,
+  FormRoot,
   form,
   required,
   validateStandardSchema,
@@ -28,11 +29,10 @@ import { TablerIconComponent } from '@tabler/icons-angular';
 import IconX from '@tabler/icons-angular/icons/IconX';
 import { z } from 'zod';
 import type { EntitySet } from '../../../api/generated/entities';
-import { Notificaciones } from '../../../core/notificaciones/notificaciones';
+import { CAMPOS_SIN_MILES } from '../../../entities/config';
+import { Notificaciones } from '../../../core/notificaciones';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Alert } from '../../../shared/ui/alert/alert';
-import { DateTimeInput } from '../../../shared/forms/datetime-input/datetime-input';
-import { NumberInput } from '../../../shared/forms/number-input/number-input';
 import { PageHeader, type Miga } from '../../../shared/ui/page-header/page-header';
 import { ApiErrorAlert } from '../../../shared/ui/api-error-alert/api-error-alert';
 import {
@@ -48,12 +48,20 @@ import {
   type EntityDefinition,
 } from '../../../entities/registry';
 import type { EntityKey, EntityRecord, FieldMeta, NavigationMeta } from '../../../entities/types';
-import { ErroresAlEnviar, mensajeError, provideErroresAlEnviar } from '../../../shared/forms/errores-al-enviar';
+import { isoALocal, localAIso } from '../../../lib/fechas';
+import { mensajeError } from '../../../shared/forms/mensaje-error';
+import { Numero } from '../../../shared/forms/numero';
 import { EntitySelect, type EntityRef } from '../entity-select/entity-select';
 import { ReferenceAssignmentError, injectSaveEntity } from '../data/entity-queries';
 
-type FormValues = Record<string, unknown>;
-type NavValues = Record<string, EntityRef | null>;
+type Valores = Record<string, unknown>;
+type Relaciones = Record<string, EntityRef | null>;
+
+/** Modelo del formulario: los campos de la entidad y sus relaciones simples (que se guardan aparte, con `$ref`). */
+interface Modelo {
+  campos: Valores;
+  relaciones: Relaciones;
+}
 
 const REQUIRED = 'Campo obligatorio.';
 
@@ -86,17 +94,20 @@ function fieldSchema(field: FieldMeta, isKey: boolean): z.ZodType {
       return field.nullable ? e.nullable() : e;
     }
     case 'datetime':
-      return field.nullable ? z.string().nullable() : z.string({ error: REQUIRED }).min(1, REQUIRED);
+      // El campo edita texto local; a la API va en ISO con zona horaria.
+      return (field.nullable ? z.string() : z.string().min(1, REQUIRED)).transform(localAIso);
   }
 }
 
-function emptyValue(field: FieldMeta) {
+function valorInicial(field: FieldMeta, entity?: EntityRecord) {
+  const valor = entity?.[field.name];
+  if (field.kind === 'datetime') return isoALocal(valor as string | null | undefined);
+  if (valor != null) return valor;
   if (field.kind === 'boolean') return false;
-  if (field.kind === 'string') return '';
-  return null;
+  return field.kind === 'string' ? '' : null;
 }
 
-function toNavValues(navigations: NavigationMeta[], entity?: EntityRecord): NavValues {
+function relacionesIniciales(navigations: NavigationMeta[], entity?: EntityRecord): Relaciones {
   return Object.fromEntries(
     navigations.map((n) => {
       const related = entity?.[n.name] as EntityRecord | null | undefined;
@@ -129,17 +140,16 @@ function navegacionesDelFormulario(definition: EntityDefinition, esAdmin: boolea
 interface CampoFormulario {
   meta: FieldMeta;
   label: string;
+  sinMiles: boolean;
   control: FieldTree<unknown>;
   opciones: { value: string; label: string }[];
 }
 
 interface RelacionFormulario {
-  meta: NavigationMeta;
+  nombre: string;
   label: string;
   sets: EntitySet[];
-  /** Relacion con el padre en un alta desde el padre: obligatoria. */
-  esPadre: boolean;
-  limpiable: boolean;
+  control: FieldTree<EntityRef | null>;
 }
 
 /**
@@ -148,9 +158,9 @@ interface RelacionFormulario {
 @Component({
   selector: 'app-entity-form-body',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideErroresAlEnviar()],
   imports: [
     FormField,
+    FormRoot,
     MatButton,
     MatCard,
     MatError,
@@ -167,9 +177,8 @@ interface RelacionFormulario {
     TablerIconComponent,
     Alert,
     ApiErrorAlert,
-    DateTimeInput,
     EntitySelect,
-    NumberInput,
+    Numero,
     PageHeader,
   ],
   templateUrl: './entity-form-body.html',
@@ -179,7 +188,6 @@ export class EntityFormBody implements OnInit {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly notificaciones = inject(Notificaciones);
-  private readonly errores = inject(ErroresAlEnviar);
   private readonly injector = inject(Injector);
 
   readonly definition = input.required<EntityDefinition>();
@@ -187,7 +195,6 @@ export class EntityFormBody implements OnInit {
   readonly entity = input<EntityRecord>();
 
   protected readonly IconX = IconX;
-  protected readonly REQUIRED = REQUIRED;
   protected readonly isEdit = computed(() => this.entityKey() !== undefined);
   /**
    * Alta a traves del padre: si la cuenta no puede crear suelto (ej. un Usuario y un Servicio), la relacion con el
@@ -210,12 +217,11 @@ export class EntityFormBody implements OnInit {
     ),
   );
 
-  protected readonly modelo = signal<FormValues>({});
+  private readonly modelo = signal<Modelo>({ campos: {}, relaciones: {} });
   /** Se arma al iniciar, cuando ya se conocen la entidad y sus campos (ver ngOnInit). */
-  protected formulario!: FieldTree<FormValues>;
-  protected readonly faltaPadre = signal(false);
-  private initialNavs: NavValues = {};
-  protected readonly navValues = signal<NavValues>({});
+  protected formulario!: FieldTree<Modelo>;
+  /** Relaciones asignadas al abrir el formulario: solo se guardan las que cambian. */
+  private asignadas: Relaciones = {};
 
   protected readonly save = injectSaveEntity(() => this.definition().set);
   protected readonly errorReferencias = computed(() => {
@@ -247,7 +253,8 @@ export class EntityFormBody implements OnInit {
     this.fields().map((f) => ({
       meta: f,
       label: fieldLabel(f.name),
-      control: this.campo(f.name),
+      sinMiles: CAMPOS_SIN_MILES.has(f.name),
+      control: (this.formulario.campos as unknown as Record<string, FieldTree<unknown>>)[f.name]!,
       opciones: (f.enumValues ?? []).map((v) => ({ value: v, label: enumLabel(v) })),
     })),
   );
@@ -255,11 +262,10 @@ export class EntityFormBody implements OnInit {
   /** Relaciones simples asignables, ya armadas para la plantilla. */
   protected readonly relaciones = computed<RelacionFormulario[]>(() =>
     this.navigations().map((n) => ({
-      meta: n,
+      nombre: n.name,
       label: fieldLabel(n.name),
       sets: n.targetSets as EntitySet[],
-      esPadre: this.esPadre(n),
-      limpiable: this.relacionLimpiable(n),
+      control: (this.formulario.relaciones as unknown as Record<string, FieldTree<EntityRef | null>>)[n.name]!,
     })),
   );
 
@@ -272,46 +278,31 @@ export class EntityFormBody implements OnInit {
   ngOnInit(): void {
     const entity = this.entity();
     const fields = this.fields();
-    const schema = this.schema() as z.ZodType<FormValues>;
-    this.modelo.set(Object.fromEntries(fields.map((f) => [f.name, entity?.[f.name] ?? emptyValue(f)])));
+    const navigations = this.navigations();
+    const padre = this.alta()?.navegacionHijo;
+    this.asignadas = relacionesIniciales(navigations, entity);
+    this.modelo.set({
+      campos: Object.fromEntries(fields.map((f) => [f.name, valorInicial(f, entity)])),
+      relaciones: this.asignadas,
+    });
     // Las reglas salen del schema zod; `required` ademas marca el campo como obligatorio (asterisco y aria-required).
     this.formulario = form(
       this.modelo,
       (p) => {
-        validateStandardSchema(p, schema);
-        const campos = p as unknown as Record<string, SchemaPath<unknown>>;
+        validateStandardSchema(p.campos, this.schema() as z.ZodType<Valores>);
+        const campos = p.campos as unknown as Record<string, SchemaPath<unknown>>;
         for (const f of fields) if (this.requerido(f)) required(campos[f.name]!, { message: REQUIRED });
+        // El padre es obligatorio; una relacion ya asignada, tambien: la API no permite vaciarla (no hay DELETE $ref).
+        const relaciones = p.relaciones as unknown as Record<string, SchemaPath<EntityRef | null>>;
+        for (const n of navigations)
+          if (n.name === padre || this.asignadas[n.name]) required(relaciones[n.name]!, { message: REQUIRED });
       },
-      { injector: this.injector },
+      { injector: this.injector, submission: { action: async () => this.guardar() } },
     );
-    this.initialNavs = toNavValues(this.navigations(), entity);
-    this.navValues.set(this.initialNavs);
-  }
-
-  private campo(nombre: string): FieldTree<unknown> {
-    return (this.formulario as unknown as Record<string, FieldTree<unknown>>)[nombre]!;
-  }
-
-  private esClave(field: FieldMeta): boolean {
-    return field.name === this.definition().key.name;
   }
 
   private requerido(field: FieldMeta): boolean {
-    return this.esClave(field) || (!field.nullable && field.kind !== 'boolean');
-  }
-
-  private esPadre(navegacion: NavigationMeta): boolean {
-    return navegacion.name === this.alta()?.navegacionHijo;
-  }
-
-  /** La API no permite quitar una relacion simple ya asignada (no hay DELETE $ref). */
-  private relacionLimpiable(navegacion: NavigationMeta): boolean {
-    return !this.initialNavs[navegacion.name] && !this.esPadre(navegacion);
-  }
-
-  protected setNav(navegacion: NavigationMeta, valor: EntityRef | null): void {
-    this.navValues.update((v) => ({ ...v, [navegacion.name]: valor }));
-    if (this.esPadre(navegacion)) this.faltaPadre.set(false);
+    return field.name === this.definition().key.name || (!field.nullable && field.kind !== 'boolean');
   }
 
   private nombresFallidos(error: ReferenceAssignmentError): string {
@@ -322,21 +313,15 @@ export class EntityFormBody implements OnInit {
     return entityPath(this.definition().set, key);
   }
 
-  protected enviar(evento: Event): void {
-    evento.preventDefault();
-    this.errores.enviado.set(true);
+  private guardar(): void {
     const alta = this.alta();
-    const navValues = this.navValues();
-    const padre = alta ? navValues[alta.navegacionHijo] : null;
-    // La relacion con el padre se marca junto con los demas errores, aunque haya otros campos invalidos.
-    this.faltaPadre.set(!!alta && !padre);
-    if (this.formulario().invalid() || this.faltaPadre()) return;
-
+    const { campos, relaciones } = this.modelo();
+    const padre = alta ? relaciones[alta.navegacionHijo] : null;
     // Los valores salen del schema: texto sin espacios de mas y los opcionales vacios como null.
-    const values = this.schema().parse(this.modelo()) as FormValues;
+    const values = this.schema().parse(campos) as Valores;
     const references = this.navigations()
       .filter((n) => n.name !== alta?.navegacionHijo)
-      .map((n) => ({ navigation: n.name, value: navValues[n.name], initial: this.initialNavs[n.name] }))
+      .map((n) => ({ navigation: n.name, value: relaciones[n.name], initial: this.asignadas[n.name] }))
       .filter(({ value, initial }) => value && (value.set !== initial?.set || value.key !== initial?.key))
       .map(({ navigation, value }) => ({ navigation, targetSet: value!.set, targetKey: value!.key }));
     const crearDesde =
@@ -350,20 +335,14 @@ export class EntityFormBody implements OnInit {
       { key: this.entityKey(), data: values, references, crearDesde },
       {
         onSuccess: (savedKey) => {
-          this.notificaciones.show({
-            color: 'green',
-            message: `${definition.singular} ${concordar(definition, isEdit ? 'actualizad' : 'cread')}.`,
-          });
+          this.notificaciones.show(`${definition.singular} ${concordar(definition, isEdit ? 'actualizad' : 'cread')}.`);
           void this.router.navigateByUrl(this.detailPath(savedKey));
         },
         onError: (error) => {
           // Alta guardada pero con relaciones pendientes: seguir en la edicion del registro creado.
           if (error instanceof ReferenceAssignmentError && !isEdit) {
-            this.notificaciones.show({
-              color: 'yellow',
-              title: `${definition.singular} ${concordar(definition, 'guardad')}`,
-              message: `No se pudo asignar: ${this.nombresFallidos(error)}.`,
-            });
+            const guardado = `${definition.singular} ${concordar(definition, 'guardad')}`;
+            this.notificaciones.show(`${guardado}. No se pudo asignar: ${this.nombresFallidos(error)}.`);
             void this.router.navigateByUrl(`${this.detailPath(error.key)}/editar`, { replaceUrl: true });
           }
         },

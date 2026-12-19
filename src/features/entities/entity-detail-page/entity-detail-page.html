@@ -14,18 +14,18 @@
       }
       <ng-container acciones>
         <a matButton="outlined" [routerLink]="listadoUrl()">
-          <tabler-icon [icon]="IconArrowLeft" [size]="18" aria-hidden="true" />
+          <tabler-icon matButtonIcon [icon]="IconArrowLeft" [size]="18" aria-hidden="true" />
           Volver
         </a>
         @if (permisos().puedeModificar(def.set)) {
           <a matButton="filled" [routerLink]="rutaEditar()">
-            <tabler-icon [icon]="IconPencil" [size]="18" aria-hidden="true" />
+            <tabler-icon matButtonIcon [icon]="IconPencil" [size]="18" aria-hidden="true" />
             Editar
           </a>
         }
         @if (permisos().puedeBorrar(def.set)) {
           <button matButton="tonal" type="button" class="boton-peligro" (click)="confirmarBorrado()">
-            <tabler-icon [icon]="IconTrash" [size]="18" aria-hidden="true" />
+            <tabler-icon matButtonIcon [icon]="IconTrash" [size]="18" aria-hidden="true" />
             Eliminar
           </button>
         }
