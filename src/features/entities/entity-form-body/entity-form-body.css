@@ -1,0 +1,21 @@
+.formulario {
+  max-width: 860px;
+}
+.tarjeta {
+  padding: 16px;
+}
+.interruptor {
+  padding-top: 16px;
+}
+.divisor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.75rem;
+  color: var(--texto-tenue);
+}
+.divisor::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}

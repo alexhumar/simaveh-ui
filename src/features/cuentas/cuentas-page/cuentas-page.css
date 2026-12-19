@@ -1,0 +1,16 @@
+table {
+  min-width: 700px;
+}
+th.acciones,
+td.acciones {
+  width: 48px;
+  padding: 0;
+}
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mat-mdc-menu-item tabler-icon {
+  margin-right: 12px;
+}

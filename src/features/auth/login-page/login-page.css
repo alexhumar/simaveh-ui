@@ -1,0 +1,25 @@
+:host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.esquina {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.tarjeta {
+  width: 380px;
+  max-width: 100%;
+  padding: 32px;
+  box-sizing: border-box;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

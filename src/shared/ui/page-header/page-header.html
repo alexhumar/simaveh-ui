@@ -1,0 +1,24 @@
+<div class="texto">
+  @if (migas().length) {
+    <nav aria-label="Ubicación" class="migas">
+      @for (m of migas(); track $index) {
+        @if (!$first) {
+          <span class="separador" aria-hidden="true">›</span>
+        }
+        @if (m.to) {
+          <a [routerLink]="destino(m.to)">{{ m.label }}</a>
+        } @else {
+          <span class="tenue">{{ m.label }}</span>
+        }
+      }
+    </nav>
+  }
+  <h2>
+    {{ title() }}
+    <ng-content select="[titulo]" />
+  </h2>
+  <ng-content select="[descripcion]" />
+</div>
+<div class="acciones">
+  <ng-content select="[acciones]" />
+</div>

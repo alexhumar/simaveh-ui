@@ -1,0 +1,29 @@
+.enlace {
+  color: inherit;
+  text-decoration: none;
+}
+.tarjeta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+.enlace:hover .tarjeta {
+  background: var(--mat-sys-surface-container-low);
+}
+.icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+.total {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

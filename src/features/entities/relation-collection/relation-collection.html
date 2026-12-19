@@ -1,0 +1,67 @@
+<mat-card class="tarjeta stack">
+  <h4>{{ titulo() }}</h4>
+
+  @if (canAdd()) {
+    <form class="agregar" [formRoot]="formulario">
+      <app-entity-select
+        [sets]="targetSets()"
+        [field]="formulario.elegida"
+        placeholder="Buscar para agregar..."
+        [excludeKeys]="clavesActuales()"
+      />
+      <button
+        matButton="filled"
+        type="submit"
+        [disabled]="!elegida() || add.isPending()"
+        [showProgress]="add.isPending()"
+      >
+        <mat-progress-spinner progressIndicator mode="indeterminate" diameter="20" />
+        <tabler-icon matButtonIcon [icon]="IconPlus" [size]="18" aria-hidden="true" />
+        Agregar
+      </button>
+    </form>
+  }
+
+  @if (lista.error(); as error) {
+    <app-api-error-alert [error]="error" />
+  }
+  @if (!lista.isPending() && items().length === 0) {
+    <div class="tenue texto-chico">Sin elementos.</div>
+  }
+  @if (items().length > 0) {
+    <mat-list>
+      @for (item of items(); track item.targetSet + '-' + item.key) {
+        <mat-list-item>
+          @if (item.ruta) {
+            <a [routerLink]="item.ruta">{{ item.texto }}</a>
+          } @else {
+            {{ item.texto }}
+          }
+          @if (canRemove() && item.targetSet) {
+            <button
+              matListItemMeta
+              matIconButton
+              type="button"
+              matTooltip="Quitar de la relación"
+              [attr.aria-label]="'Quitar ' + item.texto"
+              [disabled]="remove.isPending()"
+              [showProgress]="remove.isPending() && remove.variables()?.targetKey === item.key"
+              (click)="quitar(item.targetSet, item.key)"
+            >
+              <mat-progress-spinner progressIndicator mode="indeterminate" diameter="20" />
+              <tabler-icon [icon]="IconX" [size]="16" aria-hidden="true" />
+            </button>
+          }
+        </mat-list-item>
+      }
+    </mat-list>
+  }
+  <mat-paginator
+    hidePageSize
+    [length]="total()"
+    [pageSize]="PAGE_SIZE"
+    [pageIndex]="pagina()"
+    (page)="pagina.set($event.pageIndex)"
+    [attr.aria-label]="'Páginas de ' + titulo()"
+  />
+</mat-card>

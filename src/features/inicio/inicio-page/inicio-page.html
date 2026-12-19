@@ -1,0 +1,13 @@
+<div class="stack">
+  <app-page-header title="Inicio">
+    <div descripcion class="tenue">Hola, {{ auth.cuenta()?.usuario }}.</div>
+  </app-page-header>
+  @if (conAvisos()) {
+    <app-proximos-mantenimientos-card />
+  }
+  <div class="grilla">
+    @for (set of visibles(); track set) {
+      <app-count-card [set]="set" />
+    }
+  </div>
+</div>

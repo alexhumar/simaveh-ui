@@ -2,6 +2,45 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-19 — Rediseño con Material nativo (UI 0.9.0)
+
+Planteo del usuario: la migración a Angular había conservado el diseño pensado para React y Mantine, y para imitarlo hacían falta controles propios. Esos controles eran la parte más frágil (de ahí salieron los defectos D-005 y D-006 de `simaveh-e2e`). Se rediseñó a partir de lo que Material ya resuelve, para tener menos lógica propia.
+
+- **Alcance: Material nativo** (elegido por el usuario). Cambian los controles y el aspecto; no cambian las pantallas, las rutas, los permisos ni los flujos. Se conservan Barlow, el azul petróleo, la patente como placa, el modo claro / oscuro y los íconos de Tabler.
+- **Los errores aparecen al salir del campo** (elegido por el usuario), que es el comportamiento de Material. Reemplaza la decisión del 2026-12-10 de mostrarlos recién al intentar guardar.
+- **La fecha y la hora usan el campo del navegador** (elegido por el usuario), en lugar de un calendario y una lista de horas. El formato que se ve depende del idioma del navegador. Se quitó el adaptador de fechas de Material.
+- **El paginador es el de Material** (elegido por el usuario), con el rango y el total, sin números de página. Reemplaza a `app-paginacion`.
+- **Los números siguen con formato argentino**, con una directiva propia, en lugar del campo numérico del navegador: ahí `1.234` podría guardarse como 1,234 en un importe, sin aviso. Un valor fuera de rango ya no se corrige solo: se muestra el error.
+- **El Id, el año de fabricación y el número de calle se muestran sin separador de miles** ("2020", no "2.020"), pedido del usuario. Los campos numéricos que no son cantidades se listan en `CAMPOS_SIN_MILES` (`src/entities/config.ts`).
+- **Una relación ya asignada es obligatoria en la edición**. La API no permite vaciarla; antes, borrarla no tenía efecto y no se avisaba.
+- **Se conservan `app-alert`, `app-badge` y las tablas estáticas propias**: Material no trae alertas, y sus chips son para elementos interactivos.
+
+## 2026-12-19 — Versión mínima de la API (UI 0.8.0)
+
+- **La UI 0.8.0 requiere la API 0.12.1** (confirmado por el usuario; antes, 0.12.0). Con la 0.12.0 la interfaz ofrece dos acciones que la API rechaza con 501: agregar una categoría desde el detalle de una marca y asignar el vehículo de un servicio de reparador. Además, borrar un registro en uso responde 500, sin explicar el motivo; la 0.12.1 responde 409 con el mensaje.
+
+## 2026-12-10 — Correcciones de la revisión e2e (UI 0.8.0)
+
+- **Filas por página: 10 y 25** (elegido por el usuario, entre subir el límite de la API o limitar el listado). La API devuelve a lo sumo 25 elementos por respuesta: con 50 o 100 filas el listado mostraba 25 y la página siguiente salteaba registros. Un `tam` de 50 o 100 en una URL vieja pasa al valor por defecto.
+
+## 2026-12-10 — Migración a Angular (UI 0.8.0)
+
+Pedido del usuario: React no lo convencía y conoce Angular. Es solo un cambio de framework: no cambian la funcionalidad, los textos, las rutas, los permisos ni los flujos.
+
+- **Angular 22** (standalone, signals, sin zone.js), con **Angular CLI** como build (elegido por el usuario). Es la última versión estable y la que recomienda el equipo de Angular.
+- **TypeScript 6.0** en lugar de 7.0: el compilador de Angular 22 todavía no acepta TypeScript 7.
+- **Angular Material** en lugar de Mantine (elegido por el usuario, aceptando que el aspecto no queda idéntico). Se lo acerca a la estética anterior con un tema propio: paleta generada del azul petróleo, Barlow y bordes rectos. Material no trae alertas, insignias ni una paginación con números de página: se hicieron componentes chicos propios (`app-alert`, `app-badge`, `app-paginacion`).
+- **TanStack Query para Angular + `HttpClient`** (elegido por el usuario), en lugar de TanStack Query para React y axios. Se conservan las query keys, la invalidación y el cliente generado por orval (`angular-query`). Un error de conexión (sin respuesta de la API) ahora dice "No se pudo conectar con la API.".
+- **Signal Forms + zod** (elegido por el usuario), en lugar de react-hook-form. Se reutilizan los mismos schemas zod y, como antes, los errores se muestran recién al intentar guardar.
+- **date-fns** en lugar de dayjs: Angular Material trae un adaptador de fechas para date-fns y no para dayjs. La fecha y la hora del formulario se eligen en dos campos (calendario y lista de horas), porque Material no tiene un selector combinado.
+- **Notificaciones con el snackbar de Material**: muestra una a la vez; Mantine las apilaba.
+- **Sin chunks manuales de dependencias**: Angular CLI no los configura así. Las pantallas y el cambio de contraseña se siguen cargando en diferido, y el build controla el tamaño del bundle inicial con budgets.
+- **Se quitó el skill `vercel-react-best-practices`**, que ya no aplica.
+- **Cada componente con su plantilla (`.html`) y sus estilos (`.css`) en archivos aparte**, uno por archivo (pedido del usuario): es la convención de Angular y separa el marcado de la lógica.
+- **Organización por responsabilidad y una carpeta por componente, sin `NgModule`** (pedido del usuario, que eligió la carpeta por componente). En Angular 22 los `NgModule` son legado: todo es standalone y la guía de estilo organiza por feature. Quedan `core` (servicios de toda la app), `layout` (cáscara), `shared` (UI y controles reutilizables) y `features`; el CRUD genérico tiene sus propias rutas, cargadas en diferido.
+- **La entidad y la clave se validan en la ruta**, no en cada pantalla. Un slug o una clave inválidos muestran "Página no encontrada" sin consultar la API (antes, `/marcas/abc` pedía `Marcas(NaN)` y mostraba un error de la API, y un slug inválido hacía un pedido de más).
+- **El modo claro / oscuro conserva la clave de `localStorage`** de la versión anterior, para no perder la elección del usuario.
+
 ## 2026-12-07 — Revisión de calidad y estética propia (UI 0.7.0)
 
 Revisión con los skills `vercel-react-best-practices` y `frontend-design`. No cambian la funcionalidad, los permisos, las rutas ni los flujos.
