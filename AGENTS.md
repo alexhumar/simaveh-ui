@@ -169,7 +169,7 @@ src/
   - `singular`, `plural`, `femenino` (para "Nuevo"/"Nueva") y `group`.
   - Opcionales: `listColumns`, `searchFields`, `defaultSort` y `tituloComo` (`'patente'`: el titulo del detalle como placa).
   - `TYPE_DISPLAY_FIELDS`: como se muestra una entidad cuando aparece como relacion o en un selector.
-  - `CAMPOS_SIN_MILES`: campos numericos que no son cantidades (`AnioFabricacion`), sin separador de miles en listado, detalle y formulario.
+  - `CAMPOS_SIN_MILES`: campos numericos que no son cantidades (`Id`, `AnioFabricacion`, `NumeroCalle`), sin separador de miles en listado, detalle y formulario.
   - `FIELD_LABELS`: etiquetas que no salen bien al separar el PascalCase. Las demas se humanizan con tildes (diccionario `WORDS` en registry).
   - `satisfies Record<EntitySet, EntityConfig>` hace que falle la compilacion si aparece un entity set nuevo sin configurar.
 - Lista:

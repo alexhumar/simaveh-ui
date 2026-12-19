@@ -11,7 +11,7 @@ Planteo del usuario: la migración a Angular había conservado el diseño pensad
 - **La fecha y la hora usan el campo del navegador** (elegido por el usuario), en lugar de un calendario y una lista de horas. El formato que se ve depende del idioma del navegador. Se quitó el adaptador de fechas de Material.
 - **El paginador es el de Material** (elegido por el usuario), con el rango y el total, sin números de página. Reemplaza a `app-paginacion`.
 - **Los números siguen con formato argentino**, con una directiva propia, en lugar del campo numérico del navegador: ahí `1.234` podría guardarse como 1,234 en un importe, sin aviso. Un valor fuera de rango ya no se corrige solo: se muestra el error.
-- **Los años se muestran sin separador de miles** ("2020", no "2.020"), pedido del usuario. Los campos numéricos que no son cantidades se listan en `CAMPOS_SIN_MILES` (`src/entities/config.ts`).
+- **El Id, el año de fabricación y el número de calle se muestran sin separador de miles** ("2020", no "2.020"), pedido del usuario. Los campos numéricos que no son cantidades se listan en `CAMPOS_SIN_MILES` (`src/entities/config.ts`).
 - **Una relación ya asignada es obligatoria en la edición**. La API no permite vaciarla; antes, borrarla no tenía efecto y no se avisaba.
 - **Se conservan `app-alert`, `app-badge` y las tablas estáticas propias**: Material no trae alertas, y sus chips son para elementos interactivos.
 

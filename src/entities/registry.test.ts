@@ -93,8 +93,9 @@ describe('formatValue', () => {
     expect(formatValue('NoPosee', { kind: 'enum' })).toBe('No posee');
   });
 
-  it('muestra los años sin separador de miles', () => {
-    expect(formatValue(2020, { kind: 'integer', name: 'AnioFabricacion' })).toBe('2020');
+  it('muestra sin separador de miles lo que no es una cantidad', () => {
+    for (const name of ['Id', 'AnioFabricacion', 'NumeroCalle'])
+      expect(formatValue(2020, { kind: 'integer', name })).toBe('2020');
     expect(formatValue(2020, { kind: 'integer', name: 'Kilometros' })).toBe('2.020');
   });
 });
