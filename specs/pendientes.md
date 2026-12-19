@@ -13,7 +13,7 @@ Lo que está sin definir, sin probar o se sabe que no funciona como debería en 
 
 ## Sin probar
 
-- **Escrituras contra la API real**: altas, ediciones, bajas, `$ref` y altas desde el padre, con cuentas de los dos roles. Las lecturas de las 33 entidades sí se probaron. Requiere permiso del usuario, porque escribe en su base.
+- **Guardar en las 24 entidades sin test de escritura**. La suite `simaveh-e2e` prueba las escrituras contra la API real, en una base propia y con los dos roles: altas, ediciones, bajas, `$ref` y altas desde el padre. Desde la interfaz guarda en Marcas, Monedas, Grupos de modelo, Automóviles, Servicios de reparadores, Mantenimientos, Teléfonos, Tipos de cambio y Periodicidades de mantenimiento, además de las cuentas. En las demás entidades solo abre y cancela los formularios. Usan el mismo formulario genérico, así que el riesgo está en las validaciones y relaciones propias de cada una.
 
 ## Sin definir
 

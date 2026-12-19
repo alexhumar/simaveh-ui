@@ -246,7 +246,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.8.0** (migracion a Angular; requiere la API 0.12.0 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.8.0** (migracion a Angular; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.
@@ -260,5 +260,5 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 La lista completa esta en [specs/pendientes.md](specs/pendientes.md). Los que mas afectan al trabajo con el codigo:
 
-- Las escrituras (alta, edicion, baja, `$ref`) del CRUD generico todavia no se probaron contra la API real. Las lecturas de las 33 entidades si.
+- Las escrituras del CRUD generico se prueban con la suite `simaveh-e2e` (repositorio hermano; `npm test` levanta su propia base, API y front, sin tocar los de desarrollo). Guarda en 9 de las 33 entidades y en las cuentas; en las demas solo abre y cancela los formularios.
 - Tests: hay de la logica pura (Vitest via `ng test`); faltan los de componentes (`TestBed`).

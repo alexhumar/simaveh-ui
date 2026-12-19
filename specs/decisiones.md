@@ -2,6 +2,10 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-19 — Versión mínima de la API (UI 0.8.0)
+
+- **La UI 0.8.0 requiere la API 0.12.1** (confirmado por el usuario; antes, 0.12.0). Con la 0.12.0 la interfaz ofrece dos acciones que la API rechaza con 501: agregar una categoría desde el detalle de una marca y asignar el vehículo de un servicio de reparador. Además, borrar un registro en uso responde 500, sin explicar el motivo; la 0.12.1 responde 409 con el mensaje.
+
 ## 2026-12-10 — Correcciones de la revisión e2e (UI 0.8.0)
 
 - **Filas por página: 10 y 25** (elegido por el usuario, entre subir el límite de la API o limitar el listado). La API devuelve a lo sumo 25 elementos por respuesta: con 50 o 100 filas el listado mostraba 25 y la página siguiente salteaba registros. Un `tam` de 50 o 100 en una URL vieja pasa al valor por defecto.
