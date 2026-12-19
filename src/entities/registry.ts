@@ -1,6 +1,13 @@
 import { ENTITY_METADATA, ENTITY_SETS, type EntitySet } from '../api/generated/entities';
 import { containsFilter, odataString } from '../lib/odata';
-import { ENTITY_CONFIG, FIELD_LABELS, MENU_GROUPS, TYPE_DISPLAY_FIELDS, type EntityConfig } from './config';
+import {
+  CAMPOS_SIN_MILES,
+  ENTITY_CONFIG,
+  FIELD_LABELS,
+  MENU_GROUPS,
+  TYPE_DISPLAY_FIELDS,
+  type EntityConfig,
+} from './config';
 import type { AltaDesdePadre, EntityKey, EntityMeta, EntityRecord, FieldMeta } from './types';
 
 /** Todo lo necesario para presentar un entity set. */
@@ -172,7 +179,7 @@ export function displayFieldsOf(type: string, fields?: FieldMeta[]): string[] {
 const dateFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 const numberFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 4 });
 
-export function formatValue(value: unknown, field?: Pick<FieldMeta, 'kind'>): string {
+export function formatValue(value: unknown, field?: Pick<FieldMeta, 'kind'> & { name?: string }): string {
   if (value === null || value === undefined || value === '') return '—';
   switch (field?.kind) {
     case 'boolean':
@@ -181,6 +188,7 @@ export function formatValue(value: unknown, field?: Pick<FieldMeta, 'kind'>): st
       return dateFormatter.format(new Date(String(value)));
     case 'decimal':
     case 'integer':
+      if (field.name && CAMPOS_SIN_MILES.has(field.name)) return String(value);
       return typeof value === 'number' ? numberFormatter.format(value) : String(value);
     case 'enum':
       return enumLabel(String(value));

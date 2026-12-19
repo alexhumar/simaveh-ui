@@ -2,8 +2,8 @@
 
 Front-End para la API SiMaVeh (registro de mantenimientos vehiculares).
 
-React + Vite + TypeScript, Mantine (UI), TanStack Query (estado del servidor), React Router, react-hook-form + zod (formularios).
-El cliente HTTP (tipos + hooks de React Query) se **genera** con [orval](https://orval.dev) a partir del contrato OpenAPI de la API.
+Angular 22 (Angular CLI) + TypeScript, Angular Material (UI), TanStack Query para Angular (estado del servidor), Signal Forms + zod (formularios).
+El cliente HTTP (tipos + funciones `inject*` de TanStack Query sobre `HttpClient`) se **genera** con [orval](https://orval.dev) a partir del contrato OpenAPI de la API.
 
 La especificacion funcional de la interfaz (pantallas, flujos, permisos, decisiones y pendientes) esta en [specs/](specs/README.md). La del dominio y la API, en el repositorio de la API (`simaveh/specs/`).
 
@@ -12,15 +12,15 @@ La especificacion funcional de la interfaz (pantallas, flujos, permisos, decisio
 ```bash
 npm install
 cp .env.example .env      # opcional: por defecto la API se espera en https://localhost:44340
-npm run dev               # regenera el cliente y levanta Vite en http://localhost:5173
+npm run dev               # regenera el cliente y levanta ng serve en http://localhost:5173
 ```
 
-En desarrollo Vite hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` hacia la API (`VITE_API_PROXY_TARGET`),
+En desarrollo `ng serve` hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` hacia la API (`API_PROXY_TARGET`, ver `proxy.conf.mjs`),
 asi no hay problemas de CORS ni con el certificado autofirmado de ASP.NET.
 
 ## Acceso
 
-Requiere la API 0.12.0 o posterior, que exige iniciar sesion. Al arrancar por primera vez, la API crea la cuenta
+Requiere la API 0.12.1 o posterior, que exige iniciar sesion. Al arrancar por primera vez, la API crea la cuenta
 **`admin` / `admin`**. Conviene cambiar esa contrasena desde el menu de la cuenta; la app lo recuerda con un aviso.
 
 - **Administrador**: gestiona todas las entidades y las cuentas (Administracion → Cuentas).
@@ -41,29 +41,32 @@ Flujo cuando cambia la API: `npm run api:sync && npm run api:gen && npm run type
 
 **No editar `src/api/generated/`**: se regenera.
 
-### Nombres de los hooks generados
+### Nombres de las funciones generadas
 
-- CRUD del entity set: `useListMarca`, `useGetMarca`, `useCreateMarca`, `useUpdateMarca` (PATCH), `useReplaceMarca` (PUT), `useDeleteMarca`.
-- Navegaciones y referencias, prefijadas con el set: `useMarcasListCategorias`, `useMarcasCreateRef`, `useMarcasDeleteRef`.
+- CRUD del entity set: `injectListMarca`, `injectGetMarca`, `injectCreateMarca`, `injectUpdateMarca` (PATCH), `injectReplaceMarca` (PUT), `injectDeleteMarca`.
+- Navegaciones y referencias, prefijadas con el set: `injectMarcasListCategorias`, `injectMarcasCreateRef`, `injectMarcasDeleteRef`.
+- Las funciones sin `inject` (`listMarca(params, http)`) hacen el pedido directo y devuelven una promesa.
 
 ## Estructura
 
 ```
 src/
-  api/http.ts            instancia axios (mutator de orval, serializa parametros OData)
-  api/references.ts      operaciones $ref (asignar/agregar/quitar relaciones)
-  api/generated/         cliente y metadata generados (no editar)
-  app/                   providers y router
-  components/            layout y componentes compartidos
-  entities/config.ts     textos, menu y presentacion de cada entidad (a mano)
-  entities/registry.ts   metadata + config y helpers
-  features/entities/     CRUD generico: lista, detalle, formulario y relaciones
-  lib/odata.ts           helpers: filtros, invalidacion de cache, mensajes de error
+  api/                   cliente HTTP: mutator de orval, operaciones $ref y cliente generado (no editar generated/)
+  entities/              metadata + presentacion de cada entidad (config.ts, a mano) y helpers
+  lib/                   helpers puros: OData, debounce, fechas, numeros, patentes
+  app/                   arranque: providers, rutas, QueryClient
+  core/                  servicios de toda la app: sesion y permisos, notificaciones, modo claro/oscuro
+  layout/                cascara: header, menu lateral, menu de la cuenta
+  shared/ui, shared/forms  componentes reutilizables (alertas, encabezado, textos del paginador...) y ayudas de formulario
+  features/              pantallas por area: inicio, auth, cuentas y entities (CRUD generico, con sus rutas)
+  styles.scss            tema de Angular Material (petroleo + Barlow) y utilidades de layout
 ```
+
+Cada componente tiene su carpeta (`.ts`, `.html` y `.css`). No hay `NgModule`: todo es standalone y cada feature se carga en diferido.
 
 Las 33 entidades usan las mismas pantallas, armadas desde la metadata generada del contrato (campos, tipos y relaciones asignables).
 Para cambiar como se muestra una entidad, editar `src/entities/config.ts`. Mas detalle en [AGENTS.md](AGENTS.md).
 
 ## Scripts
 
-`dev`, `build`, `preview`, `typecheck`, `lint` (oxlint), `test` (vitest), `format` (prettier), `api:sync`, `api:gen`.
+`dev` (ng serve), `build` (ng build), `preview`, `typecheck` (plantillas incluidas), `lint` (oxlint), `test` (ng test con Vitest), `format` (prettier), `api:sync`, `api:gen`.

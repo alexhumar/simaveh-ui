@@ -175,6 +175,9 @@ export const TYPE_DISPLAY_FIELDS: Record<string, string[]> = {
   UbicacionPieza: ['Id'],
 };
 
+/** Campos numericos que no son cantidades: se muestran y se editan sin separador de miles (2020, no 2.020). */
+export const CAMPOS_SIN_MILES: ReadonlySet<string> = new Set(['Id', 'AnioFabricacion', 'NumeroCalle']);
+
 /** Etiquetas de campos que no salen bien al separar el PascalCase. */
 export const FIELD_LABELS: Record<string, string> = {
   Id: 'Id',

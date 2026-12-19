@@ -1,21 +1,19 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { HttpClient } from '@angular/common/http';
+
+import { inject } from '@angular/core';
+
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  CreateMutationOptions,
+  CreateMutationResult,
+  CreateQueryOptions,
+  CreateQueryResult,
   MutationFunction,
-  QueryClient,
   QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query';
+} from '@tanstack/angular-query';
 
 import type {
   ErrorResponse,
@@ -30,35 +28,84 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
-import type { ErrorType, BodyType } from '../../../http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
+type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
+type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
 
-/**
- * @summary Get entities from GruposModelo
- */
+function filterParams(
+  params: object,
+  requiredNullableKeys?: ReadonlySet<string>,
+  preserveRequiredNullables?: false,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValue>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: true,
+  passthroughKeys?: undefined,
+): Record<string, AngularHttpParamValueWithNullable>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> | undefined,
+  preserveRequiredNullables: boolean | undefined,
+  passthroughKeys: ReadonlySet<string>,
+): Record<string, unknown>;
+function filterParams(
+  params: object,
+  requiredNullableKeys: ReadonlySet<string> = new Set(),
+  preserveRequiredNullables = false,
+  passthroughKeys: ReadonlySet<string> = new Set(),
+): Record<string, unknown> {
+  const filteredParams: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
+    if (passthroughKeys.has(key)) {
+      if (value !== undefined) {
+        filteredParams[key] = value;
+      }
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const filtered = value
+        .filter(
+          (item) =>
+            item != null &&
+            (typeof item === 'string' ||
+              typeof item === 'number' ||
+              typeof item === 'boolean' ||
+              (item instanceof Date && !Number.isNaN(item.getTime()))),
+        )
+        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
+      if (filtered.length) {
+        filteredParams[key] = filtered;
+      }
+    } else if (value === null && requiredNullableKeys.has(key)) {
+      // With a paramsSerializer (preserveRequiredNullables) the literal null
+      // is passed through for it to consume; without one, emit an empty
+      // string so the required key still reaches the wire as `?key=`
+      // instead of being silently dropped. See #3712.
+      filteredParams[key] = preserveRequiredNullables ? null : '';
+    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      // useDates produces Date query params; serialize to ISO so they reach
+      // the wire instead of being dropped by the primitive check below. See #3856.
+      filteredParams[key] = value.toISOString();
+    } else if (
+      value != null &&
+      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    ) {
+      filteredParams[key] = value;
+    }
+  }
+  return filteredParams;
+}
 export const listGrupoModelo = (
   params?: ListGrupoModeloParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
   return httpClient<GrupoModeloCollectionResponseResponse>(
-    { url: `/simaveh/GruposModelo`, method: 'GET', params, signal },
+    { url: `/simaveh/GruposModelo`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
     options,
   );
 };
@@ -69,11 +116,12 @@ export const getListGrupoModeloQueryKey = (params?: ListGrupoModeloParams) => {
 
 export const getListGrupoModeloQueryOptions = <
   TData = Awaited<ReturnType<typeof listGrupoModelo>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   params?: ListGrupoModeloParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listGrupoModelo>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listGrupoModelo>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -82,96 +130,49 @@ export const getListGrupoModeloQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getListGrupoModeloQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listGrupoModelo>>> = ({ signal }) =>
-    listGrupoModelo(params, requestOptions, signal);
+    listGrupoModelo(params, http, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof listGrupoModelo>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type ListGrupoModeloQueryResult = NonNullable<Awaited<ReturnType<typeof listGrupoModelo>>>;
-export type ListGrupoModeloQueryError = ErrorType<void | ErrorResponse>;
+export type ListGrupoModeloQueryError = void | ErrorResponse;
 
 /** @summary Get entities from GruposModelo */
-export function useListGrupoModelo<
+export function injectListGrupoModelo<
   TData = Awaited<ReturnType<typeof listGrupoModelo>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  params: undefined | ListGrupoModeloParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listGrupoModelo>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listGrupoModelo>>,
-          TError,
-          Awaited<ReturnType<typeof listGrupoModelo>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from GruposModelo */
-export function useListGrupoModelo<
-  TData = Awaited<ReturnType<typeof listGrupoModelo>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListGrupoModeloParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listGrupoModelo>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listGrupoModelo>>,
-          TError,
-          Awaited<ReturnType<typeof listGrupoModelo>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from GruposModelo */
-export function useListGrupoModelo<
-  TData = Awaited<ReturnType<typeof listGrupoModelo>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListGrupoModeloParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listGrupoModelo>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entities from GruposModelo */
-export function useListGrupoModelo<
-  TData = Awaited<ReturnType<typeof listGrupoModelo>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  params?: ListGrupoModeloParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listGrupoModelo>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListGrupoModeloQueryOptions(params, options);
+  params?: ListGrupoModeloParams | (() => ListGrupoModeloParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listGrupoModelo>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listGrupoModelo>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getListGrupoModeloQueryOptions(http, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Add new entity to GruposModelo
- */
 export const createGrupoModelo = (
-  grupoModelo: BodyType<GrupoModelo>,
+  grupoModelo: GrupoModelo,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -190,17 +191,20 @@ export const createGrupoModelo = (
 export const getCreateGrupoModeloMutationKey = () => ['createGrupoModelo'] as const;
 
 export const getCreateGrupoModeloMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createGrupoModelo>>,
-    TError,
-    CreateGrupoModeloMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof createGrupoModelo>>,
+      TError,
+      CreateGrupoModeloMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof createGrupoModelo>>,
   TError,
   CreateGrupoModeloMutationVariables,
@@ -219,47 +223,55 @@ export const getCreateGrupoModeloMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createGrupoModelo(data, requestOptions);
+    return createGrupoModelo(data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreateGrupoModeloMutationResult = NonNullable<Awaited<ReturnType<typeof createGrupoModelo>>>;
-export type CreateGrupoModeloMutationBody = BodyType<GrupoModelo>;
-export type CreateGrupoModeloMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type CreateGrupoModeloMutationVariables = { data: BodyType<GrupoModelo> };
+export type CreateGrupoModeloMutationBody = GrupoModelo;
+export type CreateGrupoModeloMutationError = ErroresValidacion | void | ErrorResponse;
+export type CreateGrupoModeloMutationVariables = { data: GrupoModelo };
 
 /** @summary Add new entity to GruposModelo */
-export const useCreateGrupoModelo = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createGrupoModelo>>,
-      TError,
-      CreateGrupoModeloMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectCreateGrupoModelo = <
+  TError = ErroresValidacion | void | ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof createGrupoModelo>>,
+    TError,
+    CreateGrupoModeloMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof createGrupoModelo>>,
   TError,
   CreateGrupoModeloMutationVariables,
   TContext
 > => {
-  return useMutation(getCreateGrupoModeloMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const createGrupoModeloMutationOptions = getCreateGrupoModeloMutationOptions(http, options);
+
+  return injectMutation(() => createGrupoModeloMutationOptions);
 };
-/**
- * @summary Get entity from GruposModelo by key
- */
 export const getGrupoModelo = (
   id: number,
   params?: GetGrupoModeloParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<GrupoModelo>({ url: `/simaveh/GruposModelo(${id})`, method: 'GET', params, signal }, options);
+  return httpClient<GrupoModelo>(
+    {
+      url: `/simaveh/GruposModelo(${id})`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
+    options,
+  );
 };
 
 export const getGetGrupoModeloQueryKey = (id: number, params?: GetGrupoModeloParams) => {
@@ -268,12 +280,13 @@ export const getGetGrupoModeloQueryKey = (id: number, params?: GetGrupoModeloPar
 
 export const getGetGrupoModeloQueryOptions = <
   TData = Awaited<ReturnType<typeof getGrupoModelo>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: GetGrupoModeloParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getGrupoModelo>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getGrupoModelo>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -282,101 +295,49 @@ export const getGetGrupoModeloQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getGetGrupoModeloQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getGrupoModelo>>> = ({ signal }) =>
-    getGrupoModelo(id, params, requestOptions, signal);
+    getGrupoModelo(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof getGrupoModelo>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type GetGrupoModeloQueryResult = NonNullable<Awaited<ReturnType<typeof getGrupoModelo>>>;
-export type GetGrupoModeloQueryError = ErrorType<void | ErrorResponse>;
+export type GetGrupoModeloQueryError = void | ErrorResponse;
 
 /** @summary Get entity from GruposModelo by key */
-export function useGetGrupoModelo<
-  TData = Awaited<ReturnType<typeof getGrupoModelo>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params: undefined | GetGrupoModeloParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getGrupoModelo>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getGrupoModelo>>,
-          TError,
-          Awaited<ReturnType<typeof getGrupoModelo>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from GruposModelo by key */
-export function useGetGrupoModelo<
-  TData = Awaited<ReturnType<typeof getGrupoModelo>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetGrupoModeloParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getGrupoModelo>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getGrupoModelo>>,
-          TError,
-          Awaited<ReturnType<typeof getGrupoModelo>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from GruposModelo by key */
-export function useGetGrupoModelo<
-  TData = Awaited<ReturnType<typeof getGrupoModelo>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetGrupoModeloParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getGrupoModelo>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get entity from GruposModelo by key */
-export function useGetGrupoModelo<
-  TData = Awaited<ReturnType<typeof getGrupoModelo>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GetGrupoModeloParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getGrupoModelo>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetGrupoModeloQueryOptions(id, params, options);
+export function injectGetGrupoModelo<TData = Awaited<ReturnType<typeof getGrupoModelo>>, TError = void | ErrorResponse>(
+  id: number | (() => number),
+  params?: GetGrupoModeloParams | (() => GetGrupoModeloParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getGrupoModelo>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getGrupoModelo>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getGetGrupoModeloQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Reemplaza un/a GrupoModelo existente (todas sus propiedades).
- */
 export const replaceGrupoModelo = (
   id: number,
-  grupoModelo: BodyType<GrupoModelo>,
+  grupoModelo: GrupoModelo,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -394,18 +355,18 @@ export const replaceGrupoModelo = (
 
 export const getReplaceGrupoModeloMutationKey = () => ['replaceGrupoModelo'] as const;
 
-export const getReplaceGrupoModeloMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replaceGrupoModelo>>,
-    TError,
-    ReplaceGrupoModeloMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getReplaceGrupoModeloMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof replaceGrupoModelo>>,
+      TError,
+      ReplaceGrupoModeloMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof replaceGrupoModelo>>,
   TError,
   ReplaceGrupoModeloMutationVariables,
@@ -424,58 +385,55 @@ export const getReplaceGrupoModeloMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replaceGrupoModelo(id, data, requestOptions);
+    return replaceGrupoModelo(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplaceGrupoModeloMutationResult = NonNullable<Awaited<ReturnType<typeof replaceGrupoModelo>>>;
-export type ReplaceGrupoModeloMutationBody = BodyType<GrupoModelo>;
-export type ReplaceGrupoModeloMutationError = ErrorType<ErroresValidacion | void>;
-export type ReplaceGrupoModeloMutationVariables = { id: number; data: BodyType<GrupoModelo> };
+export type ReplaceGrupoModeloMutationBody = GrupoModelo;
+export type ReplaceGrupoModeloMutationError = ErroresValidacion | void;
+export type ReplaceGrupoModeloMutationVariables = { id: number; data: GrupoModelo };
 
 /** @summary Reemplaza un/a GrupoModelo existente (todas sus propiedades). */
-export const useReplaceGrupoModelo = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replaceGrupoModelo>>,
-      TError,
-      ReplaceGrupoModeloMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectReplaceGrupoModelo = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof replaceGrupoModelo>>,
+    TError,
+    ReplaceGrupoModeloMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof replaceGrupoModelo>>,
   TError,
   ReplaceGrupoModeloMutationVariables,
   TContext
 > => {
-  return useMutation(getReplaceGrupoModeloMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const replaceGrupoModeloMutationOptions = getReplaceGrupoModeloMutationOptions(http, options);
+
+  return injectMutation(() => replaceGrupoModeloMutationOptions);
 };
-/**
- * @summary Delete entity from GruposModelo
- */
 export const deleteGrupoModelo = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
   return httpClient<void>({ url: `/simaveh/GruposModelo(${id})`, method: 'DELETE', signal }, options);
 };
 
 export const getDeleteGrupoModeloMutationKey = () => ['deleteGrupoModelo'] as const;
 
-export const getDeleteGrupoModeloMutationOptions = <
-  TError = ErrorType<void | ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteGrupoModelo>>,
-    TError,
-    DeleteGrupoModeloMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getDeleteGrupoModeloMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof deleteGrupoModelo>>,
+      TError,
+      DeleteGrupoModeloMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof deleteGrupoModelo>>,
   TError,
   DeleteGrupoModeloMutationVariables,
@@ -494,7 +452,7 @@ export const getDeleteGrupoModeloMutationOptions = <
   > = (props) => {
     const { id } = props ?? {};
 
-    return deleteGrupoModelo(id, requestOptions);
+    return deleteGrupoModelo(id, http);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -502,35 +460,32 @@ export const getDeleteGrupoModeloMutationOptions = <
 
 export type DeleteGrupoModeloMutationResult = NonNullable<Awaited<ReturnType<typeof deleteGrupoModelo>>>;
 
-export type DeleteGrupoModeloMutationError = ErrorType<void | ErrorResponse>;
+export type DeleteGrupoModeloMutationError = void | ErrorResponse;
 export type DeleteGrupoModeloMutationVariables = { id: number };
 
 /** @summary Delete entity from GruposModelo */
-export const useDeleteGrupoModelo = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteGrupoModelo>>,
-      TError,
-      DeleteGrupoModeloMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectDeleteGrupoModelo = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof deleteGrupoModelo>>,
+    TError,
+    DeleteGrupoModeloMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof deleteGrupoModelo>>,
   TError,
   DeleteGrupoModeloMutationVariables,
   TContext
 > => {
-  return useMutation(getDeleteGrupoModeloMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const deleteGrupoModeloMutationOptions = getDeleteGrupoModeloMutationOptions(http, options);
+
+  return injectMutation(() => deleteGrupoModeloMutationOptions);
 };
-/**
- * @summary Update entity in GruposModelo
- */
 export const updateGrupoModelo = (
   id: number,
-  grupoModelo: BodyType<GrupoModelo>,
+  grupoModelo: GrupoModelo,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -549,17 +504,20 @@ export const updateGrupoModelo = (
 export const getUpdateGrupoModeloMutationKey = () => ['updateGrupoModelo'] as const;
 
 export const getUpdateGrupoModeloMutationOptions = <
-  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TError = ErroresValidacion | void | ErrorResponse,
   TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateGrupoModelo>>,
-    TError,
-    UpdateGrupoModeloMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof updateGrupoModelo>>,
+      TError,
+      UpdateGrupoModeloMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof updateGrupoModelo>>,
   TError,
   UpdateGrupoModeloMutationVariables,
@@ -578,47 +536,55 @@ export const getUpdateGrupoModeloMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updateGrupoModelo(id, data, requestOptions);
+    return updateGrupoModelo(id, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdateGrupoModeloMutationResult = NonNullable<Awaited<ReturnType<typeof updateGrupoModelo>>>;
-export type UpdateGrupoModeloMutationBody = BodyType<GrupoModelo>;
-export type UpdateGrupoModeloMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
-export type UpdateGrupoModeloMutationVariables = { id: number; data: BodyType<GrupoModelo> };
+export type UpdateGrupoModeloMutationBody = GrupoModelo;
+export type UpdateGrupoModeloMutationError = ErroresValidacion | void | ErrorResponse;
+export type UpdateGrupoModeloMutationVariables = { id: number; data: GrupoModelo };
 
 /** @summary Update entity in GruposModelo */
-export const useUpdateGrupoModelo = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateGrupoModelo>>,
-      TError,
-      UpdateGrupoModeloMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectUpdateGrupoModelo = <
+  TError = ErroresValidacion | void | ErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof updateGrupoModelo>>,
+    TError,
+    UpdateGrupoModeloMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof updateGrupoModelo>>,
   TError,
   UpdateGrupoModeloMutationVariables,
   TContext
 > => {
-  return useMutation(getUpdateGrupoModeloMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const updateGrupoModeloMutationOptions = getUpdateGrupoModeloMutationOptions(http, options);
+
+  return injectMutation(() => updateGrupoModeloMutationOptions);
 };
-/**
- * @summary Get Marca from GruposModelo
- */
 export const gruposModeloGetMarca = (
   id: number,
   params?: GruposModeloGetMarcaParams,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Marca>({ url: `/simaveh/GruposModelo(${id})/Marca`, method: 'GET', params, signal }, options);
+  return httpClient<Marca>(
+    {
+      url: `/simaveh/GruposModelo(${id})/Marca`,
+      method: 'GET',
+      params: filterParams(params ?? {}, new Set<string>([])),
+      signal,
+    },
+    options,
+  );
 };
 
 export const getGruposModeloGetMarcaQueryKey = (id: number, params?: GruposModeloGetMarcaParams) => {
@@ -627,12 +593,13 @@ export const getGruposModeloGetMarcaQueryKey = (id: number, params?: GruposModel
 
 export const getGruposModeloGetMarcaQueryOptions = <
   TData = Awaited<ReturnType<typeof gruposModeloGetMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
+  http: HttpClient,
   id: number,
   params?: GruposModeloGetMarcaParams,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof gruposModeloGetMarca>>, TError, TData>>;
+    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof gruposModeloGetMarca>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
 ) => {
@@ -641,102 +608,53 @@ export const getGruposModeloGetMarcaQueryOptions = <
   const queryKey = queryOptions?.queryKey ?? getGruposModeloGetMarcaQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof gruposModeloGetMarca>>> = ({ signal }) =>
-    gruposModeloGetMarca(id, params, requestOptions, signal);
+    gruposModeloGetMarca(id, params, http, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as UseQueryOptions<
+  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
     Awaited<ReturnType<typeof gruposModeloGetMarca>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  >;
 };
 
 export type GruposModeloGetMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof gruposModeloGetMarca>>>;
-export type GruposModeloGetMarcaQueryError = ErrorType<void | ErrorResponse>;
+export type GruposModeloGetMarcaQueryError = void | ErrorResponse;
 
 /** @summary Get Marca from GruposModelo */
-export function useGruposModeloGetMarca<
+export function injectGruposModeloGetMarca<
   TData = Awaited<ReturnType<typeof gruposModeloGetMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
+  TError = void | ErrorResponse,
 >(
-  id: number,
-  params: undefined | GruposModeloGetMarcaParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof gruposModeloGetMarca>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof gruposModeloGetMarca>>,
-          TError,
-          Awaited<ReturnType<typeof gruposModeloGetMarca>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Marca from GruposModelo */
-export function useGruposModeloGetMarca<
-  TData = Awaited<ReturnType<typeof gruposModeloGetMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GruposModeloGetMarcaParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof gruposModeloGetMarca>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof gruposModeloGetMarca>>,
-          TError,
-          Awaited<ReturnType<typeof gruposModeloGetMarca>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Marca from GruposModelo */
-export function useGruposModeloGetMarca<
-  TData = Awaited<ReturnType<typeof gruposModeloGetMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GruposModeloGetMarcaParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof gruposModeloGetMarca>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary Get Marca from GruposModelo */
-export function useGruposModeloGetMarca<
-  TData = Awaited<ReturnType<typeof gruposModeloGetMarca>>,
-  TError = ErrorType<void | ErrorResponse>,
->(
-  id: number,
-  params?: GruposModeloGetMarcaParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof gruposModeloGetMarca>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGruposModeloGetMarcaQueryOptions(id, params, options);
+  id: number | (() => number),
+  params?: GruposModeloGetMarcaParams | (() => GruposModeloGetMarcaParams | undefined),
+  options?:
+    | {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof gruposModeloGetMarca>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }
+    | (() => {
+        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof gruposModeloGetMarca>>, TError, TData>>;
+        request?: SecondParameter<typeof httpClient>;
+      }),
+): CreateQueryResult<TData, TError> {
+  const http = inject(HttpClient);
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const query = injectQuery(() => {
+    // Resolve params if getter function (for signal reactivity)
+    const _id = typeof id === 'function' ? id() : id;
+    const _params = typeof params === 'function' ? params() : params;
+    // Resolve options if getter function (for signal reactivity)
+    const _options = typeof options === 'function' ? options() : options;
+    return getGruposModeloGetMarcaQueryOptions(http, _id, _params, _options);
+  }) as CreateQueryResult<TData, TError>;
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return query;
 }
 
-/**
- * @summary Cambia la entidad relacionada de una navegacion simple de GrupoModelo.
- */
 export const gruposModeloUpdateRef = (
   id: number,
   navigationProperty: 'Marca',
-  referenceUpdate: BodyType<ReferenceUpdate>,
+  referenceUpdate: ReferenceUpdate,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -754,15 +672,18 @@ export const gruposModeloUpdateRef = (
 
 export const getGruposModeloUpdateRefMutationKey = () => ['gruposModeloUpdateRef'] as const;
 
-export const getGruposModeloUpdateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof gruposModeloUpdateRef>>,
-    TError,
-    GruposModeloUpdateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
+export const getGruposModeloUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof gruposModeloUpdateRef>>,
+      TError,
+      GruposModeloUpdateRefMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<
   Awaited<ReturnType<typeof gruposModeloUpdateRef>>,
   TError,
   GruposModeloUpdateRefMutationVariables,
@@ -781,38 +702,34 @@ export const getGruposModeloUpdateRefMutationOptions = <TError = ErrorType<void>
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return gruposModeloUpdateRef(id, navigationProperty, data, requestOptions);
+    return gruposModeloUpdateRef(id, navigationProperty, data, http);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type GruposModeloUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof gruposModeloUpdateRef>>>;
-export type GruposModeloUpdateRefMutationBody = BodyType<ReferenceUpdate>;
-export type GruposModeloUpdateRefMutationError = ErrorType<void>;
-export type GruposModeloUpdateRefMutationVariables = {
-  id: number;
-  navigationProperty: 'Marca';
-  data: BodyType<ReferenceUpdate>;
-};
+export type GruposModeloUpdateRefMutationBody = ReferenceUpdate;
+export type GruposModeloUpdateRefMutationError = void;
+export type GruposModeloUpdateRefMutationVariables = { id: number; navigationProperty: 'Marca'; data: ReferenceUpdate };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de GrupoModelo. */
-export const useGruposModeloUpdateRef = <TError = ErrorType<void>, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof gruposModeloUpdateRef>>,
-      TError,
-      GruposModeloUpdateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
+export const injectGruposModeloUpdateRef = <TError = void, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof gruposModeloUpdateRef>>,
+    TError,
+    GruposModeloUpdateRefMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<
   Awaited<ReturnType<typeof gruposModeloUpdateRef>>,
   TError,
   GruposModeloUpdateRefMutationVariables,
   TContext
 > => {
-  return useMutation(getGruposModeloUpdateRefMutationOptions(options), queryClient);
+  const http = inject(HttpClient);
+  const gruposModeloUpdateRefMutationOptions = getGruposModeloUpdateRefMutationOptions(http, options);
+
+  return injectMutation(() => gruposModeloUpdateRefMutationOptions);
 };

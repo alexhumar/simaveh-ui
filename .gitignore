@@ -12,10 +12,12 @@ node_modules/
 # Build
 dist/
 dist-ssr/
+out-tsc/
 *.tsbuildinfo
 
 # Caches de herramientas
 .vite/
+.angular/
 .cache/
 .npm/
 .eslintcache
