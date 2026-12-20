@@ -2,6 +2,19 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-19 — Prueba conceptual en Vue (UI 0.10.0)
+
+Pedido del usuario: experimentar con Vue y ver cómo queda, con el proyecto entero convertido y un diseño pensado de cero, sin partir de Material. Probablemente no se integre. No cambian las pantallas, los textos, las rutas, los permisos ni los flujos.
+
+- **Estética: señalética vial a fondo** (elegida por el usuario). El menú es un cartel de ruta, los totales un cartel de distancias y los próximos mantenimientos van sobre una ruta. Se conservan Barlow, el azul petróleo, la patente como placa, el modo claro / oscuro y los íconos de Tabler.
+- **Reka UI + CSS propio** (elegido por el usuario). Reka UI resuelve el foco, el teclado y la accesibilidad de diálogos, menús y listas, sin imponer un aspecto.
+- **En la ruta, el lado sale del estado que calcula la API** y la distancia es solo orientativa, porque junta kilómetros y días. Por eso la tabla completa queda debajo.
+- **Los errores siguen apareciendo al salir del campo**, pero si se sale tocando un botón esperan a que termine el click: el mensaje corría el botón y el click se perdía.
+- **Vue 3 con Vite, vue-router y TanStack Query para Vue**; `fetch` en lugar de `HttpClient`. Los formularios usan los mismos schemas zod con un composable propio y chico. Sin Pinia: el único estado compartido grande es la sesión.
+- **Un archivo `.vue` por componente**, con lógica, plantilla y estilos juntos: es la convención de Vue. Reemplaza, en esta rama, a la carpeta por componente de Angular.
+- **TypeScript sigue en 6.0**: `vue-tsc` usa la API de JavaScript del compilador.
+- **La suite `simaveh-e2e` se adapta en una rama local** (elegido por el usuario): cambian los page objects, no lo que verifican los tests.
+
 ## 2026-12-19 — Rediseño con Material nativo (UI 0.9.0)
 
 Planteo del usuario: la migración a Angular había conservado el diseño pensado para React y Mantine, y para imitarlo hacían falta controles propios. Esos controles eran la parte más frágil (de ahí salieron los defectos D-005 y D-006 de `simaveh-e2e`). Se rediseñó a partir de lo que Material ya resuelve, para tener menos lógica propia.

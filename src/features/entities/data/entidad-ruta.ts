@@ -1,4 +1,3 @@
-import type { CanMatchFn, ResolveFn } from '@angular/router';
 import { entityBySlug, type EntityDefinition } from '../../../entities/registry';
 import type { EntityKey } from '../../../entities/types';
 
@@ -29,16 +28,3 @@ export function urlDeEntidadValida(segmentos: readonly string[]): boolean {
   if (tercero === undefined) return segundo === SEGMENTO_ALTA || claveDeUrl(definition, segundo) !== undefined;
   return tercero === SEGMENTO_EDICION && segundo !== SEGMENTO_ALTA && claveDeUrl(definition, segundo) !== undefined;
 }
-
-/**
- * Guard de `/:slug`: si el slug no es una entidad o la clave no es valida, la ruta no coincide y el router sigue con
- * `**` ("Pagina no encontrada"), sin pedir nada a la API.
- */
-export const entidadValida: CanMatchFn = (_route, segmentos) => urlDeEntidadValida(segmentos.map((s) => s.path));
-
-/** Definicion de la entidad del slug (ya validado por `entidadValida`). Llega a la pantalla como input. */
-export const resolverDefinicion: ResolveFn<EntityDefinition> = (route) => entityBySlug(route.paramMap.get('slug')!)!;
-
-/** Clave de la entidad (`:id`, ya validada por `entidadValida`). Llega a la pantalla como input `entityKey`. */
-export const resolverClave: ResolveFn<EntityKey> = (route) =>
-  claveDeUrl(entityBySlug(route.paramMap.get('slug')!)!, route.paramMap.get('id')!)!;

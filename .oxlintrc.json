@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "oxc"],
+  "plugins": ["typescript", "oxc", "vue"],
   "ignorePatterns": ["src/api/generated/**"],
   "rules": {
     "no-unused-vars": [

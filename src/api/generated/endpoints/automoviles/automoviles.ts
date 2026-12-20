@@ -1,19 +1,21 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { HttpClient } from '@angular/common/http';
-
-import { inject } from '@angular/core';
-
-import { injectMutation, injectQuery } from '@tanstack/angular-query';
+import { useMutation, useQuery } from '@tanstack/vue-query';
 import type {
-  CreateMutationOptions,
-  CreateMutationResult,
-  CreateQueryOptions,
-  CreateQueryResult,
+  DataTag,
   MutationFunction,
+  QueryClient,
   QueryFunction,
-} from '@tanstack/angular-query';
+  QueryKey,
+  UseMutationOptions,
+  UseMutationReturnType,
+  UseQueryOptions,
+  UseQueryReturnType,
+} from '@tanstack/vue-query';
+
+import { computed, toValue, unref } from 'vue';
+import type { MaybeRefOrGetter } from 'vue';
 
 import type {
   Automovil,
@@ -32,349 +34,279 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
+import type { ErrorType, BodyType } from '../../../http';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+/**
+ * @summary Get entities from Automoviles
+ */
+export const listAutomovil = (params?: MaybeRefOrGetter<ListAutomovilParams>, signal?: AbortSignal) => {
+  params = toValue(params);
 
-type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
-type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
-
-function filterParams(
-  params: object,
-  requiredNullableKeys?: ReadonlySet<string>,
-  preserveRequiredNullables?: false,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValue>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: true,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValueWithNullable>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: boolean | undefined,
-  passthroughKeys: ReadonlySet<string>,
-): Record<string, unknown>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> = new Set(),
-  preserveRequiredNullables = false,
-  passthroughKeys: ReadonlySet<string> = new Set(),
-): Record<string, unknown> {
-  const filteredParams: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
-    if (passthroughKeys.has(key)) {
-      if (value !== undefined) {
-        filteredParams[key] = value;
-      }
-      continue;
-    }
-    if (Array.isArray(value)) {
-      const filtered = value
-        .filter(
-          (item) =>
-            item != null &&
-            (typeof item === 'string' ||
-              typeof item === 'number' ||
-              typeof item === 'boolean' ||
-              (item instanceof Date && !Number.isNaN(item.getTime()))),
-        )
-        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
-      if (filtered.length) {
-        filteredParams[key] = filtered;
-      }
-    } else if (value === null && requiredNullableKeys.has(key)) {
-      // With a paramsSerializer (preserveRequiredNullables) the literal null
-      // is passed through for it to consume; without one, emit an empty
-      // string so the required key still reaches the wire as `?key=`
-      // instead of being silently dropped. See #3712.
-      filteredParams[key] = preserveRequiredNullables ? null : '';
-    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
-      // useDates produces Date query params; serialize to ISO so they reach
-      // the wire instead of being dropped by the primitive check below. See #3856.
-      filteredParams[key] = value.toISOString();
-    } else if (
-      value != null &&
-      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
-    ) {
-      filteredParams[key] = value;
-    }
-  }
-  return filteredParams;
-}
-export const listAutomovil = (
-  params?: ListAutomovilParams,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<AutomovilCollectionResponseResponse>(
-    { url: `/simaveh/Automoviles`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
-    options,
-  );
+  return httpClient<AutomovilCollectionResponseResponse>({
+    url: `/simaveh/Automoviles`,
+    method: 'GET',
+    params,
+    signal,
+  });
 };
 
-export const getListAutomovilQueryKey = (params?: ListAutomovilParams) => {
-  return [`/simaveh/Automoviles`, ...(params ? [params] : [])] as const;
+export const getListAutomovilQueryKey = (params?: MaybeRefOrGetter<ListAutomovilParams>) => {
+  const queryKey = ['simaveh', 'Automoviles', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAutomovil>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getListAutomovilQueryOptions = <
   TData = Awaited<ReturnType<typeof listAutomovil>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  params?: ListAutomovilParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listAutomovil>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+  params?: MaybeRefOrGetter<ListAutomovilParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAutomovil>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListAutomovilQueryKey(params);
+  const queryKey = getListAutomovilQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listAutomovil>>> = ({ signal }) =>
-    listAutomovil(params, http, signal);
+    listAutomovil(params, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof listAutomovil>>,
     TError,
     TData
-  >;
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAutomovil>>, TError> };
 };
 
 export type ListAutomovilQueryResult = NonNullable<Awaited<ReturnType<typeof listAutomovil>>>;
-export type ListAutomovilQueryError = void | ErrorResponse;
+export type ListAutomovilQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from Automoviles */
-export function injectListAutomovil<TData = Awaited<ReturnType<typeof listAutomovil>>, TError = void | ErrorResponse>(
-  params?: ListAutomovilParams | (() => ListAutomovilParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listAutomovil>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listAutomovil>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useListAutomovil<
+  TData = Awaited<ReturnType<typeof listAutomovil>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  params?: MaybeRefOrGetter<ListAutomovilParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAutomovil>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAutomovil>>, TError>;
+} {
+  const queryOptions = getListAutomovilQueryOptions(params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getListAutomovilQueryOptions(http, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof listAutomovil>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAutomovil>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof listAutomovil>>, TError>;
 
   return query;
 }
 
-export const createAutomovil = (
-  automovil: Automovil,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<Automovil>(
-    {
-      url: `/simaveh/Automoviles`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: automovil,
-      signal,
-    },
-    options,
-  );
+/**
+ * @summary Add new entity to Automoviles
+ */
+export const createAutomovil = (automovil: MaybeRefOrGetter<Automovil>, signal?: AbortSignal) => {
+  automovil = toValue(automovil);
+
+  return httpClient<Automovil>({
+    url: `/simaveh/Automoviles`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: automovil,
+    signal,
+  });
 };
 
 export const getCreateAutomovilMutationKey = () => ['createAutomovil'] as const;
 
 export const getCreateAutomovilMutationOptions = <
-  TError = ErroresValidacion | void | ErrorResponse,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
->(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof createAutomovil>>,
-      TError,
-      CreateAutomovilMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAutomovil>>,
+    TError,
+    CreateAutomovilMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof createAutomovil>>,
   TError,
   CreateAutomovilMutationVariables,
   TContext
 > => {
   const mutationKey = getCreateAutomovilMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAutomovil>>, CreateAutomovilMutationVariables> = (
     props,
   ) => {
     const { data } = props ?? {};
 
-    return createAutomovil(data, http);
+    return createAutomovil(data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreateAutomovilMutationResult = NonNullable<Awaited<ReturnType<typeof createAutomovil>>>;
-export type CreateAutomovilMutationBody = Automovil;
-export type CreateAutomovilMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateAutomovilMutationVariables = { data: Automovil };
+export type CreateAutomovilMutationBody = BodyType<Automovil>;
+export type CreateAutomovilMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type CreateAutomovilMutationVariables = { data: BodyType<Automovil> };
 
 /** @summary Add new entity to Automoviles */
-export const injectCreateAutomovil = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof createAutomovil>>,
-    TError,
-    CreateAutomovilMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useCreateAutomovil = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAutomovil>>,
+      TError,
+      CreateAutomovilMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof createAutomovil>>,
   TError,
   CreateAutomovilMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const createAutomovilMutationOptions = getCreateAutomovilMutationOptions(http, options);
-
-  return injectMutation(() => createAutomovilMutationOptions);
+  return useMutation(getCreateAutomovilMutationOptions(options), queryClient);
 };
+/**
+ * @summary Get entity from Automoviles by key
+ */
 export const getAutomovil = (
-  id: number,
-  params?: GetAutomovilParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetAutomovilParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Automovil>(
-    {
-      url: `/simaveh/Automoviles(${id})`,
-      method: 'GET',
-      params: filterParams(params ?? {}, new Set<string>([])),
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<Automovil>({ url: `/simaveh/Automoviles(${id})`, method: 'GET', params, signal });
 };
 
-export const getGetAutomovilQueryKey = (id: number, params?: GetAutomovilParams) => {
-  return [`/simaveh/Automoviles(${id})`, ...(params ? [params] : [])] as const;
+export const getGetAutomovilQueryKey = (
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetAutomovilParams>,
+) => {
+  const queryKey = ['simaveh', 'Automoviles(', id, ')', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getAutomovil>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getGetAutomovilQueryOptions = <
   TData = Awaited<ReturnType<typeof getAutomovil>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  params?: GetAutomovilParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getAutomovil>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetAutomovilParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAutomovil>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetAutomovilQueryKey(id, params);
+  const queryKey = getGetAutomovilQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getAutomovil>>> = ({ signal }) =>
-    getAutomovil(id, params, http, signal);
+    getAutomovil(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof getAutomovil>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getAutomovil>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAutomovil>>, TError>;
+  };
 };
 
 export type GetAutomovilQueryResult = NonNullable<Awaited<ReturnType<typeof getAutomovil>>>;
-export type GetAutomovilQueryError = void | ErrorResponse;
+export type GetAutomovilQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entity from Automoviles by key */
-export function injectGetAutomovil<TData = Awaited<ReturnType<typeof getAutomovil>>, TError = void | ErrorResponse>(
-  id: number | (() => number),
-  params?: GetAutomovilParams | (() => GetAutomovilParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getAutomovil>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getAutomovil>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useGetAutomovil<
+  TData = Awaited<ReturnType<typeof getAutomovil>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetAutomovilParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAutomovil>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAutomovil>>, TError>;
+} {
+  const queryOptions = getGetAutomovilQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getGetAutomovilQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof getAutomovil>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAutomovil>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof getAutomovil>>, TError>;
 
   return query;
 }
 
+/**
+ * @summary Reemplaza un/a Automovil existente (todas sus propiedades).
+ */
 export const replaceAutomovil = (
-  id: number,
-  automovil: Automovil,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  automovil: MaybeRefOrGetter<Automovil>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Automoviles(${id})`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: automovil,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  automovil = toValue(automovil);
+
+  return httpClient<void>({
+    url: `/simaveh/Automoviles(${id})`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: automovil,
+    signal,
+  });
 };
 
 export const getReplaceAutomovilMutationKey = () => ['replaceAutomovil'] as const;
 
-export const getReplaceAutomovilMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof replaceAutomovil>>,
-      TError,
-      ReplaceAutomovilMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getReplaceAutomovilMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof replaceAutomovil>>,
+    TError,
+    ReplaceAutomovilMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof replaceAutomovil>>,
   TError,
   ReplaceAutomovilMutationVariables,
   TContext
 > => {
   const mutationKey = getReplaceAutomovilMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof replaceAutomovil>>,
@@ -382,73 +314,76 @@ export const getReplaceAutomovilMutationOptions = <TError = ErroresValidacion | 
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replaceAutomovil(id, data, http);
+    return replaceAutomovil(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplaceAutomovilMutationResult = NonNullable<Awaited<ReturnType<typeof replaceAutomovil>>>;
-export type ReplaceAutomovilMutationBody = Automovil;
-export type ReplaceAutomovilMutationError = ErroresValidacion | void;
-export type ReplaceAutomovilMutationVariables = { id: number; data: Automovil };
+export type ReplaceAutomovilMutationBody = BodyType<Automovil>;
+export type ReplaceAutomovilMutationError = ErrorType<ErroresValidacion | void>;
+export type ReplaceAutomovilMutationVariables = { id: number; data: BodyType<Automovil> };
 
 /** @summary Reemplaza un/a Automovil existente (todas sus propiedades). */
-export const injectReplaceAutomovil = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof replaceAutomovil>>,
-    TError,
-    ReplaceAutomovilMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useReplaceAutomovil = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof replaceAutomovil>>,
+      TError,
+      ReplaceAutomovilMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof replaceAutomovil>>,
   TError,
   ReplaceAutomovilMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const replaceAutomovilMutationOptions = getReplaceAutomovilMutationOptions(http, options);
-
-  return injectMutation(() => replaceAutomovilMutationOptions);
+  return useMutation(getReplaceAutomovilMutationOptions(options), queryClient);
 };
-export const deleteAutomovil = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
-  return httpClient<void>({ url: `/simaveh/Automoviles(${id})`, method: 'DELETE', signal }, options);
+/**
+ * @summary Delete entity from Automoviles
+ */
+export const deleteAutomovil = (id: MaybeRefOrGetter<number>, signal?: AbortSignal) => {
+  id = toValue(id);
+
+  return httpClient<void>({ url: `/simaveh/Automoviles(${id})`, method: 'DELETE', signal });
 };
 
 export const getDeleteAutomovilMutationKey = () => ['deleteAutomovil'] as const;
 
-export const getDeleteAutomovilMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof deleteAutomovil>>,
-      TError,
-      DeleteAutomovilMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getDeleteAutomovilMutationOptions = <
+  TError = ErrorType<void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAutomovil>>,
+    TError,
+    DeleteAutomovilMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof deleteAutomovil>>,
   TError,
   DeleteAutomovilMutationVariables,
   TContext
 > => {
   const mutationKey = getDeleteAutomovilMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAutomovil>>, DeleteAutomovilMutationVariables> = (
     props,
   ) => {
     const { id } = props ?? {};
 
-    return deleteAutomovil(id, http);
+    return deleteAutomovil(id);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -456,249 +391,248 @@ export const getDeleteAutomovilMutationOptions = <TError = void | ErrorResponse,
 
 export type DeleteAutomovilMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAutomovil>>>;
 
-export type DeleteAutomovilMutationError = void | ErrorResponse;
+export type DeleteAutomovilMutationError = ErrorType<void | ErrorResponse>;
 export type DeleteAutomovilMutationVariables = { id: number };
 
 /** @summary Delete entity from Automoviles */
-export const injectDeleteAutomovil = <TError = void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof deleteAutomovil>>,
-    TError,
-    DeleteAutomovilMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useDeleteAutomovil = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteAutomovil>>,
+      TError,
+      DeleteAutomovilMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof deleteAutomovil>>,
   TError,
   DeleteAutomovilMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const deleteAutomovilMutationOptions = getDeleteAutomovilMutationOptions(http, options);
-
-  return injectMutation(() => deleteAutomovilMutationOptions);
+  return useMutation(getDeleteAutomovilMutationOptions(options), queryClient);
 };
+/**
+ * @summary Update entity in Automoviles
+ */
 export const updateAutomovil = (
-  id: number,
-  automovil: Automovil,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  automovil: MaybeRefOrGetter<Automovil>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Automoviles(${id})`,
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      data: automovil,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  automovil = toValue(automovil);
+
+  return httpClient<void>({
+    url: `/simaveh/Automoviles(${id})`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: automovil,
+    signal,
+  });
 };
 
 export const getUpdateAutomovilMutationKey = () => ['updateAutomovil'] as const;
 
 export const getUpdateAutomovilMutationOptions = <
-  TError = ErroresValidacion | void | ErrorResponse,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
->(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof updateAutomovil>>,
-      TError,
-      UpdateAutomovilMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAutomovil>>,
+    TError,
+    UpdateAutomovilMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof updateAutomovil>>,
   TError,
   UpdateAutomovilMutationVariables,
   TContext
 > => {
   const mutationKey = getUpdateAutomovilMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAutomovil>>, UpdateAutomovilMutationVariables> = (
     props,
   ) => {
     const { id, data } = props ?? {};
 
-    return updateAutomovil(id, data, http);
+    return updateAutomovil(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdateAutomovilMutationResult = NonNullable<Awaited<ReturnType<typeof updateAutomovil>>>;
-export type UpdateAutomovilMutationBody = Automovil;
-export type UpdateAutomovilMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateAutomovilMutationVariables = { id: number; data: Automovil };
+export type UpdateAutomovilMutationBody = BodyType<Automovil>;
+export type UpdateAutomovilMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type UpdateAutomovilMutationVariables = { id: number; data: BodyType<Automovil> };
 
 /** @summary Update entity in Automoviles */
-export const injectUpdateAutomovil = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof updateAutomovil>>,
-    TError,
-    UpdateAutomovilMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useUpdateAutomovil = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateAutomovil>>,
+      TError,
+      UpdateAutomovilMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof updateAutomovil>>,
   TError,
   UpdateAutomovilMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const updateAutomovilMutationOptions = getUpdateAutomovilMutationOptions(http, options);
-
-  return injectMutation(() => updateAutomovilMutationOptions);
+  return useMutation(getUpdateAutomovilMutationOptions(options), queryClient);
 };
+/**
+ * @summary Get ServiciosReparadores from Automoviles
+ */
 export const automovilesListServiciosReparadores = (
-  id: number,
-  params?: AutomovilesListServiciosReparadoresParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<AutomovilesListServiciosReparadoresParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<ServicioReparadorCollectionResponseResponse>(
-    {
-      url: `/simaveh/Automoviles(${id})/ServiciosReparadores`,
-      method: 'GET',
-      params: filterParams(params ?? {}, new Set<string>([])),
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<ServicioReparadorCollectionResponseResponse>({
+    url: `/simaveh/Automoviles(${id})/ServiciosReparadores`,
+    method: 'GET',
+    params,
+    signal,
+  });
 };
 
 export const getAutomovilesListServiciosReparadoresQueryKey = (
-  id: number,
-  params?: AutomovilesListServiciosReparadoresParams,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<AutomovilesListServiciosReparadoresParams>,
 ) => {
-  return [`/simaveh/Automoviles(${id})/ServiciosReparadores`, ...(params ? [params] : [])] as const;
+  const queryKey = ['simaveh', 'Automoviles(', id, ')', 'ServiciosReparadores', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof automovilesListServiciosReparadores>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getAutomovilesListServiciosReparadoresQueryOptions = <
   TData = Awaited<ReturnType<typeof automovilesListServiciosReparadores>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  params?: AutomovilesListServiciosReparadoresParams,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<AutomovilesListServiciosReparadoresParams>,
   options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof automovilesListServiciosReparadores>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof automovilesListServiciosReparadores>>, TError, TData>>;
   },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getAutomovilesListServiciosReparadoresQueryKey(id, params);
+  const queryKey = getAutomovilesListServiciosReparadoresQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof automovilesListServiciosReparadores>>> = ({ signal }) =>
-    automovilesListServiciosReparadores(id, params, http, signal);
+    automovilesListServiciosReparadores(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof automovilesListServiciosReparadores>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof automovilesListServiciosReparadores>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof automovilesListServiciosReparadores>>, TError>;
+  };
 };
 
 export type AutomovilesListServiciosReparadoresQueryResult = NonNullable<
   Awaited<ReturnType<typeof automovilesListServiciosReparadores>>
 >;
-export type AutomovilesListServiciosReparadoresQueryError = void | ErrorResponse;
+export type AutomovilesListServiciosReparadoresQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get ServiciosReparadores from Automoviles */
-export function injectAutomovilesListServiciosReparadores<
+export function useAutomovilesListServiciosReparadores<
   TData = Awaited<ReturnType<typeof automovilesListServiciosReparadores>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  id: number | (() => number),
-  params?: AutomovilesListServiciosReparadoresParams | (() => AutomovilesListServiciosReparadoresParams | undefined),
-  options?:
-    | {
-        query?: Partial<
-          CreateQueryOptions<Awaited<ReturnType<typeof automovilesListServiciosReparadores>>, TError, TData>
-        >;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<
-          CreateQueryOptions<Awaited<ReturnType<typeof automovilesListServiciosReparadores>>, TError, TData>
-        >;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<AutomovilesListServiciosReparadoresParams>,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof automovilesListServiciosReparadores>>, TError, TData>>;
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof automovilesListServiciosReparadores>>, TError>;
+} {
+  const queryOptions = getAutomovilesListServiciosReparadoresQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getAutomovilesListServiciosReparadoresQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof automovilesListServiciosReparadores>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof automovilesListServiciosReparadores>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof automovilesListServiciosReparadores>>,
+    TError
+  >;
 
   return query;
 }
 
+/**
+ * @summary Crea un elemento de ServiciosReparadores ya vinculado a este/a Automovil.
+ */
 export const automovilesCreateServiciosReparadores = (
-  id: number,
-  servicioReparador: ServicioReparador,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  servicioReparador: MaybeRefOrGetter<ServicioReparador>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<ServicioReparador>(
-    {
-      url: `/simaveh/Automoviles(${id})/ServiciosReparadores`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: servicioReparador,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  servicioReparador = toValue(servicioReparador);
+
+  return httpClient<ServicioReparador>({
+    url: `/simaveh/Automoviles(${id})/ServiciosReparadores`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: servicioReparador,
+    signal,
+  });
 };
 
 export const getAutomovilesCreateServiciosReparadoresMutationKey = () =>
   ['automovilesCreateServiciosReparadores'] as const;
 
 export const getAutomovilesCreateServiciosReparadoresMutationOptions = <
-  TError = ErroresValidacion | void,
+  TError = ErrorType<ErroresValidacion | void>,
   TContext = unknown,
->(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
-      TError,
-      AutomovilesCreateServiciosReparadoresMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
+    TError,
+    AutomovilesCreateServiciosReparadoresMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
   TError,
   AutomovilesCreateServiciosReparadoresMutationVariables,
   TContext
 > => {
   const mutationKey = getAutomovilesCreateServiciosReparadoresMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
@@ -706,7 +640,7 @@ export const getAutomovilesCreateServiciosReparadoresMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return automovilesCreateServiciosReparadores(id, data, http);
+    return automovilesCreateServiciosReparadores(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -715,161 +649,159 @@ export const getAutomovilesCreateServiciosReparadoresMutationOptions = <
 export type AutomovilesCreateServiciosReparadoresMutationResult = NonNullable<
   Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>
 >;
-export type AutomovilesCreateServiciosReparadoresMutationBody = ServicioReparador;
-export type AutomovilesCreateServiciosReparadoresMutationError = ErroresValidacion | void;
-export type AutomovilesCreateServiciosReparadoresMutationVariables = { id: number; data: ServicioReparador };
+export type AutomovilesCreateServiciosReparadoresMutationBody = BodyType<ServicioReparador>;
+export type AutomovilesCreateServiciosReparadoresMutationError = ErrorType<ErroresValidacion | void>;
+export type AutomovilesCreateServiciosReparadoresMutationVariables = { id: number; data: BodyType<ServicioReparador> };
 
 /** @summary Crea un elemento de ServiciosReparadores ya vinculado a este/a Automovil. */
-export const injectAutomovilesCreateServiciosReparadores = <
-  TError = ErroresValidacion | void,
+export const useAutomovilesCreateServiciosReparadores = <
+  TError = ErrorType<ErroresValidacion | void>,
   TContext = unknown,
->(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
-    TError,
-    AutomovilesCreateServiciosReparadoresMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
+      TError,
+      AutomovilesCreateServiciosReparadoresMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>,
   TError,
   AutomovilesCreateServiciosReparadoresMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const automovilesCreateServiciosReparadoresMutationOptions = getAutomovilesCreateServiciosReparadoresMutationOptions(
-    http,
-    options,
-  );
-
-  return injectMutation(() => automovilesCreateServiciosReparadoresMutationOptions);
+  return useMutation(getAutomovilesCreateServiciosReparadoresMutationOptions(options), queryClient);
 };
+/**
+ * @summary Get Usuario from Automoviles
+ */
 export const automovilesGetUsuario = (
-  id: number,
-  params?: AutomovilesGetUsuarioParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<AutomovilesGetUsuarioParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Usuario>(
-    {
-      url: `/simaveh/Automoviles(${id})/Usuario`,
-      method: 'GET',
-      params: filterParams(params ?? {}, new Set<string>([])),
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<Usuario>({ url: `/simaveh/Automoviles(${id})/Usuario`, method: 'GET', params, signal });
 };
 
-export const getAutomovilesGetUsuarioQueryKey = (id: number, params?: AutomovilesGetUsuarioParams) => {
-  return [`/simaveh/Automoviles(${id})/Usuario`, ...(params ? [params] : [])] as const;
+export const getAutomovilesGetUsuarioQueryKey = (
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<AutomovilesGetUsuarioParams>,
+) => {
+  const queryKey = ['simaveh', 'Automoviles(', id, ')', 'Usuario', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof automovilesGetUsuario>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getAutomovilesGetUsuarioQueryOptions = <
   TData = Awaited<ReturnType<typeof automovilesGetUsuario>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  params?: AutomovilesGetUsuarioParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof automovilesGetUsuario>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<AutomovilesGetUsuarioParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof automovilesGetUsuario>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getAutomovilesGetUsuarioQueryKey(id, params);
+  const queryKey = getAutomovilesGetUsuarioQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof automovilesGetUsuario>>> = ({ signal }) =>
-    automovilesGetUsuario(id, params, http, signal);
+    automovilesGetUsuario(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof automovilesGetUsuario>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof automovilesGetUsuario>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof automovilesGetUsuario>>, TError>;
+  };
 };
 
 export type AutomovilesGetUsuarioQueryResult = NonNullable<Awaited<ReturnType<typeof automovilesGetUsuario>>>;
-export type AutomovilesGetUsuarioQueryError = void | ErrorResponse;
+export type AutomovilesGetUsuarioQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get Usuario from Automoviles */
-export function injectAutomovilesGetUsuario<
+export function useAutomovilesGetUsuario<
   TData = Awaited<ReturnType<typeof automovilesGetUsuario>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  id: number | (() => number),
-  params?: AutomovilesGetUsuarioParams | (() => AutomovilesGetUsuarioParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof automovilesGetUsuario>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof automovilesGetUsuario>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<AutomovilesGetUsuarioParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof automovilesGetUsuario>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof automovilesGetUsuario>>, TError>;
+} {
+  const queryOptions = getAutomovilesGetUsuarioQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getAutomovilesGetUsuarioQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof automovilesGetUsuario>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof automovilesGetUsuario>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof automovilesGetUsuario>>,
+    TError
+  >;
 
   return query;
 }
 
+/**
+ * @summary Cambia la entidad relacionada de una navegacion simple de Automovil.
+ */
 export const automovilesUpdateRef = (
-  id: number,
-  navigationProperty: 'ModeloVehiculo' | 'Usuario',
-  referenceUpdate: ReferenceUpdate,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  navigationProperty: MaybeRefOrGetter<'ModeloVehiculo' | 'Usuario'>,
+  referenceUpdate: MaybeRefOrGetter<ReferenceUpdate>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Automoviles(${id})/${navigationProperty}/$ref`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: referenceUpdate,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  navigationProperty = toValue(navigationProperty);
+  referenceUpdate = toValue(referenceUpdate);
+
+  return httpClient<void>({
+    url: `/simaveh/Automoviles(${id})/${navigationProperty}/$ref`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: referenceUpdate,
+    signal,
+  });
 };
 
 export const getAutomovilesUpdateRefMutationKey = () => ['automovilesUpdateRef'] as const;
 
-export const getAutomovilesUpdateRefMutationOptions = <TError = void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof automovilesUpdateRef>>,
-      TError,
-      AutomovilesUpdateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getAutomovilesUpdateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof automovilesUpdateRef>>,
+    TError,
+    AutomovilesUpdateRefMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof automovilesUpdateRef>>,
   TError,
   AutomovilesUpdateRefMutationVariables,
   TContext
 > => {
   const mutationKey = getAutomovilesUpdateRefMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof automovilesUpdateRef>>,
@@ -877,85 +809,83 @@ export const getAutomovilesUpdateRefMutationOptions = <TError = void, TContext =
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return automovilesUpdateRef(id, navigationProperty, data, http);
+    return automovilesUpdateRef(id, navigationProperty, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type AutomovilesUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof automovilesUpdateRef>>>;
-export type AutomovilesUpdateRefMutationBody = ReferenceUpdate;
-export type AutomovilesUpdateRefMutationError = void;
+export type AutomovilesUpdateRefMutationBody = BodyType<ReferenceUpdate>;
+export type AutomovilesUpdateRefMutationError = ErrorType<void>;
 export type AutomovilesUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'ModeloVehiculo' | 'Usuario';
-  data: ReferenceUpdate;
+  data: BodyType<ReferenceUpdate>;
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Automovil. */
-export const injectAutomovilesUpdateRef = <TError = void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof automovilesUpdateRef>>,
-    TError,
-    AutomovilesUpdateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useAutomovilesUpdateRef = <TError = ErrorType<void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof automovilesUpdateRef>>,
+      TError,
+      AutomovilesUpdateRefMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof automovilesUpdateRef>>,
   TError,
   AutomovilesUpdateRefMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const automovilesUpdateRefMutationOptions = getAutomovilesUpdateRefMutationOptions(http, options);
-
-  return injectMutation(() => automovilesUpdateRefMutationOptions);
+  return useMutation(getAutomovilesUpdateRefMutationOptions(options), queryClient);
 };
+/**
+ * @summary Agrega una entidad existente a una coleccion de Automovil.
+ */
 export const automovilesCreateRef = (
-  id: number,
-  navigationProperty: 'ServiciosReparadores',
-  referenceCreate: ReferenceCreate,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  navigationProperty: MaybeRefOrGetter<'ServiciosReparadores'>,
+  referenceCreate: MaybeRefOrGetter<ReferenceCreate>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Automoviles(${id})/${navigationProperty}/$ref`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: referenceCreate,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  navigationProperty = toValue(navigationProperty);
+  referenceCreate = toValue(referenceCreate);
+
+  return httpClient<void>({
+    url: `/simaveh/Automoviles(${id})/${navigationProperty}/$ref`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: referenceCreate,
+    signal,
+  });
 };
 
 export const getAutomovilesCreateRefMutationKey = () => ['automovilesCreateRef'] as const;
 
-export const getAutomovilesCreateRefMutationOptions = <TError = void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof automovilesCreateRef>>,
-      TError,
-      AutomovilesCreateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getAutomovilesCreateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof automovilesCreateRef>>,
+    TError,
+    AutomovilesCreateRefMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof automovilesCreateRef>>,
   TError,
   AutomovilesCreateRefMutationVariables,
   TContext
 > => {
   const mutationKey = getAutomovilesCreateRefMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof automovilesCreateRef>>,
@@ -963,38 +893,37 @@ export const getAutomovilesCreateRefMutationOptions = <TError = void, TContext =
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return automovilesCreateRef(id, navigationProperty, data, http);
+    return automovilesCreateRef(id, navigationProperty, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type AutomovilesCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof automovilesCreateRef>>>;
-export type AutomovilesCreateRefMutationBody = ReferenceCreate;
-export type AutomovilesCreateRefMutationError = void;
+export type AutomovilesCreateRefMutationBody = BodyType<ReferenceCreate>;
+export type AutomovilesCreateRefMutationError = ErrorType<void>;
 export type AutomovilesCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'ServiciosReparadores';
-  data: ReferenceCreate;
+  data: BodyType<ReferenceCreate>;
 };
 
 /** @summary Agrega una entidad existente a una coleccion de Automovil. */
-export const injectAutomovilesCreateRef = <TError = void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof automovilesCreateRef>>,
-    TError,
-    AutomovilesCreateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useAutomovilesCreateRef = <TError = ErrorType<void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof automovilesCreateRef>>,
+      TError,
+      AutomovilesCreateRefMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof automovilesCreateRef>>,
   TError,
   AutomovilesCreateRefMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const automovilesCreateRefMutationOptions = getAutomovilesCreateRefMutationOptions(http, options);
-
-  return injectMutation(() => automovilesCreateRefMutationOptions);
+  return useMutation(getAutomovilesCreateRefMutationOptions(options), queryClient);
 };

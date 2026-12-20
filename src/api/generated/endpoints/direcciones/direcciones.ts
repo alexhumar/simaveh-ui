@@ -1,19 +1,21 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { HttpClient } from '@angular/common/http';
-
-import { inject } from '@angular/core';
-
-import { injectMutation, injectQuery } from '@tanstack/angular-query';
+import { useMutation, useQuery } from '@tanstack/vue-query';
 import type {
-  CreateMutationOptions,
-  CreateMutationResult,
-  CreateQueryOptions,
-  CreateQueryResult,
+  DataTag,
   MutationFunction,
+  QueryClient,
   QueryFunction,
-} from '@tanstack/angular-query';
+  QueryKey,
+  UseMutationOptions,
+  UseMutationReturnType,
+  UseQueryOptions,
+  UseQueryReturnType,
+} from '@tanstack/vue-query';
+
+import { computed, toValue, unref } from 'vue';
+import type { MaybeRefOrGetter } from 'vue';
 
 import type {
   Direccion,
@@ -27,349 +29,279 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
+import type { ErrorType, BodyType } from '../../../http';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+/**
+ * @summary Get entities from Direcciones
+ */
+export const listDireccion = (params?: MaybeRefOrGetter<ListDireccionParams>, signal?: AbortSignal) => {
+  params = toValue(params);
 
-type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
-type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
-
-function filterParams(
-  params: object,
-  requiredNullableKeys?: ReadonlySet<string>,
-  preserveRequiredNullables?: false,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValue>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: true,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValueWithNullable>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: boolean | undefined,
-  passthroughKeys: ReadonlySet<string>,
-): Record<string, unknown>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> = new Set(),
-  preserveRequiredNullables = false,
-  passthroughKeys: ReadonlySet<string> = new Set(),
-): Record<string, unknown> {
-  const filteredParams: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
-    if (passthroughKeys.has(key)) {
-      if (value !== undefined) {
-        filteredParams[key] = value;
-      }
-      continue;
-    }
-    if (Array.isArray(value)) {
-      const filtered = value
-        .filter(
-          (item) =>
-            item != null &&
-            (typeof item === 'string' ||
-              typeof item === 'number' ||
-              typeof item === 'boolean' ||
-              (item instanceof Date && !Number.isNaN(item.getTime()))),
-        )
-        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
-      if (filtered.length) {
-        filteredParams[key] = filtered;
-      }
-    } else if (value === null && requiredNullableKeys.has(key)) {
-      // With a paramsSerializer (preserveRequiredNullables) the literal null
-      // is passed through for it to consume; without one, emit an empty
-      // string so the required key still reaches the wire as `?key=`
-      // instead of being silently dropped. See #3712.
-      filteredParams[key] = preserveRequiredNullables ? null : '';
-    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
-      // useDates produces Date query params; serialize to ISO so they reach
-      // the wire instead of being dropped by the primitive check below. See #3856.
-      filteredParams[key] = value.toISOString();
-    } else if (
-      value != null &&
-      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
-    ) {
-      filteredParams[key] = value;
-    }
-  }
-  return filteredParams;
-}
-export const listDireccion = (
-  params?: ListDireccionParams,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<DireccionCollectionResponseResponse>(
-    { url: `/simaveh/Direcciones`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
-    options,
-  );
+  return httpClient<DireccionCollectionResponseResponse>({
+    url: `/simaveh/Direcciones`,
+    method: 'GET',
+    params,
+    signal,
+  });
 };
 
-export const getListDireccionQueryKey = (params?: ListDireccionParams) => {
-  return [`/simaveh/Direcciones`, ...(params ? [params] : [])] as const;
+export const getListDireccionQueryKey = (params?: MaybeRefOrGetter<ListDireccionParams>) => {
+  const queryKey = ['simaveh', 'Direcciones', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listDireccion>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getListDireccionQueryOptions = <
   TData = Awaited<ReturnType<typeof listDireccion>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  params?: ListDireccionParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listDireccion>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+  params?: MaybeRefOrGetter<ListDireccionParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listDireccion>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListDireccionQueryKey(params);
+  const queryKey = getListDireccionQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listDireccion>>> = ({ signal }) =>
-    listDireccion(params, http, signal);
+    listDireccion(params, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof listDireccion>>,
     TError,
     TData
-  >;
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDireccion>>, TError> };
 };
 
 export type ListDireccionQueryResult = NonNullable<Awaited<ReturnType<typeof listDireccion>>>;
-export type ListDireccionQueryError = void | ErrorResponse;
+export type ListDireccionQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from Direcciones */
-export function injectListDireccion<TData = Awaited<ReturnType<typeof listDireccion>>, TError = void | ErrorResponse>(
-  params?: ListDireccionParams | (() => ListDireccionParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listDireccion>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listDireccion>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useListDireccion<
+  TData = Awaited<ReturnType<typeof listDireccion>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  params?: MaybeRefOrGetter<ListDireccionParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listDireccion>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDireccion>>, TError>;
+} {
+  const queryOptions = getListDireccionQueryOptions(params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getListDireccionQueryOptions(http, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof listDireccion>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listDireccion>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof listDireccion>>, TError>;
 
   return query;
 }
 
-export const createDireccion = (
-  direccion: Direccion,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<Direccion>(
-    {
-      url: `/simaveh/Direcciones`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: direccion,
-      signal,
-    },
-    options,
-  );
+/**
+ * @summary Add new entity to Direcciones
+ */
+export const createDireccion = (direccion: MaybeRefOrGetter<Direccion>, signal?: AbortSignal) => {
+  direccion = toValue(direccion);
+
+  return httpClient<Direccion>({
+    url: `/simaveh/Direcciones`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: direccion,
+    signal,
+  });
 };
 
 export const getCreateDireccionMutationKey = () => ['createDireccion'] as const;
 
 export const getCreateDireccionMutationOptions = <
-  TError = ErroresValidacion | void | ErrorResponse,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
->(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof createDireccion>>,
-      TError,
-      CreateDireccionMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createDireccion>>,
+    TError,
+    CreateDireccionMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof createDireccion>>,
   TError,
   CreateDireccionMutationVariables,
   TContext
 > => {
   const mutationKey = getCreateDireccionMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof createDireccion>>, CreateDireccionMutationVariables> = (
     props,
   ) => {
     const { data } = props ?? {};
 
-    return createDireccion(data, http);
+    return createDireccion(data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreateDireccionMutationResult = NonNullable<Awaited<ReturnType<typeof createDireccion>>>;
-export type CreateDireccionMutationBody = Direccion;
-export type CreateDireccionMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateDireccionMutationVariables = { data: Direccion };
+export type CreateDireccionMutationBody = BodyType<Direccion>;
+export type CreateDireccionMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type CreateDireccionMutationVariables = { data: BodyType<Direccion> };
 
 /** @summary Add new entity to Direcciones */
-export const injectCreateDireccion = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof createDireccion>>,
-    TError,
-    CreateDireccionMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useCreateDireccion = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createDireccion>>,
+      TError,
+      CreateDireccionMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof createDireccion>>,
   TError,
   CreateDireccionMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const createDireccionMutationOptions = getCreateDireccionMutationOptions(http, options);
-
-  return injectMutation(() => createDireccionMutationOptions);
+  return useMutation(getCreateDireccionMutationOptions(options), queryClient);
 };
+/**
+ * @summary Get entity from Direcciones by key
+ */
 export const getDireccion = (
-  id: number,
-  params?: GetDireccionParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetDireccionParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Direccion>(
-    {
-      url: `/simaveh/Direcciones(${id})`,
-      method: 'GET',
-      params: filterParams(params ?? {}, new Set<string>([])),
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<Direccion>({ url: `/simaveh/Direcciones(${id})`, method: 'GET', params, signal });
 };
 
-export const getGetDireccionQueryKey = (id: number, params?: GetDireccionParams) => {
-  return [`/simaveh/Direcciones(${id})`, ...(params ? [params] : [])] as const;
+export const getGetDireccionQueryKey = (
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetDireccionParams>,
+) => {
+  const queryKey = ['simaveh', 'Direcciones(', id, ')', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getDireccion>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getGetDireccionQueryOptions = <
   TData = Awaited<ReturnType<typeof getDireccion>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  params?: GetDireccionParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getDireccion>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetDireccionParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDireccion>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetDireccionQueryKey(id, params);
+  const queryKey = getGetDireccionQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getDireccion>>> = ({ signal }) =>
-    getDireccion(id, params, http, signal);
+    getDireccion(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof getDireccion>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getDireccion>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDireccion>>, TError>;
+  };
 };
 
 export type GetDireccionQueryResult = NonNullable<Awaited<ReturnType<typeof getDireccion>>>;
-export type GetDireccionQueryError = void | ErrorResponse;
+export type GetDireccionQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entity from Direcciones by key */
-export function injectGetDireccion<TData = Awaited<ReturnType<typeof getDireccion>>, TError = void | ErrorResponse>(
-  id: number | (() => number),
-  params?: GetDireccionParams | (() => GetDireccionParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getDireccion>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getDireccion>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useGetDireccion<
+  TData = Awaited<ReturnType<typeof getDireccion>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetDireccionParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDireccion>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDireccion>>, TError>;
+} {
+  const queryOptions = getGetDireccionQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getGetDireccionQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof getDireccion>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDireccion>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof getDireccion>>, TError>;
 
   return query;
 }
 
+/**
+ * @summary Reemplaza un/a Direccion existente (todas sus propiedades).
+ */
 export const replaceDireccion = (
-  id: number,
-  direccion: Direccion,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  direccion: MaybeRefOrGetter<Direccion>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Direcciones(${id})`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: direccion,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  direccion = toValue(direccion);
+
+  return httpClient<void>({
+    url: `/simaveh/Direcciones(${id})`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: direccion,
+    signal,
+  });
 };
 
 export const getReplaceDireccionMutationKey = () => ['replaceDireccion'] as const;
 
-export const getReplaceDireccionMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof replaceDireccion>>,
-      TError,
-      ReplaceDireccionMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getReplaceDireccionMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof replaceDireccion>>,
+    TError,
+    ReplaceDireccionMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof replaceDireccion>>,
   TError,
   ReplaceDireccionMutationVariables,
   TContext
 > => {
   const mutationKey = getReplaceDireccionMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof replaceDireccion>>,
@@ -377,73 +309,76 @@ export const getReplaceDireccionMutationOptions = <TError = ErroresValidacion | 
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replaceDireccion(id, data, http);
+    return replaceDireccion(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplaceDireccionMutationResult = NonNullable<Awaited<ReturnType<typeof replaceDireccion>>>;
-export type ReplaceDireccionMutationBody = Direccion;
-export type ReplaceDireccionMutationError = ErroresValidacion | void;
-export type ReplaceDireccionMutationVariables = { id: number; data: Direccion };
+export type ReplaceDireccionMutationBody = BodyType<Direccion>;
+export type ReplaceDireccionMutationError = ErrorType<ErroresValidacion | void>;
+export type ReplaceDireccionMutationVariables = { id: number; data: BodyType<Direccion> };
 
 /** @summary Reemplaza un/a Direccion existente (todas sus propiedades). */
-export const injectReplaceDireccion = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof replaceDireccion>>,
-    TError,
-    ReplaceDireccionMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useReplaceDireccion = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof replaceDireccion>>,
+      TError,
+      ReplaceDireccionMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof replaceDireccion>>,
   TError,
   ReplaceDireccionMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const replaceDireccionMutationOptions = getReplaceDireccionMutationOptions(http, options);
-
-  return injectMutation(() => replaceDireccionMutationOptions);
+  return useMutation(getReplaceDireccionMutationOptions(options), queryClient);
 };
-export const deleteDireccion = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
-  return httpClient<void>({ url: `/simaveh/Direcciones(${id})`, method: 'DELETE', signal }, options);
+/**
+ * @summary Delete entity from Direcciones
+ */
+export const deleteDireccion = (id: MaybeRefOrGetter<number>, signal?: AbortSignal) => {
+  id = toValue(id);
+
+  return httpClient<void>({ url: `/simaveh/Direcciones(${id})`, method: 'DELETE', signal });
 };
 
 export const getDeleteDireccionMutationKey = () => ['deleteDireccion'] as const;
 
-export const getDeleteDireccionMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof deleteDireccion>>,
-      TError,
-      DeleteDireccionMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getDeleteDireccionMutationOptions = <
+  TError = ErrorType<void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteDireccion>>,
+    TError,
+    DeleteDireccionMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof deleteDireccion>>,
   TError,
   DeleteDireccionMutationVariables,
   TContext
 > => {
   const mutationKey = getDeleteDireccionMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteDireccion>>, DeleteDireccionMutationVariables> = (
     props,
   ) => {
     const { id } = props ?? {};
 
-    return deleteDireccion(id, http);
+    return deleteDireccion(id);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -451,225 +386,225 @@ export const getDeleteDireccionMutationOptions = <TError = void | ErrorResponse,
 
 export type DeleteDireccionMutationResult = NonNullable<Awaited<ReturnType<typeof deleteDireccion>>>;
 
-export type DeleteDireccionMutationError = void | ErrorResponse;
+export type DeleteDireccionMutationError = ErrorType<void | ErrorResponse>;
 export type DeleteDireccionMutationVariables = { id: number };
 
 /** @summary Delete entity from Direcciones */
-export const injectDeleteDireccion = <TError = void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof deleteDireccion>>,
-    TError,
-    DeleteDireccionMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useDeleteDireccion = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteDireccion>>,
+      TError,
+      DeleteDireccionMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof deleteDireccion>>,
   TError,
   DeleteDireccionMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const deleteDireccionMutationOptions = getDeleteDireccionMutationOptions(http, options);
-
-  return injectMutation(() => deleteDireccionMutationOptions);
+  return useMutation(getDeleteDireccionMutationOptions(options), queryClient);
 };
+/**
+ * @summary Update entity in Direcciones
+ */
 export const updateDireccion = (
-  id: number,
-  direccion: Direccion,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  direccion: MaybeRefOrGetter<Direccion>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Direcciones(${id})`,
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      data: direccion,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  direccion = toValue(direccion);
+
+  return httpClient<void>({
+    url: `/simaveh/Direcciones(${id})`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: direccion,
+    signal,
+  });
 };
 
 export const getUpdateDireccionMutationKey = () => ['updateDireccion'] as const;
 
 export const getUpdateDireccionMutationOptions = <
-  TError = ErroresValidacion | void | ErrorResponse,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
->(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof updateDireccion>>,
-      TError,
-      UpdateDireccionMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateDireccion>>,
+    TError,
+    UpdateDireccionMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof updateDireccion>>,
   TError,
   UpdateDireccionMutationVariables,
   TContext
 > => {
   const mutationKey = getUpdateDireccionMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateDireccion>>, UpdateDireccionMutationVariables> = (
     props,
   ) => {
     const { id, data } = props ?? {};
 
-    return updateDireccion(id, data, http);
+    return updateDireccion(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdateDireccionMutationResult = NonNullable<Awaited<ReturnType<typeof updateDireccion>>>;
-export type UpdateDireccionMutationBody = Direccion;
-export type UpdateDireccionMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateDireccionMutationVariables = { id: number; data: Direccion };
+export type UpdateDireccionMutationBody = BodyType<Direccion>;
+export type UpdateDireccionMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type UpdateDireccionMutationVariables = { id: number; data: BodyType<Direccion> };
 
 /** @summary Update entity in Direcciones */
-export const injectUpdateDireccion = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof updateDireccion>>,
-    TError,
-    UpdateDireccionMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useUpdateDireccion = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateDireccion>>,
+      TError,
+      UpdateDireccionMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof updateDireccion>>,
   TError,
   UpdateDireccionMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const updateDireccionMutationOptions = getUpdateDireccionMutationOptions(http, options);
-
-  return injectMutation(() => updateDireccionMutationOptions);
+  return useMutation(getUpdateDireccionMutationOptions(options), queryClient);
 };
-export const direccionesGetLocalidad = (
-  id: number,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<Localidad>({ url: `/simaveh/Direcciones(${id})/Localidad`, method: 'GET', signal }, options);
+/**
+ * @summary Get Localidad from Direcciones
+ */
+export const direccionesGetLocalidad = (id: MaybeRefOrGetter<number>, signal?: AbortSignal) => {
+  id = toValue(id);
+
+  return httpClient<Localidad>({ url: `/simaveh/Direcciones(${id})/Localidad`, method: 'GET', signal });
 };
 
-export const getDireccionesGetLocalidadQueryKey = (id: number) => {
-  return [`/simaveh/Direcciones(${id})/Localidad`] as const;
+export const getDireccionesGetLocalidadQueryKey = (id: MaybeRefOrGetter<number>) => {
+  const queryKey = ['simaveh', 'Direcciones(', id, ')', 'Localidad'] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof direccionesGetLocalidad>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getDireccionesGetLocalidadQueryOptions = <
   TData = Awaited<ReturnType<typeof direccionesGetLocalidad>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof direccionesGetLocalidad>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+  id: MaybeRefOrGetter<number>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof direccionesGetLocalidad>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getDireccionesGetLocalidadQueryKey(id);
+  const queryKey = getDireccionesGetLocalidadQueryKey(id);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof direccionesGetLocalidad>>> = ({ signal }) =>
-    direccionesGetLocalidad(id, http, signal);
+    direccionesGetLocalidad(id, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof direccionesGetLocalidad>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof direccionesGetLocalidad>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof direccionesGetLocalidad>>, TError>;
+  };
 };
 
 export type DireccionesGetLocalidadQueryResult = NonNullable<Awaited<ReturnType<typeof direccionesGetLocalidad>>>;
-export type DireccionesGetLocalidadQueryError = void | ErrorResponse;
+export type DireccionesGetLocalidadQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get Localidad from Direcciones */
-export function injectDireccionesGetLocalidad<
+export function useDireccionesGetLocalidad<
   TData = Awaited<ReturnType<typeof direccionesGetLocalidad>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  id: number | (() => number),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof direccionesGetLocalidad>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof direccionesGetLocalidad>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+  id: MaybeRefOrGetter<number>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof direccionesGetLocalidad>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof direccionesGetLocalidad>>, TError>;
+} {
+  const queryOptions = getDireccionesGetLocalidadQueryOptions(id, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getDireccionesGetLocalidadQueryOptions(http, _id, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof direccionesGetLocalidad>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof direccionesGetLocalidad>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof direccionesGetLocalidad>>,
+    TError
+  >;
 
   return query;
 }
 
+/**
+ * @summary Cambia la entidad relacionada de una navegacion simple de Direccion.
+ */
 export const direccionesUpdateRef = (
-  id: number,
-  navigationProperty: 'Localidad',
-  referenceUpdate: ReferenceUpdate,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  navigationProperty: MaybeRefOrGetter<'Localidad'>,
+  referenceUpdate: MaybeRefOrGetter<ReferenceUpdate>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Direcciones(${id})/${navigationProperty}/$ref`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: referenceUpdate,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  navigationProperty = toValue(navigationProperty);
+  referenceUpdate = toValue(referenceUpdate);
+
+  return httpClient<void>({
+    url: `/simaveh/Direcciones(${id})/${navigationProperty}/$ref`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: referenceUpdate,
+    signal,
+  });
 };
 
 export const getDireccionesUpdateRefMutationKey = () => ['direccionesUpdateRef'] as const;
 
-export const getDireccionesUpdateRefMutationOptions = <TError = void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof direccionesUpdateRef>>,
-      TError,
-      DireccionesUpdateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getDireccionesUpdateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof direccionesUpdateRef>>,
+    TError,
+    DireccionesUpdateRefMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof direccionesUpdateRef>>,
   TError,
   DireccionesUpdateRefMutationVariables,
   TContext
 > => {
   const mutationKey = getDireccionesUpdateRefMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof direccionesUpdateRef>>,
@@ -677,38 +612,37 @@ export const getDireccionesUpdateRefMutationOptions = <TError = void, TContext =
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return direccionesUpdateRef(id, navigationProperty, data, http);
+    return direccionesUpdateRef(id, navigationProperty, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type DireccionesUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof direccionesUpdateRef>>>;
-export type DireccionesUpdateRefMutationBody = ReferenceUpdate;
-export type DireccionesUpdateRefMutationError = void;
+export type DireccionesUpdateRefMutationBody = BodyType<ReferenceUpdate>;
+export type DireccionesUpdateRefMutationError = ErrorType<void>;
 export type DireccionesUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'Localidad';
-  data: ReferenceUpdate;
+  data: BodyType<ReferenceUpdate>;
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Direccion. */
-export const injectDireccionesUpdateRef = <TError = void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof direccionesUpdateRef>>,
-    TError,
-    DireccionesUpdateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useDireccionesUpdateRef = <TError = ErrorType<void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof direccionesUpdateRef>>,
+      TError,
+      DireccionesUpdateRefMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof direccionesUpdateRef>>,
   TError,
   DireccionesUpdateRefMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const direccionesUpdateRefMutationOptions = getDireccionesUpdateRefMutationOptions(http, options);
-
-  return injectMutation(() => direccionesUpdateRefMutationOptions);
+  return useMutation(getDireccionesUpdateRefMutationOptions(options), queryClient);
 };

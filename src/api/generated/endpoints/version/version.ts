@@ -1,69 +1,72 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { HttpClient } from '@angular/common/http';
+import { useQuery } from '@tanstack/vue-query';
+import type {
+  DataTag,
+  QueryClient,
+  QueryFunction,
+  QueryKey,
+  UseQueryOptions,
+  UseQueryReturnType,
+} from '@tanstack/vue-query';
 
-import { inject } from '@angular/core';
-
-import { injectQuery } from '@tanstack/angular-query';
-import type { CreateQueryOptions, CreateQueryResult, QueryFunction } from '@tanstack/angular-query';
+import { unref } from 'vue';
 
 import type { GetVersion200 } from '../../model';
 
 import { httpClient } from '../../../http';
+import type { ErrorType } from '../../../http';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-export const getVersion = (options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
-  return httpClient<GetVersion200>({ url: `/version`, method: 'GET', signal }, options);
+/**
+ * @summary Version de la aplicacion.
+ */
+export const getVersion = (signal?: AbortSignal) => {
+  return httpClient<GetVersion200>({ url: `/version`, method: 'GET', signal });
 };
 
 export const getGetVersionQueryKey = () => {
-  return [`/version`] as const;
+  const queryKey = ['version'] as const;
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getVersion>>, ErrorType<unknown>>;
 };
 
-export const getGetVersionQueryOptions = <TData = Awaited<ReturnType<typeof getVersion>>, TError = unknown>(
-  http: HttpClient,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getVersion>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+export const getGetVersionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getVersion>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVersion>>, TError, TData>>;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetVersionQueryKey();
+  const queryKey = getGetVersionQueryKey();
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getVersion>>> = ({ signal }) => getVersion(http, signal);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getVersion>>> = ({ signal }) => getVersion(signal);
 
-  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getVersion>>,
     TError,
     TData
-  >;
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVersion>>, TError> };
 };
 
 export type GetVersionQueryResult = NonNullable<Awaited<ReturnType<typeof getVersion>>>;
-export type GetVersionQueryError = unknown;
+export type GetVersionQueryError = ErrorType<unknown>;
 
 /** @summary Version de la aplicacion. */
-export function injectGetVersion<TData = Awaited<ReturnType<typeof getVersion>>, TError = unknown>(
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getVersion>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getVersion>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useGetVersion<TData = Awaited<ReturnType<typeof getVersion>>, TError = ErrorType<unknown>>(
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVersion>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVersion>>, TError> } {
+  const queryOptions = getGetVersionQueryOptions(options);
 
-  const query = injectQuery(() => {
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getGetVersionQueryOptions(http, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof getVersion>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getVersion>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof getVersion>>, TError>;
 
   return query;
 }

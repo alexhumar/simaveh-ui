@@ -1,19 +1,21 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { HttpClient } from '@angular/common/http';
-
-import { inject } from '@angular/core';
-
-import { injectMutation, injectQuery } from '@tanstack/angular-query';
+import { useMutation, useQuery } from '@tanstack/vue-query';
 import type {
-  CreateMutationOptions,
-  CreateMutationResult,
-  CreateQueryOptions,
-  CreateQueryResult,
+  DataTag,
   MutationFunction,
+  QueryClient,
   QueryFunction,
-} from '@tanstack/angular-query';
+  QueryKey,
+  UseMutationOptions,
+  UseMutationReturnType,
+  UseQueryOptions,
+  UseQueryReturnType,
+} from '@tanstack/vue-query';
+
+import { computed, toValue, unref } from 'vue';
+import type { MaybeRefOrGetter } from 'vue';
 
 import type {
   CategoriaMarcaCollectionResponseResponse,
@@ -28,372 +30,295 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
+import type { ErrorType, BodyType } from '../../../http';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+/**
+ * @summary Get entities from Marcas
+ */
+export const listMarca = (params?: MaybeRefOrGetter<ListMarcaParams>, signal?: AbortSignal) => {
+  params = toValue(params);
 
-type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
-type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
-
-function filterParams(
-  params: object,
-  requiredNullableKeys?: ReadonlySet<string>,
-  preserveRequiredNullables?: false,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValue>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: true,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValueWithNullable>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: boolean | undefined,
-  passthroughKeys: ReadonlySet<string>,
-): Record<string, unknown>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> = new Set(),
-  preserveRequiredNullables = false,
-  passthroughKeys: ReadonlySet<string> = new Set(),
-): Record<string, unknown> {
-  const filteredParams: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
-    if (passthroughKeys.has(key)) {
-      if (value !== undefined) {
-        filteredParams[key] = value;
-      }
-      continue;
-    }
-    if (Array.isArray(value)) {
-      const filtered = value
-        .filter(
-          (item) =>
-            item != null &&
-            (typeof item === 'string' ||
-              typeof item === 'number' ||
-              typeof item === 'boolean' ||
-              (item instanceof Date && !Number.isNaN(item.getTime()))),
-        )
-        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
-      if (filtered.length) {
-        filteredParams[key] = filtered;
-      }
-    } else if (value === null && requiredNullableKeys.has(key)) {
-      // With a paramsSerializer (preserveRequiredNullables) the literal null
-      // is passed through for it to consume; without one, emit an empty
-      // string so the required key still reaches the wire as `?key=`
-      // instead of being silently dropped. See #3712.
-      filteredParams[key] = preserveRequiredNullables ? null : '';
-    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
-      // useDates produces Date query params; serialize to ISO so they reach
-      // the wire instead of being dropped by the primitive check below. See #3856.
-      filteredParams[key] = value.toISOString();
-    } else if (
-      value != null &&
-      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
-    ) {
-      filteredParams[key] = value;
-    }
-  }
-  return filteredParams;
-}
-export const listMarca = (
-  params?: ListMarcaParams,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<MarcaCollectionResponseResponse>(
-    { url: `/simaveh/Marcas`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
-    options,
-  );
+  return httpClient<MarcaCollectionResponseResponse>({ url: `/simaveh/Marcas`, method: 'GET', params, signal });
 };
 
-export const getListMarcaQueryKey = (params?: ListMarcaParams) => {
-  return [`/simaveh/Marcas`, ...(params ? [params] : [])] as const;
+export const getListMarcaQueryKey = (params?: MaybeRefOrGetter<ListMarcaParams>) => {
+  const queryKey = ['simaveh', 'Marcas', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listMarca>>, ErrorType<void | ErrorResponse>>;
 };
 
-export const getListMarcaQueryOptions = <TData = Awaited<ReturnType<typeof listMarca>>, TError = void | ErrorResponse>(
-  http: HttpClient,
-  params?: ListMarcaParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listMarca>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+export const getListMarcaQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMarca>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  params?: MaybeRefOrGetter<ListMarcaParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMarca>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListMarcaQueryKey(params);
+  const queryKey = getListMarcaQueryKey(params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listMarca>>> = ({ signal }) => listMarca(params, http, signal);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listMarca>>> = ({ signal }) => listMarca(params, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof listMarca>>,
     TError,
     TData
-  >;
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMarca>>, TError> };
 };
 
 export type ListMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof listMarca>>>;
-export type ListMarcaQueryError = void | ErrorResponse;
+export type ListMarcaQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from Marcas */
-export function injectListMarca<TData = Awaited<ReturnType<typeof listMarca>>, TError = void | ErrorResponse>(
-  params?: ListMarcaParams | (() => ListMarcaParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listMarca>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listMarca>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useListMarca<TData = Awaited<ReturnType<typeof listMarca>>, TError = ErrorType<void | ErrorResponse>>(
+  params?: MaybeRefOrGetter<ListMarcaParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMarca>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMarca>>, TError> } {
+  const queryOptions = getListMarcaQueryOptions(params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getListMarcaQueryOptions(http, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof listMarca>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMarca>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof listMarca>>, TError>;
 
   return query;
 }
 
-export const createMarca = (marca: Marca, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
-  return httpClient<Marca>(
-    { url: `/simaveh/Marcas`, method: 'POST', headers: { 'Content-Type': 'application/json' }, data: marca, signal },
-    options,
-  );
+/**
+ * @summary Add new entity to Marcas
+ */
+export const createMarca = (marca: MaybeRefOrGetter<Marca>, signal?: AbortSignal) => {
+  marca = toValue(marca);
+
+  return httpClient<Marca>({
+    url: `/simaveh/Marcas`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: marca,
+    signal,
+  });
 };
 
 export const getCreateMarcaMutationKey = () => ['createMarca'] as const;
 
-export const getCreateMarcaMutationOptions = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof createMarca>>,
-      TError,
-      CreateMarcaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<Awaited<ReturnType<typeof createMarca>>, TError, CreateMarcaMutationVariables, TContext> => {
+export const getCreateMarcaMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createMarca>>,
+    TError,
+    CreateMarcaMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof createMarca>>, TError, CreateMarcaMutationVariables, TContext> => {
   const mutationKey = getCreateMarcaMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMarca>>, CreateMarcaMutationVariables> = (
     props,
   ) => {
     const { data } = props ?? {};
 
-    return createMarca(data, http);
+    return createMarca(data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreateMarcaMutationResult = NonNullable<Awaited<ReturnType<typeof createMarca>>>;
-export type CreateMarcaMutationBody = Marca;
-export type CreateMarcaMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateMarcaMutationVariables = { data: Marca };
+export type CreateMarcaMutationBody = BodyType<Marca>;
+export type CreateMarcaMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type CreateMarcaMutationVariables = { data: BodyType<Marca> };
 
 /** @summary Add new entity to Marcas */
-export const injectCreateMarca = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof createMarca>>,
-    TError,
-    CreateMarcaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<Awaited<ReturnType<typeof createMarca>>, TError, CreateMarcaMutationVariables, TContext> => {
-  const http = inject(HttpClient);
-  const createMarcaMutationOptions = getCreateMarcaMutationOptions(http, options);
-
-  return injectMutation(() => createMarcaMutationOptions);
+export const useCreateMarca = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createMarca>>,
+      TError,
+      CreateMarcaMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof createMarca>>, TError, CreateMarcaMutationVariables, TContext> => {
+  return useMutation(getCreateMarcaMutationOptions(options), queryClient);
 };
+/**
+ * @summary Get entity from Marcas by key
+ */
 export const getMarca = (
-  id: number,
-  params?: GetMarcaParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetMarcaParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Marca>(
-    { url: `/simaveh/Marcas(${id})`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<Marca>({ url: `/simaveh/Marcas(${id})`, method: 'GET', params, signal });
 };
 
-export const getGetMarcaQueryKey = (id: number, params?: GetMarcaParams) => {
-  return [`/simaveh/Marcas(${id})`, ...(params ? [params] : [])] as const;
+export const getGetMarcaQueryKey = (id: MaybeRefOrGetter<number>, params?: MaybeRefOrGetter<GetMarcaParams>) => {
+  const queryKey = ['simaveh', 'Marcas(', id, ')', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMarca>>, ErrorType<void | ErrorResponse>>;
 };
 
-export const getGetMarcaQueryOptions = <TData = Awaited<ReturnType<typeof getMarca>>, TError = void | ErrorResponse>(
-  http: HttpClient,
-  id: number,
-  params?: GetMarcaParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getMarca>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+export const getGetMarcaQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMarca>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetMarcaParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarca>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetMarcaQueryKey(id, params);
+  const queryKey = getGetMarcaQueryKey(id, params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMarca>>> = ({ signal }) =>
-    getMarca(id, params, http, signal);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMarca>>> = ({ signal }) => getMarca(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof getMarca>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getMarca>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMarca>>, TError>;
+  };
 };
 
 export type GetMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof getMarca>>>;
-export type GetMarcaQueryError = void | ErrorResponse;
+export type GetMarcaQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entity from Marcas by key */
-export function injectGetMarca<TData = Awaited<ReturnType<typeof getMarca>>, TError = void | ErrorResponse>(
-  id: number | (() => number),
-  params?: GetMarcaParams | (() => GetMarcaParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getMarca>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getMarca>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useGetMarca<TData = Awaited<ReturnType<typeof getMarca>>, TError = ErrorType<void | ErrorResponse>>(
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetMarcaParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarca>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMarca>>, TError> } {
+  const queryOptions = getGetMarcaQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getGetMarcaQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof getMarca>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMarca>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof getMarca>>, TError>;
 
   return query;
 }
 
-export const replaceMarca = (
-  id: number,
-  marca: Marca,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Marcas(${id})`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: marca,
-      signal,
-    },
-    options,
-  );
+/**
+ * @summary Reemplaza un/a Marca existente (todas sus propiedades).
+ */
+export const replaceMarca = (id: MaybeRefOrGetter<number>, marca: MaybeRefOrGetter<Marca>, signal?: AbortSignal) => {
+  id = toValue(id);
+  marca = toValue(marca);
+
+  return httpClient<void>({
+    url: `/simaveh/Marcas(${id})`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: marca,
+    signal,
+  });
 };
 
 export const getReplaceMarcaMutationKey = () => ['replaceMarca'] as const;
 
-export const getReplaceMarcaMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof replaceMarca>>,
-      TError,
-      ReplaceMarcaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<Awaited<ReturnType<typeof replaceMarca>>, TError, ReplaceMarcaMutationVariables, TContext> => {
+export const getReplaceMarcaMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof replaceMarca>>,
+    TError,
+    ReplaceMarcaMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof replaceMarca>>, TError, ReplaceMarcaMutationVariables, TContext> => {
   const mutationKey = getReplaceMarcaMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof replaceMarca>>, ReplaceMarcaMutationVariables> = (
     props,
   ) => {
     const { id, data } = props ?? {};
 
-    return replaceMarca(id, data, http);
+    return replaceMarca(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplaceMarcaMutationResult = NonNullable<Awaited<ReturnType<typeof replaceMarca>>>;
-export type ReplaceMarcaMutationBody = Marca;
-export type ReplaceMarcaMutationError = ErroresValidacion | void;
-export type ReplaceMarcaMutationVariables = { id: number; data: Marca };
+export type ReplaceMarcaMutationBody = BodyType<Marca>;
+export type ReplaceMarcaMutationError = ErrorType<ErroresValidacion | void>;
+export type ReplaceMarcaMutationVariables = { id: number; data: BodyType<Marca> };
 
 /** @summary Reemplaza un/a Marca existente (todas sus propiedades). */
-export const injectReplaceMarca = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof replaceMarca>>,
-    TError,
-    ReplaceMarcaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<Awaited<ReturnType<typeof replaceMarca>>, TError, ReplaceMarcaMutationVariables, TContext> => {
-  const http = inject(HttpClient);
-  const replaceMarcaMutationOptions = getReplaceMarcaMutationOptions(http, options);
-
-  return injectMutation(() => replaceMarcaMutationOptions);
+export const useReplaceMarca = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof replaceMarca>>,
+      TError,
+      ReplaceMarcaMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof replaceMarca>>, TError, ReplaceMarcaMutationVariables, TContext> => {
+  return useMutation(getReplaceMarcaMutationOptions(options), queryClient);
 };
-export const deleteMarca = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
-  return httpClient<void>({ url: `/simaveh/Marcas(${id})`, method: 'DELETE', signal }, options);
+/**
+ * @summary Delete entity from Marcas
+ */
+export const deleteMarca = (id: MaybeRefOrGetter<number>, signal?: AbortSignal) => {
+  id = toValue(id);
+
+  return httpClient<void>({ url: `/simaveh/Marcas(${id})`, method: 'DELETE', signal });
 };
 
 export const getDeleteMarcaMutationKey = () => ['deleteMarca'] as const;
 
-export const getDeleteMarcaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof deleteMarca>>,
-      TError,
-      DeleteMarcaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<Awaited<ReturnType<typeof deleteMarca>>, TError, DeleteMarcaMutationVariables, TContext> => {
+export const getDeleteMarcaMutationOptions = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteMarca>>,
+    TError,
+    DeleteMarcaMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof deleteMarca>>, TError, DeleteMarcaMutationVariables, TContext> => {
   const mutationKey = getDeleteMarcaMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMarca>>, DeleteMarcaMutationVariables> = (
     props,
   ) => {
     const { id } = props ?? {};
 
-    return deleteMarca(id, http);
+    return deleteMarca(id);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -401,220 +326,226 @@ export const getDeleteMarcaMutationOptions = <TError = void | ErrorResponse, TCo
 
 export type DeleteMarcaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMarca>>>;
 
-export type DeleteMarcaMutationError = void | ErrorResponse;
+export type DeleteMarcaMutationError = ErrorType<void | ErrorResponse>;
 export type DeleteMarcaMutationVariables = { id: number };
 
 /** @summary Delete entity from Marcas */
-export const injectDeleteMarca = <TError = void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof deleteMarca>>,
-    TError,
-    DeleteMarcaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<Awaited<ReturnType<typeof deleteMarca>>, TError, DeleteMarcaMutationVariables, TContext> => {
-  const http = inject(HttpClient);
-  const deleteMarcaMutationOptions = getDeleteMarcaMutationOptions(http, options);
-
-  return injectMutation(() => deleteMarcaMutationOptions);
+export const useDeleteMarca = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteMarca>>,
+      TError,
+      DeleteMarcaMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof deleteMarca>>, TError, DeleteMarcaMutationVariables, TContext> => {
+  return useMutation(getDeleteMarcaMutationOptions(options), queryClient);
 };
-export const updateMarca = (
-  id: number,
-  marca: Marca,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Marcas(${id})`,
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      data: marca,
-      signal,
-    },
-    options,
-  );
+/**
+ * @summary Update entity in Marcas
+ */
+export const updateMarca = (id: MaybeRefOrGetter<number>, marca: MaybeRefOrGetter<Marca>, signal?: AbortSignal) => {
+  id = toValue(id);
+  marca = toValue(marca);
+
+  return httpClient<void>({
+    url: `/simaveh/Marcas(${id})`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: marca,
+    signal,
+  });
 };
 
 export const getUpdateMarcaMutationKey = () => ['updateMarca'] as const;
 
-export const getUpdateMarcaMutationOptions = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof updateMarca>>,
-      TError,
-      UpdateMarcaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<Awaited<ReturnType<typeof updateMarca>>, TError, UpdateMarcaMutationVariables, TContext> => {
+export const getUpdateMarcaMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMarca>>,
+    TError,
+    UpdateMarcaMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof updateMarca>>, TError, UpdateMarcaMutationVariables, TContext> => {
   const mutationKey = getUpdateMarcaMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMarca>>, UpdateMarcaMutationVariables> = (
     props,
   ) => {
     const { id, data } = props ?? {};
 
-    return updateMarca(id, data, http);
+    return updateMarca(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdateMarcaMutationResult = NonNullable<Awaited<ReturnType<typeof updateMarca>>>;
-export type UpdateMarcaMutationBody = Marca;
-export type UpdateMarcaMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateMarcaMutationVariables = { id: number; data: Marca };
+export type UpdateMarcaMutationBody = BodyType<Marca>;
+export type UpdateMarcaMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type UpdateMarcaMutationVariables = { id: number; data: BodyType<Marca> };
 
 /** @summary Update entity in Marcas */
-export const injectUpdateMarca = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof updateMarca>>,
-    TError,
-    UpdateMarcaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<Awaited<ReturnType<typeof updateMarca>>, TError, UpdateMarcaMutationVariables, TContext> => {
-  const http = inject(HttpClient);
-  const updateMarcaMutationOptions = getUpdateMarcaMutationOptions(http, options);
-
-  return injectMutation(() => updateMarcaMutationOptions);
+export const useUpdateMarca = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateMarca>>,
+      TError,
+      UpdateMarcaMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof updateMarca>>, TError, UpdateMarcaMutationVariables, TContext> => {
+  return useMutation(getUpdateMarcaMutationOptions(options), queryClient);
 };
+/**
+ * @summary Get Categorias from Marcas
+ */
 export const marcasListCategorias = (
-  id: number,
-  params?: MarcasListCategoriasParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<MarcasListCategoriasParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<CategoriaMarcaCollectionResponseResponse>(
-    {
-      url: `/simaveh/Marcas(${id})/Categorias`,
-      method: 'GET',
-      params: filterParams(params ?? {}, new Set<string>([])),
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<CategoriaMarcaCollectionResponseResponse>({
+    url: `/simaveh/Marcas(${id})/Categorias`,
+    method: 'GET',
+    params,
+    signal,
+  });
 };
 
-export const getMarcasListCategoriasQueryKey = (id: number, params?: MarcasListCategoriasParams) => {
-  return [`/simaveh/Marcas(${id})/Categorias`, ...(params ? [params] : [])] as const;
+export const getMarcasListCategoriasQueryKey = (
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<MarcasListCategoriasParams>,
+) => {
+  const queryKey = ['simaveh', 'Marcas(', id, ')', 'Categorias', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof marcasListCategorias>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getMarcasListCategoriasQueryOptions = <
   TData = Awaited<ReturnType<typeof marcasListCategorias>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  params?: MarcasListCategoriasParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof marcasListCategorias>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<MarcasListCategoriasParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof marcasListCategorias>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getMarcasListCategoriasQueryKey(id, params);
+  const queryKey = getMarcasListCategoriasQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof marcasListCategorias>>> = ({ signal }) =>
-    marcasListCategorias(id, params, http, signal);
+    marcasListCategorias(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof marcasListCategorias>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof marcasListCategorias>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof marcasListCategorias>>, TError>;
+  };
 };
 
 export type MarcasListCategoriasQueryResult = NonNullable<Awaited<ReturnType<typeof marcasListCategorias>>>;
-export type MarcasListCategoriasQueryError = void | ErrorResponse;
+export type MarcasListCategoriasQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get Categorias from Marcas */
-export function injectMarcasListCategorias<
+export function useMarcasListCategorias<
   TData = Awaited<ReturnType<typeof marcasListCategorias>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  id: number | (() => number),
-  params?: MarcasListCategoriasParams | (() => MarcasListCategoriasParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof marcasListCategorias>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof marcasListCategorias>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<MarcasListCategoriasParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof marcasListCategorias>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof marcasListCategorias>>, TError>;
+} {
+  const queryOptions = getMarcasListCategoriasQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getMarcasListCategoriasQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof marcasListCategorias>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof marcasListCategorias>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof marcasListCategorias>>,
+    TError
+  >;
 
   return query;
 }
 
+/**
+ * @summary Quita una entidad relacionada de una coleccion de Marca.
+ */
 export const marcasDeleteRef = (
-  id: number,
-  navigationProperty: 'Categorias',
-  idRelacionado: string,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  navigationProperty: MaybeRefOrGetter<'Categorias'>,
+  idRelacionado: MaybeRefOrGetter<string>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    { url: `/simaveh/Marcas(${id})/${navigationProperty}(${idRelacionado})/$ref`, method: 'DELETE', signal },
-    options,
-  );
+  id = toValue(id);
+  navigationProperty = toValue(navigationProperty);
+  idRelacionado = toValue(idRelacionado);
+
+  return httpClient<void>({
+    url: `/simaveh/Marcas(${id})/${navigationProperty}(${idRelacionado})/$ref`,
+    method: 'DELETE',
+    signal,
+  });
 };
 
 export const getMarcasDeleteRefMutationKey = () => ['marcasDeleteRef'] as const;
 
-export const getMarcasDeleteRefMutationOptions = <TError = void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof marcasDeleteRef>>,
-      TError,
-      MarcasDeleteRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getMarcasDeleteRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof marcasDeleteRef>>,
+    TError,
+    MarcasDeleteRefMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof marcasDeleteRef>>,
   TError,
   MarcasDeleteRefMutationVariables,
   TContext
 > => {
   const mutationKey = getMarcasDeleteRefMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof marcasDeleteRef>>, MarcasDeleteRefMutationVariables> = (
     props,
   ) => {
     const { id, navigationProperty, idRelacionado } = props ?? {};
 
-    return marcasDeleteRef(id, navigationProperty, idRelacionado, http);
+    return marcasDeleteRef(id, navigationProperty, idRelacionado);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -622,107 +553,108 @@ export const getMarcasDeleteRefMutationOptions = <TError = void, TContext = unkn
 
 export type MarcasDeleteRefMutationResult = NonNullable<Awaited<ReturnType<typeof marcasDeleteRef>>>;
 
-export type MarcasDeleteRefMutationError = void;
+export type MarcasDeleteRefMutationError = ErrorType<void>;
 export type MarcasDeleteRefMutationVariables = { id: number; navigationProperty: 'Categorias'; idRelacionado: string };
 
 /** @summary Quita una entidad relacionada de una coleccion de Marca. */
-export const injectMarcasDeleteRef = <TError = void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof marcasDeleteRef>>,
-    TError,
-    MarcasDeleteRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useMarcasDeleteRef = <TError = ErrorType<void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof marcasDeleteRef>>,
+      TError,
+      MarcasDeleteRefMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof marcasDeleteRef>>,
   TError,
   MarcasDeleteRefMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const marcasDeleteRefMutationOptions = getMarcasDeleteRefMutationOptions(http, options);
-
-  return injectMutation(() => marcasDeleteRefMutationOptions);
+  return useMutation(getMarcasDeleteRefMutationOptions(options), queryClient);
 };
+/**
+ * @summary Agrega una entidad existente a una coleccion de Marca.
+ */
 export const marcasCreateRef = (
-  id: number,
-  navigationProperty: 'Categorias',
-  referenceCreate: ReferenceCreate,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  navigationProperty: MaybeRefOrGetter<'Categorias'>,
+  referenceCreate: MaybeRefOrGetter<ReferenceCreate>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Marcas(${id})/${navigationProperty}/$ref`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: referenceCreate,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  navigationProperty = toValue(navigationProperty);
+  referenceCreate = toValue(referenceCreate);
+
+  return httpClient<void>({
+    url: `/simaveh/Marcas(${id})/${navigationProperty}/$ref`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: referenceCreate,
+    signal,
+  });
 };
 
 export const getMarcasCreateRefMutationKey = () => ['marcasCreateRef'] as const;
 
-export const getMarcasCreateRefMutationOptions = <TError = void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof marcasCreateRef>>,
-      TError,
-      MarcasCreateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getMarcasCreateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof marcasCreateRef>>,
+    TError,
+    MarcasCreateRefMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof marcasCreateRef>>,
   TError,
   MarcasCreateRefMutationVariables,
   TContext
 > => {
   const mutationKey = getMarcasCreateRefMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof marcasCreateRef>>, MarcasCreateRefMutationVariables> = (
     props,
   ) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return marcasCreateRef(id, navigationProperty, data, http);
+    return marcasCreateRef(id, navigationProperty, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type MarcasCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof marcasCreateRef>>>;
-export type MarcasCreateRefMutationBody = ReferenceCreate;
-export type MarcasCreateRefMutationError = void;
-export type MarcasCreateRefMutationVariables = { id: number; navigationProperty: 'Categorias'; data: ReferenceCreate };
+export type MarcasCreateRefMutationBody = BodyType<ReferenceCreate>;
+export type MarcasCreateRefMutationError = ErrorType<void>;
+export type MarcasCreateRefMutationVariables = {
+  id: number;
+  navigationProperty: 'Categorias';
+  data: BodyType<ReferenceCreate>;
+};
 
 /** @summary Agrega una entidad existente a una coleccion de Marca. */
-export const injectMarcasCreateRef = <TError = void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof marcasCreateRef>>,
-    TError,
-    MarcasCreateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useMarcasCreateRef = <TError = ErrorType<void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof marcasCreateRef>>,
+      TError,
+      MarcasCreateRefMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof marcasCreateRef>>,
   TError,
   MarcasCreateRefMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const marcasCreateRefMutationOptions = getMarcasCreateRefMutationOptions(http, options);
-
-  return injectMutation(() => marcasCreateRefMutationOptions);
+  return useMutation(getMarcasCreateRefMutationOptions(options), queryClient);
 };

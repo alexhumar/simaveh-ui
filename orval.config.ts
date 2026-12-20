@@ -11,8 +11,8 @@ export default defineConfig({
       mode: 'tags-split',
       target: 'src/api/generated/endpoints',
       schemas: 'src/api/generated/model',
-      client: 'angular-query',
-      httpClient: 'angular',
+      client: 'vue-query',
+      httpClient: 'axios',
       clean: true,
       formatter: 'prettier',
       override: {

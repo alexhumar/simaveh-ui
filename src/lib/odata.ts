@@ -1,5 +1,5 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import type { QueryClient } from '@tanstack/angular-query';
+import type { QueryClient } from '@tanstack/vue-query';
+import { HttpError } from '../api/http';
 
 /** Escapa un literal de texto para usarlo dentro de un `$filter` OData. */
 export const odataString = (value: string) => `'${value.replace(/'/g, "''")}'`;
@@ -12,13 +12,15 @@ export function containsFilter(field: string, text: string): string | undefined 
 
 /**
  * Invalida todas las queries de un entity set (lista, detalle y navegaciones).
- * Las query keys generadas por orval empiezan con la URL: `/simaveh/Marcas`, `/simaveh/Marcas(1)`, ...
+ * Las query keys son la URL partida en segmentos, como las genera orval para Vue: `['simaveh', 'Marcas', params]` y
+ * `['simaveh', 'Marcas(', 1, ')', ...]`.
  */
 export function invalidateEntitySet(queryClient: QueryClient, entitySet: string) {
-  const prefix = `/simaveh/${entitySet}`;
   return queryClient.invalidateQueries({
     predicate: ({ queryKey }) =>
-      typeof queryKey[0] === 'string' && (queryKey[0] === prefix || queryKey[0].startsWith(`${prefix}(`)),
+      queryKey[0] === 'simaveh' &&
+      typeof queryKey[1] === 'string' &&
+      (queryKey[1] === entitySet || queryKey[1].startsWith(`${entitySet}(`)),
   });
 }
 
@@ -29,8 +31,8 @@ export function invalidateEntitySet(queryClient: QueryClient, entitySet: string)
  * - Sin respuesta de la API (status 0): no se pudo conectar.
  */
 export function getApiErrorMessages(error: unknown): string[] {
-  if (error instanceof HttpErrorResponse) {
-    const data = error.error as unknown;
+  if (error instanceof HttpError) {
+    const data = error.body;
     if (Array.isArray(data)) return data.map(String);
     if (data && typeof data === 'object') {
       const obj = data as { value?: unknown; error?: { message?: string } };

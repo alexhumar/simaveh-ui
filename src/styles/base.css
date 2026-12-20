@@ -1,0 +1,347 @@
+/*
+ * Sistema visual: señaletica vial. Colores, tipografia y las pocas clases que comparten varias pantallas; lo propio de
+ * cada componente va en su <style scoped>.
+ * Los colores usan light-dark(): el modo lo decide `color-scheme` en <html> (ver core/color-scheme.ts).
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Pintura: igual en los dos modos. */
+  --petroleo: #1c5d78;
+  --petroleo-profundo: #123f52;
+  --amarillo-vial: #f2b705;
+  --asfalto: #2b3136;
+
+  /* Superficies: de dia, banquina clara; de noche, asfalto. */
+  --fondo: light-dark(#eaeeed, #171c1f);
+  --superficie: light-dark(#ffffff, #22292e);
+  --superficie-activa: light-dark(#f1f5f6, #2b343a);
+  --borde: light-dark(#d3dbdb, #39434a);
+  --borde-control: light-dark(#7d8d94, #73848d);
+  --texto: light-dark(#1d262b, #e8ecee);
+  --tenue: light-dark(#55636a, #a6b2b8);
+  --enlace: light-dark(#1c5d78, #8ccbe3);
+  --cartel: light-dark(#1c5d78, #17495e);
+  --accion: light-dark(#1c5d78, #2a7896);
+  --accion-activa: light-dark(#123f52, #33809f);
+  --accion-suave: light-dark(#dfebf0, #23404d);
+  --foco: light-dark(#1c5d78, #f2b705);
+
+  /* Estados: el rojo, el amarillo y el verde no se usan para otra cosa. */
+  --rojo: light-dark(#b3261e, #ff9d90);
+  --rojo-fondo: light-dark(#fbe7e4, #43211d);
+  --amarillo: light-dark(#6f5200, #f7cf55);
+  --amarillo-fondo: light-dark(#fdf0c4, #3d3312);
+  --naranja: light-dark(#8a4200, #ffb877);
+  --naranja-fondo: light-dark(#fdebd8, #402a15);
+  --verde: light-dark(#1d6b3a, #86d7a0);
+  --verde-fondo: light-dark(#dff2e5, #1b3a26);
+  --gris: light-dark(#4b585e, #bac4c9);
+  --gris-fondo: light-dark(#e6ebeb, #333d43);
+
+  --radio-control: 6px;
+  --radio: 8px;
+  --radio-cartel: 12px;
+  --sombra-flotante: 0 10px 30px rgb(0 0 0 / 0.22);
+  --condensada: 'Barlow Condensed', 'Barlow', sans-serif;
+
+  font-family: 'Barlow', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+  background: var(--fondo);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h2,
+h3 {
+  font-family: var(--condensada);
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 2.25rem;
+}
+
+h3 {
+  font-size: 1.5rem;
+}
+
+a {
+  color: var(--enlace);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* ---- Utilidades de composicion ---- */
+
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fila-extremos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* Botones al pie de un formulario o dialogo. */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.grilla-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px 24px;
+}
+
+.superficie {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 20px 24px;
+}
+
+.tenue {
+  color: var(--tenue);
+}
+
+.chico {
+  font-size: 0.875rem;
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Cartel de ruta: chapa petroleo con filete blanco. */
+.cartel {
+  background: var(--cartel);
+  color: #fff;
+  border-radius: var(--radio-cartel);
+  outline: 2px solid #fff;
+  outline-offset: -7px;
+  --foco: var(--amarillo-vial);
+}
+
+/* ---- Controles con borde: inputs y desplegables ---- */
+.control {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-control);
+  background: var(--superficie);
+  color: var(--texto);
+  text-align: left;
+}
+
+.control::placeholder {
+  color: var(--tenue);
+  opacity: 1;
+}
+
+.control:hover {
+  border-color: var(--texto);
+}
+
+.control:focus-visible {
+  outline-offset: -1px;
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--rojo);
+  box-shadow: inset 0 0 0 1px var(--rojo);
+}
+
+/* Control con un boton adentro, a la derecha. */
+.control-con-boton {
+  position: relative;
+}
+
+.control-con-boton .control {
+  padding-right: 40px;
+}
+
+.control-con-boton > button:last-child {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+
+/* ---- Tablas: una superficie continua, con scroll propio si no entran ---- */
+
+.tabla-marco {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  transition: opacity 0.15s;
+}
+
+.tabla th {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: bottom;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--tenue);
+  border-bottom: 2px solid var(--borde);
+}
+
+.tabla td {
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+.tabla :is(th, td):first-child {
+  padding-left: 20px;
+}
+
+.tabla :is(th, td):last-child {
+  padding-right: 20px;
+}
+
+.tabla tbody tr + tr td {
+  border-top: 1px solid var(--borde);
+}
+
+/* ---- Contenido flotante: menus y listas de opciones ---- */
+
+/* Reka lo dibuja al final del <body>, donde no llegan los estilos con alcance de cada componente. */
+
+.flotante {
+  z-index: 60;
+  min-width: 180px;
+  max-height: var(--reka-popper-available-height);
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--superficie);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-flotante);
+}
+
+.flotante.del-ancho-del-campo {
+  width: var(--reka-popper-anchor-width);
+  max-height: min(320px, var(--reka-popper-available-height));
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+
+.opcion[data-highlighted] {
+  background: var(--accion-suave);
+}
+
+.opcion[data-state='checked'] {
+  font-weight: 600;
+}
+
+.opcion[data-disabled],
+.opcion[aria-disabled='true'] {
+  color: var(--tenue);
+  cursor: default;
+}
+
+.opcion[data-disabled] {
+  opacity: 0.6;
+}
+
+@media (max-width: 767.98px) {
+  h2 {
+    font-size: 1.875rem;
+  }
+
+  .superficie {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* El giro es la unica señal de "cargando": se mantiene, mas lento. */
+  .giro {
+    animation-duration: 2.5s !important;
+  }
+}

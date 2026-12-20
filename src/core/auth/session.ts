@@ -1,6 +1,6 @@
 /**
  * Token de la sesion, guardado en localStorage con su vencimiento.
- * Lo usan el interceptor HTTP (para el header Authorization) y el AuthService.
+ * Lo usan el cliente HTTP (para el header Authorization) y `auth.ts`.
  */
 
 const CLAVE = 'simaveh.sesion';
@@ -37,7 +37,7 @@ export function borrarSesion() {
 
 let alInvalidar: (() => void) | undefined;
 
-/** Registra quien reacciona cuando la API rechaza el token (lo hace el AuthService). */
+/** Registra quien reacciona cuando la API rechaza el token (lo hace `auth.ts`). */
 export function alInvalidarSesion(callback: (() => void) | undefined) {
   alInvalidar = callback;
 }

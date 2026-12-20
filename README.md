@@ -2,8 +2,11 @@
 
 Front-End para la API SiMaVeh (registro de mantenimientos vehiculares).
 
-Angular 22 (Angular CLI) + TypeScript, Angular Material (UI), TanStack Query para Angular (estado del servidor), Signal Forms + zod (formularios).
-El cliente HTTP (tipos + funciones `inject*` de TanStack Query sobre `HttpClient`) se **genera** con [orval](https://orval.dev) a partir del contrato OpenAPI de la API.
+Vue 3 (Vite) + TypeScript, Reka UI + CSS propio (UI), TanStack Query para Vue (estado del servidor), zod (formularios).
+
+> Esta version (0.10.0, rama `prueba-conceptual-vue-d`) es una **prueba conceptual**: el mismo front, reescrito de Angular a Vue con un diseño propio.
+
+El cliente HTTP (tipos + composables `use*` de TanStack Query sobre `fetch`) se **genera** con [orval](https://orval.dev) a partir del contrato OpenAPI de la API.
 
 La especificacion funcional de la interfaz (pantallas, flujos, permisos, decisiones y pendientes) esta en [specs/](specs/README.md). La del dominio y la API, en el repositorio de la API (`simaveh/specs/`).
 
@@ -12,10 +15,10 @@ La especificacion funcional de la interfaz (pantallas, flujos, permisos, decisio
 ```bash
 npm install
 cp .env.example .env      # opcional: por defecto la API se espera en https://localhost:44340
-npm run dev               # regenera el cliente y levanta ng serve en http://localhost:5173
+npm run dev               # regenera el cliente y levanta Vite en http://localhost:5173
 ```
 
-En desarrollo `ng serve` hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` hacia la API (`API_PROXY_TARGET`, ver `proxy.conf.mjs`),
+En desarrollo Vite hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` hacia la API (`VITE_API_PROXY_TARGET`, ver `vite.config.ts`),
 asi no hay problemas de CORS ni con el certificado autofirmado de ASP.NET.
 
 ## Acceso
@@ -43,9 +46,9 @@ Flujo cuando cambia la API: `npm run api:sync && npm run api:gen && npm run type
 
 ### Nombres de las funciones generadas
 
-- CRUD del entity set: `injectListMarca`, `injectGetMarca`, `injectCreateMarca`, `injectUpdateMarca` (PATCH), `injectReplaceMarca` (PUT), `injectDeleteMarca`.
-- Navegaciones y referencias, prefijadas con el set: `injectMarcasListCategorias`, `injectMarcasCreateRef`, `injectMarcasDeleteRef`.
-- Las funciones sin `inject` (`listMarca(params, http)`) hacen el pedido directo y devuelven una promesa.
+- CRUD del entity set: `useListMarca`, `useGetMarca`, `useCreateMarca`, `useUpdateMarca` (PATCH), `useReplaceMarca` (PUT), `useDeleteMarca`.
+- Navegaciones y referencias, prefijadas con el set: `useMarcasListCategorias`, `useMarcasCreateRef`, `useMarcasDeleteRef`.
+- Las funciones sin `use` (`listMarca(params)`) hacen el pedido directo y devuelven una promesa.
 
 ## Estructura
 
@@ -53,20 +56,20 @@ Flujo cuando cambia la API: `npm run api:sync && npm run api:gen && npm run type
 src/
   api/                   cliente HTTP: mutator de orval, operaciones $ref y cliente generado (no editar generated/)
   entities/              metadata + presentacion de cada entidad (config.ts, a mano) y helpers
-  lib/                   helpers puros: OData, debounce, fechas, numeros, patentes
-  app/                   arranque: providers, rutas, QueryClient
-  core/                  servicios de toda la app: sesion y permisos, notificaciones, modo claro/oscuro
-  layout/                cascara: header, menu lateral, menu de la cuenta
-  shared/ui, shared/forms  componentes reutilizables (alertas, encabezado, textos del paginador...) y ayudas de formulario
-  features/              pantallas por area: inicio, auth, cuentas y entities (CRUD generico, con sus rutas)
-  styles.scss            tema de Angular Material (petroleo + Barlow) y utilidades de layout
+  lib/                   helpers puros: OData, fechas, numeros, patentes
+  app/                   arranque: componente raiz, rutas, QueryClient
+  core/                  estado de toda la app: sesion y permisos, notificaciones, modo claro/oscuro
+  layout/                cascara: menu lateral, barra superior, menu de la cuenta
+  shared/ui, shared/forms  componentes reutilizables (botones, dialogos, avisos, paginador...) y controles de formulario
+  features/              pantallas por area: inicio, auth, cuentas y entities (CRUD generico)
+  styles/base.css        sistema visual: colores, tipografia y clases compartidas
 ```
 
-Cada componente tiene su carpeta (`.ts`, `.html` y `.css`). No hay `NgModule`: todo es standalone y cada feature se carga en diferido.
+Cada componente es un archivo `.vue` con su logica, su plantilla y sus estilos. Las pantallas se cargan en diferido.
 
 Las 33 entidades usan las mismas pantallas, armadas desde la metadata generada del contrato (campos, tipos y relaciones asignables).
 Para cambiar como se muestra una entidad, editar `src/entities/config.ts`. Mas detalle en [AGENTS.md](AGENTS.md).
 
 ## Scripts
 
-`dev` (ng serve), `build` (ng build), `preview`, `typecheck` (plantillas incluidas), `lint` (oxlint), `test` (ng test con Vitest), `format` (prettier), `api:sync`, `api:gen`.
+`dev` (Vite), `build`, `preview`, `typecheck` (`vue-tsc`, plantillas incluidas), `lint` (oxlint), `test` (Vitest), `format` (prettier), `api:sync`, `api:gen`.

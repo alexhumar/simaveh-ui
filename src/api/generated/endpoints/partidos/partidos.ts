@@ -1,19 +1,21 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { HttpClient } from '@angular/common/http';
-
-import { inject } from '@angular/core';
-
-import { injectMutation, injectQuery } from '@tanstack/angular-query';
+import { useMutation, useQuery } from '@tanstack/vue-query';
 import type {
-  CreateMutationOptions,
-  CreateMutationResult,
-  CreateQueryOptions,
-  CreateQueryResult,
+  DataTag,
   MutationFunction,
+  QueryClient,
   QueryFunction,
-} from '@tanstack/angular-query';
+  QueryKey,
+  UseMutationOptions,
+  UseMutationReturnType,
+  UseQueryOptions,
+  UseQueryReturnType,
+} from '@tanstack/vue-query';
+
+import { computed, toValue, unref } from 'vue';
+import type { MaybeRefOrGetter } from 'vue';
 
 import type {
   ErrorResponse,
@@ -31,410 +33,322 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
+import type { ErrorType, BodyType } from '../../../http';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+/**
+ * @summary Get entities from Partidos
+ */
+export const listPartido = (params?: MaybeRefOrGetter<ListPartidoParams>, signal?: AbortSignal) => {
+  params = toValue(params);
 
-type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
-type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
-
-function filterParams(
-  params: object,
-  requiredNullableKeys?: ReadonlySet<string>,
-  preserveRequiredNullables?: false,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValue>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: true,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValueWithNullable>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: boolean | undefined,
-  passthroughKeys: ReadonlySet<string>,
-): Record<string, unknown>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> = new Set(),
-  preserveRequiredNullables = false,
-  passthroughKeys: ReadonlySet<string> = new Set(),
-): Record<string, unknown> {
-  const filteredParams: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
-    if (passthroughKeys.has(key)) {
-      if (value !== undefined) {
-        filteredParams[key] = value;
-      }
-      continue;
-    }
-    if (Array.isArray(value)) {
-      const filtered = value
-        .filter(
-          (item) =>
-            item != null &&
-            (typeof item === 'string' ||
-              typeof item === 'number' ||
-              typeof item === 'boolean' ||
-              (item instanceof Date && !Number.isNaN(item.getTime()))),
-        )
-        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
-      if (filtered.length) {
-        filteredParams[key] = filtered;
-      }
-    } else if (value === null && requiredNullableKeys.has(key)) {
-      // With a paramsSerializer (preserveRequiredNullables) the literal null
-      // is passed through for it to consume; without one, emit an empty
-      // string so the required key still reaches the wire as `?key=`
-      // instead of being silently dropped. See #3712.
-      filteredParams[key] = preserveRequiredNullables ? null : '';
-    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
-      // useDates produces Date query params; serialize to ISO so they reach
-      // the wire instead of being dropped by the primitive check below. See #3856.
-      filteredParams[key] = value.toISOString();
-    } else if (
-      value != null &&
-      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
-    ) {
-      filteredParams[key] = value;
-    }
-  }
-  return filteredParams;
-}
-export const listPartido = (
-  params?: ListPartidoParams,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<PartidoCollectionResponseResponse>(
-    { url: `/simaveh/Partidos`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
-    options,
-  );
+  return httpClient<PartidoCollectionResponseResponse>({ url: `/simaveh/Partidos`, method: 'GET', params, signal });
 };
 
-export const getListPartidoQueryKey = (params?: ListPartidoParams) => {
-  return [`/simaveh/Partidos`, ...(params ? [params] : [])] as const;
+export const getListPartidoQueryKey = (params?: MaybeRefOrGetter<ListPartidoParams>) => {
+  const queryKey = ['simaveh', 'Partidos', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listPartido>>, ErrorType<void | ErrorResponse>>;
 };
 
 export const getListPartidoQueryOptions = <
   TData = Awaited<ReturnType<typeof listPartido>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  params?: ListPartidoParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPartido>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+  params?: MaybeRefOrGetter<ListPartidoParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartido>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListPartidoQueryKey(params);
+  const queryKey = getListPartidoQueryKey(params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPartido>>> = ({ signal }) =>
-    listPartido(params, http, signal);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPartido>>> = ({ signal }) => listPartido(params, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof listPartido>>,
     TError,
     TData
-  >;
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPartido>>, TError> };
 };
 
 export type ListPartidoQueryResult = NonNullable<Awaited<ReturnType<typeof listPartido>>>;
-export type ListPartidoQueryError = void | ErrorResponse;
+export type ListPartidoQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from Partidos */
-export function injectListPartido<TData = Awaited<ReturnType<typeof listPartido>>, TError = void | ErrorResponse>(
-  params?: ListPartidoParams | (() => ListPartidoParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPartido>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPartido>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useListPartido<
+  TData = Awaited<ReturnType<typeof listPartido>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  params?: MaybeRefOrGetter<ListPartidoParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartido>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPartido>>, TError>;
+} {
+  const queryOptions = getListPartidoQueryOptions(params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getListPartidoQueryOptions(http, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof listPartido>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPartido>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof listPartido>>, TError>;
 
   return query;
 }
 
-export const createPartido = (partido: Partido, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
-  return httpClient<Partido>(
-    {
-      url: `/simaveh/Partidos`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: partido,
-      signal,
-    },
-    options,
-  );
+/**
+ * @summary Add new entity to Partidos
+ */
+export const createPartido = (partido: MaybeRefOrGetter<Partido>, signal?: AbortSignal) => {
+  partido = toValue(partido);
+
+  return httpClient<Partido>({
+    url: `/simaveh/Partidos`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: partido,
+    signal,
+  });
 };
 
 export const getCreatePartidoMutationKey = () => ['createPartido'] as const;
 
-export const getCreatePartidoMutationOptions = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof createPartido>>,
-      TError,
-      CreatePartidoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
-  Awaited<ReturnType<typeof createPartido>>,
-  TError,
-  CreatePartidoMutationVariables,
-  TContext
-> => {
+export const getCreatePartidoMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPartido>>,
+    TError,
+    CreatePartidoMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof createPartido>>, TError, CreatePartidoMutationVariables, TContext> => {
   const mutationKey = getCreatePartidoMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPartido>>, CreatePartidoMutationVariables> = (
     props,
   ) => {
     const { data } = props ?? {};
 
-    return createPartido(data, http);
+    return createPartido(data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreatePartidoMutationResult = NonNullable<Awaited<ReturnType<typeof createPartido>>>;
-export type CreatePartidoMutationBody = Partido;
-export type CreatePartidoMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreatePartidoMutationVariables = { data: Partido };
+export type CreatePartidoMutationBody = BodyType<Partido>;
+export type CreatePartidoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type CreatePartidoMutationVariables = { data: BodyType<Partido> };
 
 /** @summary Add new entity to Partidos */
-export const injectCreatePartido = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof createPartido>>,
-    TError,
-    CreatePartidoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useCreatePartido = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createPartido>>,
+      TError,
+      CreatePartidoMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof createPartido>>,
   TError,
   CreatePartidoMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const createPartidoMutationOptions = getCreatePartidoMutationOptions(http, options);
-
-  return injectMutation(() => createPartidoMutationOptions);
+  return useMutation(getCreatePartidoMutationOptions(options), queryClient);
 };
+/**
+ * @summary Get entity from Partidos by key
+ */
 export const getPartido = (
-  id: number,
-  params?: GetPartidoParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetPartidoParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Partido>(
-    { url: `/simaveh/Partidos(${id})`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<Partido>({ url: `/simaveh/Partidos(${id})`, method: 'GET', params, signal });
 };
 
-export const getGetPartidoQueryKey = (id: number, params?: GetPartidoParams) => {
-  return [`/simaveh/Partidos(${id})`, ...(params ? [params] : [])] as const;
+export const getGetPartidoQueryKey = (id: MaybeRefOrGetter<number>, params?: MaybeRefOrGetter<GetPartidoParams>) => {
+  const queryKey = ['simaveh', 'Partidos(', id, ')', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPartido>>, ErrorType<void | ErrorResponse>>;
 };
 
 export const getGetPartidoQueryOptions = <
   TData = Awaited<ReturnType<typeof getPartido>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  params?: GetPartidoParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPartido>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetPartidoParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartido>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetPartidoQueryKey(id, params);
+  const queryKey = getGetPartidoQueryKey(id, params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPartido>>> = ({ signal }) =>
-    getPartido(id, params, http, signal);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPartido>>> = ({ signal }) => getPartido(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof getPartido>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getPartido>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPartido>>, TError>;
+  };
 };
 
 export type GetPartidoQueryResult = NonNullable<Awaited<ReturnType<typeof getPartido>>>;
-export type GetPartidoQueryError = void | ErrorResponse;
+export type GetPartidoQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entity from Partidos by key */
-export function injectGetPartido<TData = Awaited<ReturnType<typeof getPartido>>, TError = void | ErrorResponse>(
-  id: number | (() => number),
-  params?: GetPartidoParams | (() => GetPartidoParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPartido>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPartido>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useGetPartido<TData = Awaited<ReturnType<typeof getPartido>>, TError = ErrorType<void | ErrorResponse>>(
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetPartidoParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartido>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPartido>>, TError> } {
+  const queryOptions = getGetPartidoQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getGetPartidoQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof getPartido>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPartido>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof getPartido>>, TError>;
 
   return query;
 }
 
+/**
+ * @summary Reemplaza un/a Partido existente (todas sus propiedades).
+ */
 export const replacePartido = (
-  id: number,
-  partido: Partido,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  partido: MaybeRefOrGetter<Partido>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Partidos(${id})`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: partido,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  partido = toValue(partido);
+
+  return httpClient<void>({
+    url: `/simaveh/Partidos(${id})`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: partido,
+    signal,
+  });
 };
 
 export const getReplacePartidoMutationKey = () => ['replacePartido'] as const;
 
-export const getReplacePartidoMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof replacePartido>>,
-      TError,
-      ReplacePartidoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getReplacePartidoMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof replacePartido>>,
+    TError,
+    ReplacePartidoMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof replacePartido>>,
   TError,
   ReplacePartidoMutationVariables,
   TContext
 > => {
   const mutationKey = getReplacePartidoMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof replacePartido>>, ReplacePartidoMutationVariables> = (
     props,
   ) => {
     const { id, data } = props ?? {};
 
-    return replacePartido(id, data, http);
+    return replacePartido(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplacePartidoMutationResult = NonNullable<Awaited<ReturnType<typeof replacePartido>>>;
-export type ReplacePartidoMutationBody = Partido;
-export type ReplacePartidoMutationError = ErroresValidacion | void;
-export type ReplacePartidoMutationVariables = { id: number; data: Partido };
+export type ReplacePartidoMutationBody = BodyType<Partido>;
+export type ReplacePartidoMutationError = ErrorType<ErroresValidacion | void>;
+export type ReplacePartidoMutationVariables = { id: number; data: BodyType<Partido> };
 
 /** @summary Reemplaza un/a Partido existente (todas sus propiedades). */
-export const injectReplacePartido = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof replacePartido>>,
-    TError,
-    ReplacePartidoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useReplacePartido = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof replacePartido>>,
+      TError,
+      ReplacePartidoMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof replacePartido>>,
   TError,
   ReplacePartidoMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const replacePartidoMutationOptions = getReplacePartidoMutationOptions(http, options);
-
-  return injectMutation(() => replacePartidoMutationOptions);
+  return useMutation(getReplacePartidoMutationOptions(options), queryClient);
 };
-export const deletePartido = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
-  return httpClient<void>({ url: `/simaveh/Partidos(${id})`, method: 'DELETE', signal }, options);
+/**
+ * @summary Delete entity from Partidos
+ */
+export const deletePartido = (id: MaybeRefOrGetter<number>, signal?: AbortSignal) => {
+  id = toValue(id);
+
+  return httpClient<void>({ url: `/simaveh/Partidos(${id})`, method: 'DELETE', signal });
 };
 
 export const getDeletePartidoMutationKey = () => ['deletePartido'] as const;
 
-export const getDeletePartidoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof deletePartido>>,
-      TError,
-      DeletePartidoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
-  Awaited<ReturnType<typeof deletePartido>>,
-  TError,
-  DeletePartidoMutationVariables,
-  TContext
-> => {
+export const getDeletePartidoMutationOptions = <
+  TError = ErrorType<void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePartido>>,
+    TError,
+    DeletePartidoMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof deletePartido>>, TError, DeletePartidoMutationVariables, TContext> => {
   const mutationKey = getDeletePartidoMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePartido>>, DeletePartidoMutationVariables> = (
     props,
   ) => {
     const { id } = props ?? {};
 
-    return deletePartido(id, http);
+    return deletePartido(id);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -442,315 +356,319 @@ export const getDeletePartidoMutationOptions = <TError = void | ErrorResponse, T
 
 export type DeletePartidoMutationResult = NonNullable<Awaited<ReturnType<typeof deletePartido>>>;
 
-export type DeletePartidoMutationError = void | ErrorResponse;
+export type DeletePartidoMutationError = ErrorType<void | ErrorResponse>;
 export type DeletePartidoMutationVariables = { id: number };
 
 /** @summary Delete entity from Partidos */
-export const injectDeletePartido = <TError = void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof deletePartido>>,
-    TError,
-    DeletePartidoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useDeletePartido = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deletePartido>>,
+      TError,
+      DeletePartidoMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof deletePartido>>,
   TError,
   DeletePartidoMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const deletePartidoMutationOptions = getDeletePartidoMutationOptions(http, options);
-
-  return injectMutation(() => deletePartidoMutationOptions);
+  return useMutation(getDeletePartidoMutationOptions(options), queryClient);
 };
+/**
+ * @summary Update entity in Partidos
+ */
 export const updatePartido = (
-  id: number,
-  partido: Partido,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  partido: MaybeRefOrGetter<Partido>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Partidos(${id})`,
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      data: partido,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  partido = toValue(partido);
+
+  return httpClient<void>({
+    url: `/simaveh/Partidos(${id})`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: partido,
+    signal,
+  });
 };
 
 export const getUpdatePartidoMutationKey = () => ['updatePartido'] as const;
 
-export const getUpdatePartidoMutationOptions = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof updatePartido>>,
-      TError,
-      UpdatePartidoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
-  Awaited<ReturnType<typeof updatePartido>>,
-  TError,
-  UpdatePartidoMutationVariables,
-  TContext
-> => {
+export const getUpdatePartidoMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePartido>>,
+    TError,
+    UpdatePartidoMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof updatePartido>>, TError, UpdatePartidoMutationVariables, TContext> => {
   const mutationKey = getUpdatePartidoMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePartido>>, UpdatePartidoMutationVariables> = (
     props,
   ) => {
     const { id, data } = props ?? {};
 
-    return updatePartido(id, data, http);
+    return updatePartido(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdatePartidoMutationResult = NonNullable<Awaited<ReturnType<typeof updatePartido>>>;
-export type UpdatePartidoMutationBody = Partido;
-export type UpdatePartidoMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdatePartidoMutationVariables = { id: number; data: Partido };
+export type UpdatePartidoMutationBody = BodyType<Partido>;
+export type UpdatePartidoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type UpdatePartidoMutationVariables = { id: number; data: BodyType<Partido> };
 
 /** @summary Update entity in Partidos */
-export const injectUpdatePartido = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof updatePartido>>,
-    TError,
-    UpdatePartidoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useUpdatePartido = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updatePartido>>,
+      TError,
+      UpdatePartidoMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof updatePartido>>,
   TError,
   UpdatePartidoMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const updatePartidoMutationOptions = getUpdatePartidoMutationOptions(http, options);
-
-  return injectMutation(() => updatePartidoMutationOptions);
+  return useMutation(getUpdatePartidoMutationOptions(options), queryClient);
 };
+/**
+ * @summary Get Localidades from Partidos
+ */
 export const partidosListLocalidades = (
-  id: number,
-  params?: PartidosListLocalidadesParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PartidosListLocalidadesParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<LocalidadCollectionResponseResponse>(
-    {
-      url: `/simaveh/Partidos(${id})/Localidades`,
-      method: 'GET',
-      params: filterParams(params ?? {}, new Set<string>([])),
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<LocalidadCollectionResponseResponse>({
+    url: `/simaveh/Partidos(${id})/Localidades`,
+    method: 'GET',
+    params,
+    signal,
+  });
 };
 
-export const getPartidosListLocalidadesQueryKey = (id: number, params?: PartidosListLocalidadesParams) => {
-  return [`/simaveh/Partidos(${id})/Localidades`, ...(params ? [params] : [])] as const;
+export const getPartidosListLocalidadesQueryKey = (
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PartidosListLocalidadesParams>,
+) => {
+  const queryKey = ['simaveh', 'Partidos(', id, ')', 'Localidades', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof partidosListLocalidades>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getPartidosListLocalidadesQueryOptions = <
   TData = Awaited<ReturnType<typeof partidosListLocalidades>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  params?: PartidosListLocalidadesParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof partidosListLocalidades>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PartidosListLocalidadesParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof partidosListLocalidades>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getPartidosListLocalidadesQueryKey(id, params);
+  const queryKey = getPartidosListLocalidadesQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof partidosListLocalidades>>> = ({ signal }) =>
-    partidosListLocalidades(id, params, http, signal);
+    partidosListLocalidades(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof partidosListLocalidades>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof partidosListLocalidades>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof partidosListLocalidades>>, TError>;
+  };
 };
 
 export type PartidosListLocalidadesQueryResult = NonNullable<Awaited<ReturnType<typeof partidosListLocalidades>>>;
-export type PartidosListLocalidadesQueryError = void | ErrorResponse;
+export type PartidosListLocalidadesQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get Localidades from Partidos */
-export function injectPartidosListLocalidades<
+export function usePartidosListLocalidades<
   TData = Awaited<ReturnType<typeof partidosListLocalidades>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  id: number | (() => number),
-  params?: PartidosListLocalidadesParams | (() => PartidosListLocalidadesParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof partidosListLocalidades>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof partidosListLocalidades>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PartidosListLocalidadesParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof partidosListLocalidades>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof partidosListLocalidades>>, TError>;
+} {
+  const queryOptions = getPartidosListLocalidadesQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getPartidosListLocalidadesQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof partidosListLocalidades>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof partidosListLocalidades>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof partidosListLocalidades>>,
+    TError
+  >;
 
   return query;
 }
 
+/**
+ * @summary Get Provincia from Partidos
+ */
 export const partidosGetProvincia = (
-  id: number,
-  params?: PartidosGetProvinciaParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PartidosGetProvinciaParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Provincia>(
-    {
-      url: `/simaveh/Partidos(${id})/Provincia`,
-      method: 'GET',
-      params: filterParams(params ?? {}, new Set<string>([])),
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<Provincia>({ url: `/simaveh/Partidos(${id})/Provincia`, method: 'GET', params, signal });
 };
 
-export const getPartidosGetProvinciaQueryKey = (id: number, params?: PartidosGetProvinciaParams) => {
-  return [`/simaveh/Partidos(${id})/Provincia`, ...(params ? [params] : [])] as const;
+export const getPartidosGetProvinciaQueryKey = (
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PartidosGetProvinciaParams>,
+) => {
+  const queryKey = ['simaveh', 'Partidos(', id, ')', 'Provincia', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof partidosGetProvincia>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getPartidosGetProvinciaQueryOptions = <
   TData = Awaited<ReturnType<typeof partidosGetProvincia>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  params?: PartidosGetProvinciaParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof partidosGetProvincia>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PartidosGetProvinciaParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof partidosGetProvincia>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getPartidosGetProvinciaQueryKey(id, params);
+  const queryKey = getPartidosGetProvinciaQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof partidosGetProvincia>>> = ({ signal }) =>
-    partidosGetProvincia(id, params, http, signal);
+    partidosGetProvincia(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof partidosGetProvincia>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof partidosGetProvincia>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof partidosGetProvincia>>, TError>;
+  };
 };
 
 export type PartidosGetProvinciaQueryResult = NonNullable<Awaited<ReturnType<typeof partidosGetProvincia>>>;
-export type PartidosGetProvinciaQueryError = void | ErrorResponse;
+export type PartidosGetProvinciaQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get Provincia from Partidos */
-export function injectPartidosGetProvincia<
+export function usePartidosGetProvincia<
   TData = Awaited<ReturnType<typeof partidosGetProvincia>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  id: number | (() => number),
-  params?: PartidosGetProvinciaParams | (() => PartidosGetProvinciaParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof partidosGetProvincia>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof partidosGetProvincia>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PartidosGetProvinciaParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof partidosGetProvincia>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof partidosGetProvincia>>, TError>;
+} {
+  const queryOptions = getPartidosGetProvinciaQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getPartidosGetProvinciaQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof partidosGetProvincia>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof partidosGetProvincia>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof partidosGetProvincia>>,
+    TError
+  >;
 
   return query;
 }
 
+/**
+ * @summary Cambia la entidad relacionada de una navegacion simple de Partido.
+ */
 export const partidosUpdateRef = (
-  id: number,
-  navigationProperty: 'Provincia',
-  referenceUpdate: ReferenceUpdate,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  navigationProperty: MaybeRefOrGetter<'Provincia'>,
+  referenceUpdate: MaybeRefOrGetter<ReferenceUpdate>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Partidos(${id})/${navigationProperty}/$ref`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: referenceUpdate,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  navigationProperty = toValue(navigationProperty);
+  referenceUpdate = toValue(referenceUpdate);
+
+  return httpClient<void>({
+    url: `/simaveh/Partidos(${id})/${navigationProperty}/$ref`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: referenceUpdate,
+    signal,
+  });
 };
 
 export const getPartidosUpdateRefMutationKey = () => ['partidosUpdateRef'] as const;
 
-export const getPartidosUpdateRefMutationOptions = <TError = void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof partidosUpdateRef>>,
-      TError,
-      PartidosUpdateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getPartidosUpdateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof partidosUpdateRef>>,
+    TError,
+    PartidosUpdateRefMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof partidosUpdateRef>>,
   TError,
   PartidosUpdateRefMutationVariables,
   TContext
 > => {
   const mutationKey = getPartidosUpdateRefMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof partidosUpdateRef>>,
@@ -758,81 +676,83 @@ export const getPartidosUpdateRefMutationOptions = <TError = void, TContext = un
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return partidosUpdateRef(id, navigationProperty, data, http);
+    return partidosUpdateRef(id, navigationProperty, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type PartidosUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof partidosUpdateRef>>>;
-export type PartidosUpdateRefMutationBody = ReferenceUpdate;
-export type PartidosUpdateRefMutationError = void;
-export type PartidosUpdateRefMutationVariables = { id: number; navigationProperty: 'Provincia'; data: ReferenceUpdate };
+export type PartidosUpdateRefMutationBody = BodyType<ReferenceUpdate>;
+export type PartidosUpdateRefMutationError = ErrorType<void>;
+export type PartidosUpdateRefMutationVariables = {
+  id: number;
+  navigationProperty: 'Provincia';
+  data: BodyType<ReferenceUpdate>;
+};
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Partido. */
-export const injectPartidosUpdateRef = <TError = void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof partidosUpdateRef>>,
-    TError,
-    PartidosUpdateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const usePartidosUpdateRef = <TError = ErrorType<void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof partidosUpdateRef>>,
+      TError,
+      PartidosUpdateRefMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof partidosUpdateRef>>,
   TError,
   PartidosUpdateRefMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const partidosUpdateRefMutationOptions = getPartidosUpdateRefMutationOptions(http, options);
-
-  return injectMutation(() => partidosUpdateRefMutationOptions);
+  return useMutation(getPartidosUpdateRefMutationOptions(options), queryClient);
 };
+/**
+ * @summary Agrega una entidad existente a una coleccion de Partido.
+ */
 export const partidosCreateRef = (
-  id: number,
-  navigationProperty: 'Localidades',
-  referenceCreate: ReferenceCreate,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  navigationProperty: MaybeRefOrGetter<'Localidades'>,
+  referenceCreate: MaybeRefOrGetter<ReferenceCreate>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Partidos(${id})/${navigationProperty}/$ref`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: referenceCreate,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  navigationProperty = toValue(navigationProperty);
+  referenceCreate = toValue(referenceCreate);
+
+  return httpClient<void>({
+    url: `/simaveh/Partidos(${id})/${navigationProperty}/$ref`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: referenceCreate,
+    signal,
+  });
 };
 
 export const getPartidosCreateRefMutationKey = () => ['partidosCreateRef'] as const;
 
-export const getPartidosCreateRefMutationOptions = <TError = void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof partidosCreateRef>>,
-      TError,
-      PartidosCreateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getPartidosCreateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof partidosCreateRef>>,
+    TError,
+    PartidosCreateRefMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof partidosCreateRef>>,
   TError,
   PartidosCreateRefMutationVariables,
   TContext
 > => {
   const mutationKey = getPartidosCreateRefMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof partidosCreateRef>>,
@@ -840,38 +760,37 @@ export const getPartidosCreateRefMutationOptions = <TError = void, TContext = un
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return partidosCreateRef(id, navigationProperty, data, http);
+    return partidosCreateRef(id, navigationProperty, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type PartidosCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof partidosCreateRef>>>;
-export type PartidosCreateRefMutationBody = ReferenceCreate;
-export type PartidosCreateRefMutationError = void;
+export type PartidosCreateRefMutationBody = BodyType<ReferenceCreate>;
+export type PartidosCreateRefMutationError = ErrorType<void>;
 export type PartidosCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'Localidades';
-  data: ReferenceCreate;
+  data: BodyType<ReferenceCreate>;
 };
 
 /** @summary Agrega una entidad existente a una coleccion de Partido. */
-export const injectPartidosCreateRef = <TError = void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof partidosCreateRef>>,
-    TError,
-    PartidosCreateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const usePartidosCreateRef = <TError = ErrorType<void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof partidosCreateRef>>,
+      TError,
+      PartidosCreateRefMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof partidosCreateRef>>,
   TError,
   PartidosCreateRefMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const partidosCreateRefMutationOptions = getPartidosCreateRefMutationOptions(http, options);
-
-  return injectMutation(() => partidosCreateRefMutationOptions);
+  return useMutation(getPartidosCreateRefMutationOptions(options), queryClient);
 };

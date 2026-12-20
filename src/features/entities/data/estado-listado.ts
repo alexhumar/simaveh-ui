@@ -1,7 +1,5 @@
-import { computed, inject, type Signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
-import { map } from 'rxjs';
+import { computed, toValue, type MaybeRefOrGetter } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import type { EntitySet } from '../../../api/generated/entities';
 import { defaultSortOf, entityPath, type EntityDefinition } from '../../../entities/registry';
 
@@ -15,9 +13,9 @@ export interface OrdenListado {
 }
 
 /** `history.state` de la navegacion del listado al detalle: la query string del listado, para que "Volver" la restaure. */
-interface DesdeListado {
+type DesdeListado = {
   listado: string;
-}
+};
 
 export const estadoDesdeListado = (search: string): DesdeListado => ({ listado: search });
 
@@ -50,35 +48,34 @@ export function leerEstadoListado(params: URLSearchParams, definition: EntityDef
 /**
  * Estado de un listado guardado en la URL: `?q=texto&pagina=2&tam=10&orden=-Nombre`.
  * Asi se conserva al volver del detalle y funciona con atras/adelante del navegador.
- * Cambiar busqueda, filas u orden vuelve a la pagina 1. Requiere un contexto de inyeccion.
+ * Cambiar busqueda, filas u orden vuelve a la pagina 1.
  */
-export function injectEstadoListado(definition: Signal<EntityDefinition>) {
-  const route = inject(ActivatedRoute);
-  const router = inject(Router);
-  const query = toSignal(
-    route.queryParamMap.pipe(
-      map((p) => {
-        const search = new URLSearchParams();
-        for (const clave of p.keys) search.set(clave, p.get(clave) ?? '');
-        return search;
-      }),
-    ),
-    { requireSync: true },
-  );
-  const estado = computed(() => leerEstadoListado(query(), definition()));
+export function useEstadoListado(definition: MaybeRefOrGetter<EntityDefinition>) {
+  const route = useRoute();
+  const router = useRouter();
+  const query = computed(() => {
+    const search = new URLSearchParams();
+    for (const [clave, valor] of Object.entries(route.query))
+      search.set(clave, (Array.isArray(valor) ? valor[0] : valor) ?? '');
+    return search;
+  });
+  const estado = computed(() => leerEstadoListado(query.value, toValue(definition)));
 
   const actualizar = (cambios: Record<string, string | null>, reemplazar = false) => {
-    const queryParams: Record<string, string | null> = {};
-    for (const [clave, valor] of Object.entries(cambios)) queryParams[clave] = valor === '' ? null : valor;
-    if (!('pagina' in cambios)) queryParams['pagina'] = null;
-    void router.navigate([], { relativeTo: route, queryParams, queryParamsHandling: 'merge', replaceUrl: reemplazar });
+    const siguiente: Record<string, string> = Object.fromEntries(query.value);
+    if (!('pagina' in cambios)) delete siguiente.pagina;
+    for (const [clave, valor] of Object.entries(cambios)) {
+      if (valor) siguiente[clave] = valor;
+      else delete siguiente[clave];
+    }
+    void router[reemplazar ? 'replace' : 'push']({ query: siguiente });
   };
 
   return {
     estado,
     /** Query string actual (`?q=...`), para que el detalle sepa volver al listado como se dejo. */
     search: computed(() => {
-      const texto = query().toString();
+      const texto = query.value.toString();
       return texto ? `?${texto}` : '';
     }),
     /** Mientras se escribe se reemplaza la entrada del historial (no una por tecla). */
@@ -86,7 +83,7 @@ export function injectEstadoListado(definition: Signal<EntityDefinition>) {
     setPagina: (p: number, reemplazar = false) => actualizar({ pagina: p > 1 ? String(p) : null }, reemplazar),
     setTam: (t: string) => actualizar({ tam: t === TAMANIO_POR_DEFECTO ? null : t }),
     alternarOrden: (campo: string) => {
-      const { orden } = estado();
+      const { orden } = estado.value;
       const desc = orden.field === campo ? !orden.desc : false;
       actualizar({ orden: `${desc ? '-' : ''}${campo}` });
     },

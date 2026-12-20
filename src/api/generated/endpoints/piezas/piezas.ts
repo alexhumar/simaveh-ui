@@ -1,19 +1,21 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { HttpClient } from '@angular/common/http';
-
-import { inject } from '@angular/core';
-
-import { injectMutation, injectQuery } from '@tanstack/angular-query';
+import { useMutation, useQuery } from '@tanstack/vue-query';
 import type {
-  CreateMutationOptions,
-  CreateMutationResult,
-  CreateQueryOptions,
-  CreateQueryResult,
+  DataTag,
   MutationFunction,
+  QueryClient,
   QueryFunction,
-} from '@tanstack/angular-query';
+  QueryKey,
+  UseMutationOptions,
+  UseMutationReturnType,
+  UseQueryOptions,
+  UseQueryReturnType,
+} from '@tanstack/vue-query';
+
+import { computed, toValue, unref } from 'vue';
+import type { MaybeRefOrGetter } from 'vue';
 
 import type {
   ErrorResponse,
@@ -26,372 +28,295 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
+import type { ErrorType, BodyType } from '../../../http';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+/**
+ * @summary Get entities from Piezas
+ */
+export const listPieza = (params?: MaybeRefOrGetter<ListPiezaParams>, signal?: AbortSignal) => {
+  params = toValue(params);
 
-type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
-type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
-
-function filterParams(
-  params: object,
-  requiredNullableKeys?: ReadonlySet<string>,
-  preserveRequiredNullables?: false,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValue>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: true,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValueWithNullable>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: boolean | undefined,
-  passthroughKeys: ReadonlySet<string>,
-): Record<string, unknown>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> = new Set(),
-  preserveRequiredNullables = false,
-  passthroughKeys: ReadonlySet<string> = new Set(),
-): Record<string, unknown> {
-  const filteredParams: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
-    if (passthroughKeys.has(key)) {
-      if (value !== undefined) {
-        filteredParams[key] = value;
-      }
-      continue;
-    }
-    if (Array.isArray(value)) {
-      const filtered = value
-        .filter(
-          (item) =>
-            item != null &&
-            (typeof item === 'string' ||
-              typeof item === 'number' ||
-              typeof item === 'boolean' ||
-              (item instanceof Date && !Number.isNaN(item.getTime()))),
-        )
-        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
-      if (filtered.length) {
-        filteredParams[key] = filtered;
-      }
-    } else if (value === null && requiredNullableKeys.has(key)) {
-      // With a paramsSerializer (preserveRequiredNullables) the literal null
-      // is passed through for it to consume; without one, emit an empty
-      // string so the required key still reaches the wire as `?key=`
-      // instead of being silently dropped. See #3712.
-      filteredParams[key] = preserveRequiredNullables ? null : '';
-    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
-      // useDates produces Date query params; serialize to ISO so they reach
-      // the wire instead of being dropped by the primitive check below. See #3856.
-      filteredParams[key] = value.toISOString();
-    } else if (
-      value != null &&
-      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
-    ) {
-      filteredParams[key] = value;
-    }
-  }
-  return filteredParams;
-}
-export const listPieza = (
-  params?: ListPiezaParams,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<PiezaCollectionResponseResponse>(
-    { url: `/simaveh/Piezas`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
-    options,
-  );
+  return httpClient<PiezaCollectionResponseResponse>({ url: `/simaveh/Piezas`, method: 'GET', params, signal });
 };
 
-export const getListPiezaQueryKey = (params?: ListPiezaParams) => {
-  return [`/simaveh/Piezas`, ...(params ? [params] : [])] as const;
+export const getListPiezaQueryKey = (params?: MaybeRefOrGetter<ListPiezaParams>) => {
+  const queryKey = ['simaveh', 'Piezas', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listPieza>>, ErrorType<void | ErrorResponse>>;
 };
 
-export const getListPiezaQueryOptions = <TData = Awaited<ReturnType<typeof listPieza>>, TError = void | ErrorResponse>(
-  http: HttpClient,
-  params?: ListPiezaParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPieza>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+export const getListPiezaQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPieza>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  params?: MaybeRefOrGetter<ListPiezaParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPieza>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListPiezaQueryKey(params);
+  const queryKey = getListPiezaQueryKey(params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPieza>>> = ({ signal }) => listPieza(params, http, signal);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPieza>>> = ({ signal }) => listPieza(params, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof listPieza>>,
     TError,
     TData
-  >;
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPieza>>, TError> };
 };
 
 export type ListPiezaQueryResult = NonNullable<Awaited<ReturnType<typeof listPieza>>>;
-export type ListPiezaQueryError = void | ErrorResponse;
+export type ListPiezaQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from Piezas */
-export function injectListPieza<TData = Awaited<ReturnType<typeof listPieza>>, TError = void | ErrorResponse>(
-  params?: ListPiezaParams | (() => ListPiezaParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPieza>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPieza>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useListPieza<TData = Awaited<ReturnType<typeof listPieza>>, TError = ErrorType<void | ErrorResponse>>(
+  params?: MaybeRefOrGetter<ListPiezaParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPieza>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPieza>>, TError> } {
+  const queryOptions = getListPiezaQueryOptions(params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getListPiezaQueryOptions(http, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof listPieza>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPieza>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof listPieza>>, TError>;
 
   return query;
 }
 
-export const createPieza = (pieza: Pieza, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
-  return httpClient<Pieza>(
-    { url: `/simaveh/Piezas`, method: 'POST', headers: { 'Content-Type': 'application/json' }, data: pieza, signal },
-    options,
-  );
+/**
+ * @summary Add new entity to Piezas
+ */
+export const createPieza = (pieza: MaybeRefOrGetter<Pieza>, signal?: AbortSignal) => {
+  pieza = toValue(pieza);
+
+  return httpClient<Pieza>({
+    url: `/simaveh/Piezas`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: pieza,
+    signal,
+  });
 };
 
 export const getCreatePiezaMutationKey = () => ['createPieza'] as const;
 
-export const getCreatePiezaMutationOptions = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof createPieza>>,
-      TError,
-      CreatePiezaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<Awaited<ReturnType<typeof createPieza>>, TError, CreatePiezaMutationVariables, TContext> => {
+export const getCreatePiezaMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPieza>>,
+    TError,
+    CreatePiezaMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof createPieza>>, TError, CreatePiezaMutationVariables, TContext> => {
   const mutationKey = getCreatePiezaMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPieza>>, CreatePiezaMutationVariables> = (
     props,
   ) => {
     const { data } = props ?? {};
 
-    return createPieza(data, http);
+    return createPieza(data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CreatePiezaMutationResult = NonNullable<Awaited<ReturnType<typeof createPieza>>>;
-export type CreatePiezaMutationBody = Pieza;
-export type CreatePiezaMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreatePiezaMutationVariables = { data: Pieza };
+export type CreatePiezaMutationBody = BodyType<Pieza>;
+export type CreatePiezaMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type CreatePiezaMutationVariables = { data: BodyType<Pieza> };
 
 /** @summary Add new entity to Piezas */
-export const injectCreatePieza = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof createPieza>>,
-    TError,
-    CreatePiezaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<Awaited<ReturnType<typeof createPieza>>, TError, CreatePiezaMutationVariables, TContext> => {
-  const http = inject(HttpClient);
-  const createPiezaMutationOptions = getCreatePiezaMutationOptions(http, options);
-
-  return injectMutation(() => createPiezaMutationOptions);
+export const useCreatePieza = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createPieza>>,
+      TError,
+      CreatePiezaMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof createPieza>>, TError, CreatePiezaMutationVariables, TContext> => {
+  return useMutation(getCreatePiezaMutationOptions(options), queryClient);
 };
+/**
+ * @summary Get entity from Piezas by key
+ */
 export const getPieza = (
-  id: number,
-  params?: GetPiezaParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetPiezaParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Pieza>(
-    { url: `/simaveh/Piezas(${id})`, method: 'GET', params: filterParams(params ?? {}, new Set<string>([])), signal },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<Pieza>({ url: `/simaveh/Piezas(${id})`, method: 'GET', params, signal });
 };
 
-export const getGetPiezaQueryKey = (id: number, params?: GetPiezaParams) => {
-  return [`/simaveh/Piezas(${id})`, ...(params ? [params] : [])] as const;
+export const getGetPiezaQueryKey = (id: MaybeRefOrGetter<number>, params?: MaybeRefOrGetter<GetPiezaParams>) => {
+  const queryKey = ['simaveh', 'Piezas(', id, ')', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPieza>>, ErrorType<void | ErrorResponse>>;
 };
 
-export const getGetPiezaQueryOptions = <TData = Awaited<ReturnType<typeof getPieza>>, TError = void | ErrorResponse>(
-  http: HttpClient,
-  id: number,
-  params?: GetPiezaParams,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPieza>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
+export const getGetPiezaQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPieza>>,
+  TError = ErrorType<void | ErrorResponse>,
+>(
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetPiezaParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPieza>>, TError, TData>> },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetPiezaQueryKey(id, params);
+  const queryKey = getGetPiezaQueryKey(id, params);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPieza>>> = ({ signal }) =>
-    getPieza(id, params, http, signal);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPieza>>> = ({ signal }) => getPieza(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof getPieza>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getPieza>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPieza>>, TError>;
+  };
 };
 
 export type GetPiezaQueryResult = NonNullable<Awaited<ReturnType<typeof getPieza>>>;
-export type GetPiezaQueryError = void | ErrorResponse;
+export type GetPiezaQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entity from Piezas by key */
-export function injectGetPieza<TData = Awaited<ReturnType<typeof getPieza>>, TError = void | ErrorResponse>(
-  id: number | (() => number),
-  params?: GetPiezaParams | (() => GetPiezaParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPieza>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPieza>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useGetPieza<TData = Awaited<ReturnType<typeof getPieza>>, TError = ErrorType<void | ErrorResponse>>(
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetPiezaParams>,
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPieza>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPieza>>, TError> } {
+  const queryOptions = getGetPiezaQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getGetPiezaQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof getPieza>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPieza>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof getPieza>>, TError>;
 
   return query;
 }
 
-export const replacePieza = (
-  id: number,
-  pieza: Pieza,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Piezas(${id})`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: pieza,
-      signal,
-    },
-    options,
-  );
+/**
+ * @summary Reemplaza un/a Pieza existente (todas sus propiedades).
+ */
+export const replacePieza = (id: MaybeRefOrGetter<number>, pieza: MaybeRefOrGetter<Pieza>, signal?: AbortSignal) => {
+  id = toValue(id);
+  pieza = toValue(pieza);
+
+  return httpClient<void>({
+    url: `/simaveh/Piezas(${id})`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: pieza,
+    signal,
+  });
 };
 
 export const getReplacePiezaMutationKey = () => ['replacePieza'] as const;
 
-export const getReplacePiezaMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof replacePieza>>,
-      TError,
-      ReplacePiezaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<Awaited<ReturnType<typeof replacePieza>>, TError, ReplacePiezaMutationVariables, TContext> => {
+export const getReplacePiezaMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof replacePieza>>,
+    TError,
+    ReplacePiezaMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof replacePieza>>, TError, ReplacePiezaMutationVariables, TContext> => {
   const mutationKey = getReplacePiezaMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof replacePieza>>, ReplacePiezaMutationVariables> = (
     props,
   ) => {
     const { id, data } = props ?? {};
 
-    return replacePieza(id, data, http);
+    return replacePieza(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ReplacePiezaMutationResult = NonNullable<Awaited<ReturnType<typeof replacePieza>>>;
-export type ReplacePiezaMutationBody = Pieza;
-export type ReplacePiezaMutationError = ErroresValidacion | void;
-export type ReplacePiezaMutationVariables = { id: number; data: Pieza };
+export type ReplacePiezaMutationBody = BodyType<Pieza>;
+export type ReplacePiezaMutationError = ErrorType<ErroresValidacion | void>;
+export type ReplacePiezaMutationVariables = { id: number; data: BodyType<Pieza> };
 
 /** @summary Reemplaza un/a Pieza existente (todas sus propiedades). */
-export const injectReplacePieza = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof replacePieza>>,
-    TError,
-    ReplacePiezaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<Awaited<ReturnType<typeof replacePieza>>, TError, ReplacePiezaMutationVariables, TContext> => {
-  const http = inject(HttpClient);
-  const replacePiezaMutationOptions = getReplacePiezaMutationOptions(http, options);
-
-  return injectMutation(() => replacePiezaMutationOptions);
+export const useReplacePieza = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof replacePieza>>,
+      TError,
+      ReplacePiezaMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof replacePieza>>, TError, ReplacePiezaMutationVariables, TContext> => {
+  return useMutation(getReplacePiezaMutationOptions(options), queryClient);
 };
-export const deletePieza = (id: number, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
-  return httpClient<void>({ url: `/simaveh/Piezas(${id})`, method: 'DELETE', signal }, options);
+/**
+ * @summary Delete entity from Piezas
+ */
+export const deletePieza = (id: MaybeRefOrGetter<number>, signal?: AbortSignal) => {
+  id = toValue(id);
+
+  return httpClient<void>({ url: `/simaveh/Piezas(${id})`, method: 'DELETE', signal });
 };
 
 export const getDeletePiezaMutationKey = () => ['deletePieza'] as const;
 
-export const getDeletePiezaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof deletePieza>>,
-      TError,
-      DeletePiezaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<Awaited<ReturnType<typeof deletePieza>>, TError, DeletePiezaMutationVariables, TContext> => {
+export const getDeletePiezaMutationOptions = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePieza>>,
+    TError,
+    DeletePiezaMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof deletePieza>>, TError, DeletePiezaMutationVariables, TContext> => {
   const mutationKey = getDeletePiezaMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePieza>>, DeletePiezaMutationVariables> = (
     props,
   ) => {
     const { id } = props ?? {};
 
-    return deletePieza(id, http);
+    return deletePieza(id);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -399,176 +324,169 @@ export const getDeletePiezaMutationOptions = <TError = void | ErrorResponse, TCo
 
 export type DeletePiezaMutationResult = NonNullable<Awaited<ReturnType<typeof deletePieza>>>;
 
-export type DeletePiezaMutationError = void | ErrorResponse;
+export type DeletePiezaMutationError = ErrorType<void | ErrorResponse>;
 export type DeletePiezaMutationVariables = { id: number };
 
 /** @summary Delete entity from Piezas */
-export const injectDeletePieza = <TError = void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof deletePieza>>,
-    TError,
-    DeletePiezaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<Awaited<ReturnType<typeof deletePieza>>, TError, DeletePiezaMutationVariables, TContext> => {
-  const http = inject(HttpClient);
-  const deletePiezaMutationOptions = getDeletePiezaMutationOptions(http, options);
-
-  return injectMutation(() => deletePiezaMutationOptions);
+export const useDeletePieza = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deletePieza>>,
+      TError,
+      DeletePiezaMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof deletePieza>>, TError, DeletePiezaMutationVariables, TContext> => {
+  return useMutation(getDeletePiezaMutationOptions(options), queryClient);
 };
-export const updatePieza = (
-  id: number,
-  pieza: Pieza,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Piezas(${id})`,
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      data: pieza,
-      signal,
-    },
-    options,
-  );
+/**
+ * @summary Update entity in Piezas
+ */
+export const updatePieza = (id: MaybeRefOrGetter<number>, pieza: MaybeRefOrGetter<Pieza>, signal?: AbortSignal) => {
+  id = toValue(id);
+  pieza = toValue(pieza);
+
+  return httpClient<void>({
+    url: `/simaveh/Piezas(${id})`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: pieza,
+    signal,
+  });
 };
 
 export const getUpdatePiezaMutationKey = () => ['updatePieza'] as const;
 
-export const getUpdatePiezaMutationOptions = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof updatePieza>>,
-      TError,
-      UpdatePiezaMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<Awaited<ReturnType<typeof updatePieza>>, TError, UpdatePiezaMutationVariables, TContext> => {
+export const getUpdatePiezaMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePieza>>,
+    TError,
+    UpdatePiezaMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof updatePieza>>, TError, UpdatePiezaMutationVariables, TContext> => {
   const mutationKey = getUpdatePiezaMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePieza>>, UpdatePiezaMutationVariables> = (
     props,
   ) => {
     const { id, data } = props ?? {};
 
-    return updatePieza(id, data, http);
+    return updatePieza(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type UpdatePiezaMutationResult = NonNullable<Awaited<ReturnType<typeof updatePieza>>>;
-export type UpdatePiezaMutationBody = Pieza;
-export type UpdatePiezaMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdatePiezaMutationVariables = { id: number; data: Pieza };
+export type UpdatePiezaMutationBody = BodyType<Pieza>;
+export type UpdatePiezaMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type UpdatePiezaMutationVariables = { id: number; data: BodyType<Pieza> };
 
 /** @summary Update entity in Piezas */
-export const injectUpdatePieza = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof updatePieza>>,
-    TError,
-    UpdatePiezaMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<Awaited<ReturnType<typeof updatePieza>>, TError, UpdatePiezaMutationVariables, TContext> => {
-  const http = inject(HttpClient);
-  const updatePiezaMutationOptions = getUpdatePiezaMutationOptions(http, options);
-
-  return injectMutation(() => updatePiezaMutationOptions);
+export const useUpdatePieza = <TError = ErrorType<ErroresValidacion | void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updatePieza>>,
+      TError,
+      UpdatePiezaMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof updatePieza>>, TError, UpdatePiezaMutationVariables, TContext> => {
+  return useMutation(getUpdatePiezaMutationOptions(options), queryClient);
 };
+/**
+ * @summary Cambia la entidad relacionada de una navegacion simple de Pieza.
+ */
 export const piezasUpdateRef = (
-  id: number,
-  navigationProperty: 'UbicacionPieza',
-  referenceUpdate: ReferenceUpdate,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  navigationProperty: MaybeRefOrGetter<'UbicacionPieza'>,
+  referenceUpdate: MaybeRefOrGetter<ReferenceUpdate>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/Piezas(${id})/${navigationProperty}/$ref`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: referenceUpdate,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  navigationProperty = toValue(navigationProperty);
+  referenceUpdate = toValue(referenceUpdate);
+
+  return httpClient<void>({
+    url: `/simaveh/Piezas(${id})/${navigationProperty}/$ref`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: referenceUpdate,
+    signal,
+  });
 };
 
 export const getPiezasUpdateRefMutationKey = () => ['piezasUpdateRef'] as const;
 
-export const getPiezasUpdateRefMutationOptions = <TError = void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof piezasUpdateRef>>,
-      TError,
-      PiezasUpdateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getPiezasUpdateRefMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof piezasUpdateRef>>,
+    TError,
+    PiezasUpdateRefMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof piezasUpdateRef>>,
   TError,
   PiezasUpdateRefMutationVariables,
   TContext
 > => {
   const mutationKey = getPiezasUpdateRefMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof piezasUpdateRef>>, PiezasUpdateRefMutationVariables> = (
     props,
   ) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return piezasUpdateRef(id, navigationProperty, data, http);
+    return piezasUpdateRef(id, navigationProperty, data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type PiezasUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof piezasUpdateRef>>>;
-export type PiezasUpdateRefMutationBody = ReferenceUpdate;
-export type PiezasUpdateRefMutationError = void;
+export type PiezasUpdateRefMutationBody = BodyType<ReferenceUpdate>;
+export type PiezasUpdateRefMutationError = ErrorType<void>;
 export type PiezasUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'UbicacionPieza';
-  data: ReferenceUpdate;
+  data: BodyType<ReferenceUpdate>;
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Pieza. */
-export const injectPiezasUpdateRef = <TError = void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof piezasUpdateRef>>,
-    TError,
-    PiezasUpdateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const usePiezasUpdateRef = <TError = ErrorType<void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof piezasUpdateRef>>,
+      TError,
+      PiezasUpdateRefMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof piezasUpdateRef>>,
   TError,
   PiezasUpdateRefMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const piezasUpdateRefMutationOptions = getPiezasUpdateRefMutationOptions(http, options);
-
-  return injectMutation(() => piezasUpdateRefMutationOptions);
+  return useMutation(getPiezasUpdateRefMutationOptions(options), queryClient);
 };

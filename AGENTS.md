@@ -6,26 +6,26 @@ Guia para agentes de IA (y personas) que trabajan en este repositorio. Complemen
 
 Front-End de **SiMaVeh**, API REST **OData** (ASP.NET) para administrar y registrar mantenimientos vehiculares.
 
-Stack: Angular 22 (standalone, signals, zoneless) con Angular CLI, TypeScript 6.0 (Angular 22 no acepta 7), Angular Material 22 + CDK (UI), Tabler Icons (`@tabler/icons-angular`), Barlow (`@fontsource/barlow`), TanStack Query 5 para Angular (`@tanstack/angular-query`, estado del servidor), `HttpClient`, Angular Router, Signal Forms (`@angular/forms/signals`) + zod 4 (formularios), date-fns, orval (generacion del cliente), Vitest (via `ng test`), oxlint, Prettier.
+Stack: Vue 3.5 (SFC con `<script setup lang="ts">`) con Vite 8, TypeScript 6.0 (`vue-tsc` usa su API de JavaScript), Reka UI (controles accesibles sin estilos) + CSS propio, VueUse, Tabler Icons (`@tabler/icons-vue`), Barlow y Barlow Condensed (`@fontsource`), TanStack Query 5 para Vue (`@tanstack/vue-query`, estado del servidor), `fetch`, vue-router 5, zod 4 + `useFormulario` (formularios), date-fns, orval (generacion del cliente), Vitest, oxlint, Prettier.
 
-Hasta la 0.7.0 el front era React + Mantine; se migro a Angular en la 0.8.0 sin cambios de funcionalidad (ver `specs/decisiones.md`). En la 0.9.0 se rediseño con los controles y el comportamiento nativos de Material.
+Hasta la 0.7.0 el front era React + Mantine; de la 0.8.0 a la 0.9.0, Angular + Material. La 0.10.0 es una **prueba conceptual** en Vue con un diseño propio (rama `prueba-conceptual-vue-d`): mismas pantallas, rutas, textos, permisos y flujos (ver `specs/decisiones.md`).
 
 Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres de entidades y propiedades respetan los de la API (`Marca`, `Nombre`, `ServicioReparador`, ...).
 
 ## Comandos
 
-| Comando             | Uso                                                                  |
-| ------------------- | -------------------------------------------------------------------- |
-| `npm run dev`       | Regenera el cliente y levanta `ng serve` en http://localhost:5173    |
-| `npm run build`     | Regenera el cliente, type-check y build de produccion                |
-| `npm run typecheck` | `ngc` (app con plantillas estrictas) + `tsc` (tests y configuracion) |
-| `npm run lint`      | oxlint                                                               |
-| `npm run test`      | `ng test` con Vitest (logica pura: `src/**/*.test.ts`)               |
-| `npm run format`    | Prettier                                                             |
-| `npm run api:sync`  | Descarga el contrato desde la API (requiere la API levantada)        |
-| `npm run api:gen`   | Genera `src/api/generated/` (orval + metadata de entidades)          |
+| Comando             | Uso                                                              |
+| ------------------- | ---------------------------------------------------------------- |
+| `npm run dev`       | Regenera el cliente y levanta Vite en http://localhost:5173      |
+| `npm run build`     | Regenera el cliente, type-check y build de produccion            |
+| `npm run typecheck` | `vue-tsc -b`: app (plantillas estrictas), tests y configuracion  |
+| `npm run lint`      | oxlint                                                           |
+| `npm run test`      | Vitest (logica pura: `src/**/*.test.ts`), via `scripts/test.mjs` |
+| `npm run format`    | Prettier                                                         |
+| `npm run api:sync`  | Descarga el contrato desde la API (requiere la API levantada)    |
+| `npm run api:gen`   | Genera `src/api/generated/` (orval + metadata de entidades)      |
 
-**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, odata, http, estado del listado, fechas, numeros, patente); todavia no hay tests de componentes. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
+**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, odata, http, formulario, estado del listado, fechas, numeros, patente, ruta del inicio); todavia no hay tests de componentes. Usar `npm run test` y no `npx vitest`: en Windows, desde una terminal abierta en `c:\...` (minuscula, como la de VS Code), Vitest se carga dos veces y fallan todos. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
 
 ## Specs
 
@@ -54,23 +54,23 @@ Es la regla mas importante del repo:
 
 | Archivo generado                             | Contenido                                                                                                                                                                  |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/api/generated/endpoints/<set>/<set>.ts` | Funciones y `inject*` de TanStack Query para Angular por entity set (orval)                                                                                                |
+| `src/api/generated/endpoints/<set>/<set>.ts` | Funciones y composables `use*` de TanStack Query para Vue por entity set (orval)                                                                                           |
 | `src/api/generated/model/`                   | Tipos de las entidades (orval)                                                                                                                                             |
 | `src/api/generated/entities.ts`              | `EntitySet`, `ENTITY_SETS` y `ENTITY_METADATA`: campos con tipo, clave, enums, navegaciones con sus sets destino y si se pueden asignar (`scripts/gen-entity-metadata.ts`) |
 | `src/api/generated/entity-api.ts`            | `ENTITY_API`: mapa set → funciones CRUD de orval (`list`, `get`, `create`, `update`, `remove`)                                                                             |
 
 `entities.ts` y `entity-api.ts` van separados para que el menu y las rutas no carguen todo el cliente.
 
-Nombres de las funciones generadas (orval `client: 'angular-query'`, `httpClient: 'angular'`):
+Nombres de las funciones generadas (orval `client: 'vue-query'`):
 
-- CRUD del entity set, sin prefijo: `injectListMarca`, `injectGetMarca`, `injectCreateMarca`, `injectUpdateMarca` (PATCH), `injectReplaceMarca` (PUT), `injectDeleteMarca`. Se llaman en un contexto de inyeccion (inicializador de campo o constructor) y reciben las opciones como funcion: `injectListMarca(() => ({ params: ... }))`.
-- Navegaciones y referencias, con el set como prefijo: `injectMarcasListCategorias`, `injectMarcasCreateRef`, `injectMarcasDeleteRef`.
-- Sin `inject`, la funcion hace el pedido y devuelve una promesa: `listMarca(params, http, signal)`. El `HttpClient` va como argumento porque el mutator (`httpClient(config, http)` en `src/api/http.ts`) tiene dos parametros: con uno solo, orval 8.52 genera codigo roto para las consultas sin parametros.
-- Las query keys son la URL: `['/simaveh/Marcas', params]`, `['/simaveh/Marcas(1)']`.
+- CRUD del entity set, sin prefijo: `useListMarca`, `useGetMarca`, `useCreateMarca`, `useUpdateMarca` (PATCH), `useReplaceMarca` (PUT), `useDeleteMarca`. Se llaman en el `setup` y aceptan parametros reactivos (`ref` o `computed`).
+- Navegaciones y referencias, con el set como prefijo: `useMarcasListCategorias`, `useMarcasCreateRef`, `useMarcasDeleteRef`.
+- Sin `use`, la funcion hace el pedido y devuelve una promesa: `listMarca(params, signal)`. Todas pasan por el mutator `httpClient` (`src/api/http.ts`). `httpClient: 'axios'` en `orval.config.ts` solo define la forma del pedido (`url`, `method`, `params`, `data`): axios no es una dependencia.
+- Las query keys son la URL **partida en segmentos**: `['simaveh', 'Marcas', params]`, `['simaveh', 'Marcas(', 1, ')']`. Las genericas usan el mismo formato.
 
 ## Particularidades de la API (OData)
 
-- Las colecciones aceptan `$filter`, `$top`, `$skip`, `$count`, `$orderby`, `$select` y `$expand`. Las listas se mandan separadas por coma; eso lo resuelve `src/api/http.ts` (arma el query string a mano: `HttpParams` codificaria mal los `+`).
+- Las colecciones aceptan `$filter`, `$top`, `$skip`, `$count`, `$orderby`, `$select` y `$expand`. Las listas se mandan separadas por coma; eso lo resuelve `src/api/http.ts` (arma el query string a mano).
 - Paginacion: `$top` + `$skip` + `$count: true`, y el total viene en `data['@odata.count']`.
 - Helpers en `src/lib/odata.ts`:
   - `containsFilter(campo, texto)`: busqueda sin distinguir mayusculas.
@@ -91,49 +91,49 @@ Nombres de las funciones generadas (orval `client: 'angular-query'`, `httpClient
 ## Arquitectura y convenciones
 
 ```
+index.html               entrada de Vite (aplica el modo claro/oscuro antes de arrancar)
+vite.config.ts           plugin de Vue, proxy de desarrollo y Vitest
 src/
-  main.ts, index.html     arranque (bootstrapApplication)
-  styles.scss            tema de Material (styles/_theme-colors.scss, generado del petroleo), Barlow, utilidades
-  environments/          apiBaseUrl (desarrollo y produccion, con fileReplacements)
-  api/http.ts            mutator de orval sobre HttpClient (httpClient) y serializacion OData
-  api/references.ts      operaciones $ref genericas y raiz del servicio (reciben el HttpClient)
+  main.ts                arranque
+  styles/base.css        sistema visual: variables (colores, radios, tipografia), elementos base y clases compartidas
+  api/http.ts            mutator de orval sobre fetch (httpClient, HttpError), token, regla del 401 y serializacion OData
+  api/references.ts      operaciones $ref genericas y raiz del servicio
   api/generated/         cliente y metadata generados (no editar)
-  entities/              metadata a mano y helpers (TS puro, sin Angular):
+  entities/              metadata a mano y helpers (TS puro):
                          types.ts, config.ts (presentacion por entidad), registry.ts (textos, claves, busqueda, formato)
-  lib/                   TS puro: odata, debounce, fechas (ISO <-> datetime-local), numero (formato es-AR), patente
-  app/                   raiz: app (componente), app.config.ts (providers), app.routes.ts, query-client.ts,
-                         reuso-rutas.ts
-  core/                  servicios de toda la app, sin pantallas:
-    auth/                sesion: token (session.ts), AuthService (cuenta, permisos), authInterceptor, guards
-    notificaciones.ts    Notificaciones (snackbar de Material)
+  lib/                   TS puro: odata, fechas (ISO <-> datetime-local), numero (formato es-AR), patente
+  app/                   App.vue, router.ts (rutas y guard), query-client.ts
+  core/                  estado de toda la app, sin pantallas:
+    auth/                session.ts (token), auth.ts (useAuth: cuenta, permisos), destinos.ts (login y "volver")
+    notificaciones.ts    notificar(mensaje)
     color-scheme.ts      modo claro/oscuro
-  layout/                cascara: app-layout/, menu-navegacion/, cuenta-menu/, color-scheme-toggle/
-  shared/ui/             alert/, badge/, page-header/, page-loader/, api-error-alert/, patente/, logo/,
-                         not-found/, sin-acceso/, confirmar-dialog/, menu-icons.ts (icono por grupo),
-                         paginador-es.ts (textos de mat-paginator)
-  shared/forms/          numero.ts (directiva appNumero), mensaje-error.ts, ver-password/
-  features/inicio/       inicio-page/, count-card/, proximos-mantenimientos-card/
-  features/auth/         login-page/, cambiar-password-dialog/, politica-password.ts
-  features/cuentas/      cuentas-page/, cuenta-form-dialog/, restablecer-password-dialog/, refrescar-cuentas.ts
-  features/entities/     CRUD generico: entities.routes.ts, entity-list-page/, entity-detail-page/,
-                         entity-form-page/ (permisos y carga) + entity-form-body/ (formulario), entity-select/,
-                         relation-collection/, data/ (entity-queries: inject*, estado-listado, entidad-ruta)
+  layout/                cascara: AppLayout, MenuNavegacion, EnlaceMenu, MenuCuenta, BotonTema
+  shared/ui/             Boton, BotonIcono, Encabezado, Aviso, ErrorApi, IndicadorCarga, Insignia, Patente, Logo, Globo,
+                         Dialogo, ConfirmarDialogo, MenuAcciones, Paginador, NotificacionActual, PaginaNoEncontrada, ...
+  shared/forms/          formulario.ts (useFormulario) y los controles: Campo (marco), CampoTexto, CampoNumero,
+                         CampoFecha, CampoPassword, Interruptor, Selector, Desplegable, Segmentado
+  features/inicio/       InicioPage, ProximosMantenimientos, RutaMantenimientos + ruta.ts, CartelTotales, FilaTotal
+  features/auth/         LoginPage, CambiarPasswordDialogo, politica-password.ts
+  features/cuentas/      CuentasPage, CuentaFormDialogo, RestablecerPasswordDialogo, refrescar-cuentas.ts
+  features/entities/     CRUD generico: EntityListPage, EntityDetailPage, EntityFormPage (permisos y carga) + EntityForm,
+                         EntitySelect, RelationCollection, data/ (entity-queries, estado-listado, campos-formulario,
+                         entidad-ruta)
 ```
 
 ### Sesion y permisos
 
 - La API exige un token JWT en todo, salvo `POST /auth/login`, `/version` y el contrato. El login es por **usuario** (no email). La API crea al iniciar la cuenta `admin` / `admin` si no hay ningun administrador.
-- `src/core/auth/session.ts` guarda `{ token, expiraEn }` en `localStorage`. El interceptor funcional `authInterceptor` (`src/core/auth/auth.interceptor.ts`) agrega `Authorization: Bearer` a cada pedido.
-- Ante un 401 de un pedido con token, se cierra la sesion (`invalidarSesion`) y `AuthService` manda al login con `?volver=<ruta>`. Al entrar a una ruta sin sesion, el guard `requiereSesion` hace lo mismo; `/login` tiene el guard inverso `sinSesion`. Solo pasa si el token rechazado es el vigente o si ya no queda ninguno: un pedido que salio con un token ya reemplazado no cierra la sesion nueva.
-- `AuthService` (`src/core/auth/auth.service.ts`) valida el token guardado con `GET /auth/me` al iniciar; mientras tanto, `cargando()` es verdadero y la raiz muestra un spinner. Expone `login`, `logout` y `actualizarSesion`, y vacia la cache de TanStack Query al cambiar de cuenta. `cuenta()` es un signal con `roles`, `usuarioId` y `debeCambiarPassword`.
-- **Varias pestañas**: `AuthService` escucha el evento `storage` (`escucharOtrasPestanas`). Si otra pestaña cierra sesion, se cierra en todas; si inicia sesion o la renueva, las demas leen la cuenta con el token nuevo.
+- `src/core/auth/session.ts` guarda `{ token, expiraEn }` en `localStorage`. `httpClient` (`src/api/http.ts`) agrega `Authorization: Bearer` a cada pedido.
+- Ante un 401 de un pedido con token, `httpClient` cierra la sesion (`invalidarSesion`) y el router manda al login con `?volver=<ruta>` (`alCerrarSesion`). Al entrar a una ruta sin sesion, el `beforeEach` de `src/app/router.ts` hace lo mismo; `/login` con sesion iniciada lleva al destino. Solo pasa si el token rechazado es el vigente o si ya no queda ninguno: un pedido que salio con un token ya reemplazado no cierra la sesion nueva.
+- `src/core/auth/auth.ts` tiene el estado de la sesion en el modulo (sin Pinia: es uno solo). `iniciarAuth` valida el token guardado con `GET /auth/me`; mientras tanto, `cargando` es verdadero y `App.vue` muestra un indicador. `useAuth()` expone `cuenta`, `cargando`, `permisos`, `login`, `logout` y `actualizarSesion`, y al cambiar de cuenta se vacia la cache de TanStack Query. `cuenta` trae `roles`, `usuarioId` y `debeCambiarPassword`.
+- **Varias pestañas**: se escucha el evento `storage` (`escucharOtrasPestanas`). Si otra pestaña cierra sesion, se cierra en todas; si inicia sesion o la renueva, las demas leen la cuenta con el token nuevo.
 - El rol de administrador se compara con `CuentaRolesItem.Administrador`, el enum generado del contrato, no con un string escrito a mano.
 - El token lleva el security stamp de la cuenta (API 0.9.1 o posterior). Si un administrador bloquea, borra o cambia el rol de la cuenta, o le restablece la contrasena, el proximo pedido responde 401 y la sesion se cierra sola, sin esperar al vencimiento.
-- Cambiar la contrasena propia (`POST /auth/cambiar-password`) invalida el token actual: la API responde con una `RespuestaLogin` nueva y `CambiarPasswordDialog` la guarda con `actualizarSesion`, sin cerrar la sesion.
+- Cambiar la contrasena propia (`POST /auth/cambiar-password`) invalida el token actual: la API responde con una `RespuestaLogin` nueva y `CambiarPasswordDialogo` la guarda con `actualizarSesion`, sin cerrar la sesion.
 - **Permisos por operacion, derivados del contrato** (`x-simaveh-roles`):
   - La metadata de cada entidad trae `rolesAlta` (POST /Set), `rolesModificacion` (PATCH, vale tambien para `$ref`), `rolesBaja` (DELETE) y `altasDesdePadre`.
   - `altasDesdePadre` sale de los POST a `/Padre({Id})/Navegacion` del contrato. Ej.: Servicio desde `Automoviles(k)/ServiciosReparadores`, vinculado por `Vehiculo`.
-  - `auth.permisos()` (signal computado de `AuthService`) da:
+  - `permisos` (`computed` de `useAuth()`) da:
     - `puedeCrear(set)`: suelto o desde un padre; boton "Nuevo".
     - `puedeModificar(set)`: Editar, Agregar y Quitar.
     - `puedeBorrar(set)`: Eliminar.
@@ -143,7 +143,7 @@ src/
 - **Cada Usuario ve solo lo suyo**: lo resuelve la API, con filtros globales por cuenta. Las listas, detalles y selectores ya vienen filtrados; lo ajeno responde 404. El front no filtra por dueno.
 - **Alta desde el padre en el formulario**: si la cuenta no puede crear suelto pero si desde un padre (un Usuario creando un Servicio, Mantenimiento o Telefono):
   - La relacion con el padre se vuelve **obligatoria** y solo ofrece ese set.
-  - El alta va a `POST /Padre(k)/Navegacion` (`crearDesde` en `injectSaveEntity`, `crearDesdePadre` en `src/api/references.ts`); despues se asignan las demas relaciones.
+  - El alta va a `POST /Padre(k)/Navegacion` (`crearDesde` en `useSaveEntity`, `crearDesdePadre` en `src/api/references.ts`); despues se asignan las demas relaciones.
 - **Relaciones con personas** para quien no es administrador:
   - El dueno de un Automovil no se elige: la API lo asigna al crearlo.
   - Las que apuntan a una persona (ej. `Telefono.Persona`) se limitan a `Usuarios`, que para el solo es el mismo.
@@ -153,17 +153,17 @@ src/
 - Avisos del layout:
   - Si `debeCambiarPassword` es verdadero (cuenta inicial, alta o restablecimiento por un admin), invita a cambiar la contrasena.
   - Si una cuenta de rol Usuario no tiene persona vinculada, avisa que no va a ver datos propios.
-- Los proximos mantenimientos (`GET /mantenimientos-proximos`, fuera de OData) usan el generado `injectListProximosMantenimientos`, en `src/features/inicio/proximos-mantenimientos-card/`. La API calcula y ordena; el front solo filtra los que estan al dia. Para conservar una ruta nueva fuera de `/simaveh` hay que sumarla a `keepPath` (`openapi/transform.ts`) y al proxy de `proxy.conf.mjs`.
-- Las cuentas (`/auth/cuentas`) usan lo que genera orval (`injectListCuentas`, `injectCreateCuenta`, `injectUpdateCuenta`, `injectRestablecerPassword`, `injectDeleteCuenta`).
+- Los proximos mantenimientos (`GET /mantenimientos-proximos`, fuera de OData) usan el generado `useListProximosMantenimientos`, en `src/features/inicio/ProximosMantenimientos.vue`. La API calcula y ordena; el front solo filtra los que estan al dia y los ubica en la ruta (`ruta.ts`): el lado sale del estado de la API, la distancia es orientativa. Para conservar una ruta nueva fuera de `/simaveh` hay que sumarla a `keepPath` (`openapi/transform.ts`) y al proxy de `vite.config.ts`.
+- Las cuentas (`/auth/cuentas`) usan lo que genera orval (`useListCuentas`, `useCreateCuenta`, `useUpdateCuenta`, `useRestablecerPassword`, `useDeleteCuenta`).
   - La persona vinculada es un `Usuario` del dominio (`usuarioId`).
   - Con rol Usuario es **obligatoria**: se elige una existente o se crea una nueva en el mismo paso (`nuevoUsuario`: nombre, apellido, documento).
 
 **Las pantallas son genericas y se arman desde la metadata.** No hay una feature por entidad.
 
-- Rutas (`src/app/app.routes.ts`): `/:slug`, `/:slug/nueva`, `/:slug/:id` y `/:slug/:id/editar`. El slug es el entity set en kebab-case (`CategoriasMarca` → `/categorias-marca`). Todas se cargan en diferido (`loadComponent`).
-  - `:slug` carga `features/entities/entities.routes.ts` con `loadChildren`, protegido por el `canMatch` `entidadValida` (`data/entidad-ruta.ts`): un slug que no es una entidad o una clave invalida (`/marcas/abc`) no coincide y cae en `**` ("Pagina no encontrada"), sin pedir nada a la API.
-  - Los resolvers de `entities.routes.ts` entregan `definition` (la `EntityDefinition`) y `entityKey` (la clave tipada) como `input.required()` de las pantallas (`withComponentInputBinding`). Las pantallas no resuelven el slug ni tienen rama "no encontrada".
-  - `RecrearAlCambiarParametros` (`src/app/reuso-rutas.ts`) vuelve a crear el componente si cambian los parametros (otra entidad u otro id), como hacia el `key` de React. Si solo cambian los query params, el componente se reutiliza.
+- Rutas (`src/app/router.ts`): `/:slug`, `/:slug/nueva`, `/:slug/:id` y `/:slug/:id/editar`. El slug es el entity set en kebab-case (`CategoriasMarca` → `/categorias-marca`). Todas se cargan en diferido (`import()`).
+  - El `beforeEach` valida la URL de las rutas con `meta.entidad` (`urlDeEntidadValida`, `data/entidad-ruta.ts`): un slug que no es una entidad o una clave invalida (`/marcas/abc`) muestra "Pagina no encontrada" sin cambiar la URL ni pedir nada a la API.
+  - `propsDeEntidad` entrega `definition` (la `EntityDefinition`) y `entityKey` (la clave tipada) como props. Las pantallas no resuelven el slug ni tienen rama "no encontrada".
+  - `AppLayout` dibuja la pantalla con `:key="route.path"`: se recrea si cambia la entidad o el registro, y se reutiliza si solo cambia el query string.
 - Menu: se arma con `MENU` (registry), agrupado segun `group` de `config.ts`.
 - `src/entities/config.ts` es lo unico que se escribe a mano por entidad:
   - `singular`, `plural`, `femenino` (para "Nuevo"/"Nueva") y `group`.
@@ -175,53 +175,51 @@ src/
 - Lista:
   - Busqueda: `contains` sobre los campos de texto, o `Id eq n` si el texto es numerico.
   - Orden por columna, paginacion y `$expand` de las relaciones simples.
-  - **El estado vive en la URL** (`injectEstadoListado`): `?q=&pagina=&tam=&orden=-Campo`. Se conserva al volver del detalle y funciona con atras/adelante.
-  - `mat-paginator` cuenta las paginas desde 0 y la URL desde 1: la conversion se hace en `entity-list-page`. Sus textos (`PaginadorEs`) se proveen en `entities.routes.ts`, no en `app.config.ts`, para que el paginador no entre en el bundle inicial.
+  - **El estado vive en la URL** (`useEstadoListado`): `?q=&pagina=&tam=&orden=-Campo`. Se conserva al volver del detalle y funciona con atras/adelante.
   - El input escribe la URL directo (reemplazando la entrada del historial) y la consulta aplica el texto con debounce.
   - Cambiar busqueda, filas u orden vuelve a la pagina 1. No escribir la URL dentro de un `computed`.
-  - El estado del listado viaja al detalle en `history.state` (`[state]` del `routerLink`), para que "Volver" lo restaure.
+  - El estado del listado viaja al detalle en `history.state` (`state` del destino del `RouterLink`), para que "Volver" lo restaure.
   - La primera columna es un link al detalle (teclado, abrir en otra pestaña); el click en la fila tambien navega.
 - Detalle:
   - Campos y relaciones simples, con link al detalle de la relacionada.
-  - Una tarjeta por coleccion (`mat-list` + `mat-paginator`), con agregar y quitar segun `canAdd` y `canRemove`.
+  - Un bloque por coleccion (`RelationCollection` + `Paginador`), con agregar y quitar segun `canAdd` y `canRemove`.
 - Formulario:
   - El schema zod se arma desde los campos: `nullable` → opcional; `min`/`max`; enums.
-  - Signal Forms: `form(modelo, p => validateStandardSchema(p, schema), { submission: { action } })` con `[formRoot]` en el `<form>`: al enviar marca todos los campos y ejecuta la accion solo si son validos. Se suma `required()` en los obligatorios (el atributo `[required]` no se puede poner junto a `[formField]`). Al enviar se usa `schema.parse(...)` para obtener los valores transformados (trim, `''` → `null`).
-  - **`[formField]` va siempre sobre el `matInput`** (o el `mat-select`, `mat-slide-toggle`, ...), nunca sobre un componente que lo envuelva: asi el error, el asterisco y el borde rojo los maneja Material. Los errores se ven al salir del campo (default de Material), con `<mat-error>{{ mensajeError(campo) }}</mat-error>` (`src/shared/forms/mensaje-error.ts`).
-  - Inputs por tipo: `matInput`, `matInput` con la directiva `appNumero` (formato es-AR; no usar `type="number"`, que leeria `1.234` como 1,234), `mat-slide-toggle`, `mat-select` de enum y `matInput type="datetime-local"`.
-  - Las relaciones obligatorias usan `required()` como cualquier campo: el padre en un alta desde el padre, la persona de una cuenta de rol Usuario y las ya asignadas en una edicion (la API no tiene DELETE para vaciarlas).
+  - `useFormulario({ inicial, schema, alEnviar })` (`src/shared/forms/formulario.ts`) tiene el modelo reactivo y lo valida con zod. Cada control se enlaza entero con `v-bind="campo('nombre')"` (valor, error y aviso de salida). Los errores aparecen al salir del campo; al enviar se marcan todos, el foco va al primero con error y `alEnviar` solo corre si son validos, con los valores ya transformados (trim, `''` → `null`).
+  - Los errores por salir del campo esperan a que se suelte el boton del mouse: si aparecieran antes, el boton que se esta tocando se correria y el click se perderia.
+  - Inputs por tipo: `CampoTexto`, `CampoNumero` (formato es-AR; no usar `type="number"`, que leeria `1.234` como 1,234), `Interruptor`, `Selector` de enum y `CampoFecha` (`datetime-local` del navegador). Todos usan `Campo`, que pone la etiqueta, el asterisco, la ayuda, el error y los atributos ARIA. Un control nuevo tambien.
+  - Las relaciones obligatorias se validan en el schema, como cualquier campo: el padre en un alta desde el padre, la persona de una cuenta de rol Usuario y las ya asignadas en una edicion (la API no tiene DELETE para vaciarlas).
   - Las fechas viven en el modelo como texto local (`''` si estan vacias) y se convierten con `isoALocal` / `localAIso` (`src/lib/fechas.ts`). Se mandan en ISO con zona horaria.
   - La clave de texto solo se carga en el alta.
-  - Las relaciones simples asignables son parte del modelo del formulario (`{ campos, relaciones }`) y se eligen con `EntitySelect`, que recibe el campo (`[field]`) y lo enlaza a su autocompletado (busqueda remota, `requireSelection`; en tipos abstractos se elige primero el set).
-  - `injectSaveEntity` hace POST o PATCH y despues los `PUT $ref` de las relaciones que cambiaron. Si falla un `$ref` despues de un alta, navega a la edicion del registro creado y avisa que relacion falto.
+  - Las relaciones simples asignables son parte del modelo del formulario y se eligen con `EntitySelect` (Combobox de Reka con busqueda remota; escribir sin elegir una opcion lo deja vacio; en tipos abstractos se elige primero el set).
+  - `useSaveEntity` hace POST o PATCH y despues los `PUT $ref` de las relaciones que cambiaron. Si falla un `$ref` despues de un alta, navega a la edicion del registro creado y avisa que relacion falto.
 - Personalizar una entidad puntual:
   - Primero probar con `config.ts`.
-  - Si no alcanza, crear una pagina propia en `src/features/<entidad>/` y registrar una ruta especifica (`/marcas/...`) antes de `:slug` en `src/app/app.routes.ts` (o, si es una subpantalla generica, en `entities.routes.ts`).
+  - Si no alcanza, crear una pagina propia en `src/features/<entidad>/` y registrar su ruta (`/marcas/...`) en `src/app/router.ts`: las rutas fijas tienen prioridad sobre `:slug`.
   - Reutilizar las funciones de `features/entities/data/entity-queries.ts` o las de orval.
-- Funciones genericas (`injectEntityList`, `injectEntity`, `injectNavigationCollection`, `injectSaveEntity`, `injectDeleteEntity`, `injectCollectionReference`, en `entity-queries.ts`): reciben getters (`() => this.set()`), asi reaccionan a los inputs; usan `ENTITY_API` (funciones de orval) con query keys en el formato de orval (la URL). Asi `invalidateEntitySet` invalida tanto lo generico como lo generado.
-- Despues de una mutacion: llamar a `invalidateEntitySet` (las funciones genericas ya lo hacen, con `invalidarEscritura`: invalidan tambien los sets que la API modifica como efecto, por ejemplo `Automoviles` al guardar un servicio reparador porque sube su kilometraje, y los proximos mantenimientos) y mostrar una notificacion (`Notificaciones.show(mensaje)`, `src/core/notificaciones.ts`, sobre el snackbar de Material).
-- Errores y carga: usar `PageLoader` y `ApiErrorAlert`, no reinventarlos.
-- Encabezado de cada pantalla con `PageHeader` (titulo, migas y acciones). Textos con genero con `textoNuevo` y `concordar` (registry), no con `femenino ? 'a' : 'o'`.
-- **Organizacion** (pedido del usuario; es la recomendada por Angular 22):
-  - **Sin `NgModule`**: todo es standalone. El equivalente de un "modulo" es la carpeta de la feature y, si tiene varias rutas, su `*.routes.ts` cargado con `loadChildren` (ej. `entities.routes.ts`).
-  - Por responsabilidad, no por tipo: `core/` (servicios de toda la app), `layout/` (cascara), `shared/ui` y `shared/forms` (reutilizables sin logica de negocio), `features/<feature>/` (pantallas y sus piezas). `entities/` y `lib/` son TS puro.
-  - **Una carpeta por componente**, como la que crea `ng g c`: `nombre/nombre.ts` con `templateUrl: './nombre.html'` y `styleUrl: './nombre.css'` (kebab-case). Un componente por archivo; nada de `template`/`styles` en linea, ni en componentes chicos. Si no hay estilos propios, no se crea el `.css`. Lo que comparten dos componentes va a un `.ts` suelto en la feature (ej. `refrescar-cuentas.ts`); la logica de datos de una feature, en `data/`.
+- Composables genericos (`useEntityList`, `useEntity`, `useNavigationCollection`, `useSaveEntity`, `useDeleteEntity`, `useCollectionReference`, en `entity-queries.ts`): reciben getters (`() => props.set`), asi reaccionan a los props; usan `ENTITY_API` (funciones de orval) con query keys en el formato de orval. Asi `invalidateEntitySet` invalida tanto lo generico como lo generado.
+- Despues de una mutacion: llamar a `invalidateEntitySet` (las funciones genericas ya lo hacen, con `invalidarEscritura`: invalidan tambien los sets que la API modifica como efecto, por ejemplo `Automoviles` al guardar un servicio reparador porque sube su kilometraje, y los proximos mantenimientos) y mostrar una notificacion (`notificar(mensaje)`, `src/core/notificaciones.ts`).
+- Errores y carga: usar `IndicadorCarga` y `ErrorApi`, no reinventarlos.
+- Encabezado de cada pantalla con `Encabezado` (titulo, migas y acciones). Textos con genero con `textoNuevo` y `concordar` (registry), no con `femenino ? 'a' : 'o'`.
+- **Organizacion**:
+  - Por responsabilidad, no por tipo: `core/` (estado de toda la app), `layout/` (cascara), `shared/ui` y `shared/forms` (reutilizables sin logica de negocio), `features/<feature>/` (pantallas y sus piezas). `entities/` y `lib/` son TS puro.
+  - **Un componente por archivo `.vue`**, en PascalCase, con su logica, su plantilla y sus estilos (convencion de Vue). Lo que comparten dos componentes o se quiere probar sin montar nada va a un `.ts` suelto en la feature (ej. `refrescar-cuentas.ts`, `ruta.ts`); la logica de datos, en `data/`.
 - **Plantillas sin logica**: lo que se muestra se arma en `computed` (modelos de vista: filas, campos, links ya resueltos) y la plantilla solo lo lee. No llamar desde la plantilla a funciones que formatean o arman arrays (se ejecutan en cada deteccion de cambios), ni exponer helpers del registry como propiedades del componente.
-- Enlaces activos del menu con `routerLinkActive` (no se calcula a mano).
-- Componentes standalone con `ChangeDetectionStrategy.OnPush`, `input()`/`output()`/`model()`, `inject()` y control flow (`@if`, `@for`). Estado local con signals; nada de `NgModule` ni zone.js.
-- **Usar el comportamiento por defecto de Material antes que un control propio** (decision del usuario, 0.9.0): no envolver sus controles, ni cambiar su forma, posicion o momento de validacion para imitar otro diseno. Un control propio se justifica solo si Material no lo trae o si evita un error de datos (ej. `appNumero`).
-- UI con componentes de Angular Material. Evitar CSS propio salvo que haga falta: para el layout usar las utilidades de `src/styles.scss` (`.stack`, `.group-between`, `.group-end`, `.grid-2`, `.grid-2-md`, `.tenue`, `.texto-chico`, `.boton-peligro`, `table.tabla`). Material no trae alertas ni insignias de texto: usar `app-alert` y `app-badge`.
-- Boton con una accion en curso: `[showProgress]` de `matButton` con un `mat-progress-spinner progressIndicator` adentro. El icono de un `matButton` lleva `matButtonIcon`.
-- Diálogos con `MatDialog`; para confirmar una accion destructiva, `ConfirmarDialog` (`src/shared/ui/confirmar-dialog/`). El ancho por defecto de los dialogos (440 px) esta en `app.config.ts` (`MAT_DIALOG_DEFAULT_OPTIONS`): no repetirlo al abrirlos.
-- **Estetica** (spec 02, "Estetica"): Barlow, primario petroleo (paleta generada con `ng g @angular/material:theme-color --primary-color=#1c5d78` en `src/styles/_theme-colors.scss`) y defaults en `app.config.ts` (`mat-form-field` con contorno, `mat-card` con borde: no repetirlos). Los colores de estado son variables CSS (`--estado-rojo`, ...) con `light-dark()`. La placa de la patente es el unico elemento "de marca".
-- **Modo claro / oscuro**: `ColorScheme` (`src/core/color-scheme.ts`) pone `color-scheme` en `<html>` y el tema usa `theme-type: color-scheme`. La clave de `localStorage` sigue siendo `mantine-color-scheme-value`, para conservar la eleccion de la version anterior; `index.html` la aplica antes de arrancar.
-- **Iconos**: Tabler, importados de a uno con export default (`import IconPlus from '@tabler/icons-angular/icons/IconPlus'`) y mostrados con `<tabler-icon [icon]="IconPlus" [size]="16" />` (`TablerIconComponent`). Decorativos con `aria-hidden`; si un boton solo tiene icono, `aria-label`.
-- Prettier: comillas simples, ancho 120; las plantillas `.html` con el parser `angular`.
+- Enlaces activos del menu con las clases de `RouterLink` (no se calcula a mano).
+- Componentes con `<script setup lang="ts">`, `defineProps` / `defineEmits` con tipos, y estado local con `ref` / `computed`. Estado compartido: un modulo con `ref` y un `useX()` (como `useAuth`); no hace falta Pinia.
+- **Reka UI para lo que necesita foco o teclado** (dialogos, menus, listas, autocompletado, acordeon, tooltip): da el comportamiento y los roles ARIA, sin estilos. Lo demas es HTML nativo (los radios de `Segmentado`, `datetime-local`).
+- **CSS**: los colores, radios y tipografias son variables de `src/styles/base.css`; no escribir colores sueltos en los componentes. Ahi estan tambien las clases compartidas (`.pila`, `.fila-extremos`, `.acciones`, `.grilla-2`, `.superficie`, `.cartel`, `.control`, `.tabla`, `.flotante`, `.opcion`, `.tenue`, `.chico`, `.solo-lector`). Lo propio de un componente va en su `<style scoped>`, salvo lo que Reka dibuja al final del `<body>` (listas y menus): ahi los estilos scoped no llegan, usar las clases de `base.css`.
+- Botones con `Boton` (`variante`, `to` si navega, `cargando` mientras se guarda) y `BotonIcono` (con `etiqueta` accesible).
+- Dialogos con `Dialogo`; para confirmar una accion destructiva, `ConfirmarDialogo`.
+- **Estetica** (spec 02, "Estetica"): señaletica vial. El menu es un cartel de ruta sobre postes, los totales un cartel de distancias, y los proximos mantenimientos van sobre una ruta: ese es el elemento distintivo, lo demas es sobrio. Barlow Condensed para titulos y carteles, Barlow para el resto. Rojo, amarillo y verde solo para estados (variables `--rojo`, `--amarillo`, ...). Foco siempre visible y `prefers-reduced-motion` respetado.
+- **Modo claro / oscuro**: `src/core/color-scheme.ts` pone `color-scheme` en `<html>` y los colores usan `light-dark()`. La clave de `localStorage` sigue siendo `mantine-color-scheme-value`, para conservar la eleccion de versiones anteriores; `index.html` la aplica antes de arrancar.
+- **Iconos**: Tabler, importados de a uno (`import IconPlus from '@tabler/icons-vue/icons/IconPlus'`; el paquete entero pesa 6 MB y en desarrollo se serviria completo) y mostrados con `<IconPlus :size="18" aria-hidden="true" />`. Si un boton solo tiene icono, usar `BotonIcono`.
+- Prettier: comillas simples, ancho 120.
 
 ## Entorno local
 
 - La API corre en `https://localhost:44340`, con el certificado de desarrollo de ASP.NET (autofirmado).
-- En desarrollo `ng serve` hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` (`proxy.conf.mjs`) hacia `API_PROXY_TARGET` (de `.env`, ver `.env.example`), y `apiBaseUrl` de `src/environments/environment.ts` queda vacio.
+- En desarrollo Vite hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` (`vite.config.ts`) hacia `VITE_API_PROXY_TARGET` (de `.env`, ver `.env.example`; hasta la 0.9.0 se llamaba `API_PROXY_TARGET`), y `VITE_API_BASE_URL` queda vacia.
 - Para consultar la API directamente hace falta un token:
   ```bash
   TOKEN=$(curl -sk -X POST https://localhost:44340/auth/login -H "Content-Type: application/json" -d '{"usuario":"admin","password":"admin"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
@@ -233,11 +231,11 @@ src/
 
 Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente. En `.claude/skills/<nombre>/SKILL.md` hay solo un puntero con el mismo frontmatter, para que Claude Code los descubra.
 
-| Skill (terceros)  | Cuándo                                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `frontend-design` | Al crear o rediseñar pantallas: dirección visual, tipografía. Respetar Angular Material y evitar CSS propio (ver arriba). |
-| `find-skills`     | Para buscar e instalar skills nuevos.                                                                                     |
-| `grill-me`        | Solo a pedido del usuario: entrevista para afinar un plan o un diseño.                                                    |
+| Skill (terceros)  | Cuándo                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend-design` | Al crear o rediseñar pantallas: dirección visual, tipografía. Respetar el sistema visual de `src/styles/base.css` (ver arriba). |
+| `find-skills`     | Para buscar e instalar skills nuevos.                                                                                           |
+| `grill-me`        | Solo a pedido del usuario: entrevista para afinar un plan o un diseño.                                                          |
 
 **Skills de terceros**: se instalan con `npx skills` y quedan registrados (origen y commit) en `skills-lock.json`. El instalador crea `.claude/skills/<nombre>` como junction con ruta absoluta hacia `.agents/skills/<nombre>`. Git no las reconoce como enlaces (`core.symlinks=false`) y las trata como carpetas, así que se commitearía todo el contenido duplicado; además, la ruta absoluta se rompe en otro clon. **Después de instalar o actualizar**, reemplazar la junction por el puntero: borrarla con `cmd /c rmdir .claude\skills\<nombre>` (sin `/s`, para no tocar `.agents`) y crear `.claude/skills/<nombre>/SKILL.md` con el mismo frontmatter que el de `.agents` y el texto de puntero. Ver `grill-me` como ejemplo. No se editan a mano.
 
@@ -251,19 +249,19 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.9.0** (rediseño con Material nativo; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.10.0** (prueba conceptual en Vue; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.
-- La version del front se muestra en el header (`import { version } from '../../package.json'` en `app-layout.ts`; el build solo incluye ese campo) junto a la de la API.
+- La version del front se muestra en la barra superior (`import { version } from '../../package.json'` en `AppLayout.vue`; el build solo incluye ese campo) junto a la de la API.
 - `src/api/generated/` **se versiona en git** para que los diffs muestren los cambios de contrato. Se regenera y se commitea en el mismo commit que actualiza `openapi/simaveh.json`.
   - Los generados llevan un **encabezado fijo**, sin la version ni la descripcion de la API (`override.header` en `orval.config.ts`). Asi, un cambio de version o de descripcion de la API solo modifica `openapi/simaveh.json`, y el diff de los generados muestra unicamente cambios reales del contrato. No volver al encabezado por defecto de orval; lo mismo vale para el que escribe `scripts/gen-entity-metadata.ts`.
 - **Fin de linea**: `.gitattributes` fija LF (`* text=auto eol=lf`), igual que Prettier y orval, asi no aparecen avisos LF/CRLF ni archivos "modificados" sin cambios.
-- **Bundle**: Angular CLI no separa dependencias en chunks manuales. Las pantallas se cargan en diferido y el dialogo de cambio de contrasena con `import()`. `angular.json` tiene budgets (bundle inicial: aviso en 1 MB, error en 1,5 MB).
+- **Bundle**: las pantallas se cargan en diferido y el dialogo de cambio de contrasena con `defineAsyncComponent` (arrastra zod). Los devtools de TanStack Query solo se cargan en desarrollo.
 
 ## Pendientes conocidos
 
 La lista completa esta en [specs/pendientes.md](specs/pendientes.md). Los que mas afectan al trabajo con el codigo:
 
 - Las escrituras del CRUD generico se prueban con la suite `simaveh-e2e` (repositorio hermano; `npm test` levanta su propia base, API y front, sin tocar los de desarrollo). Guarda en 9 de las 33 entidades y en las cuentas; en las demas solo abre y cancela los formularios.
-- Tests: hay de la logica pura (Vitest via `ng test`); faltan los de componentes (`TestBed`).
+- Tests: hay de la logica pura (Vitest); faltan los de componentes (con `@vue/test-utils`, sin instalar).

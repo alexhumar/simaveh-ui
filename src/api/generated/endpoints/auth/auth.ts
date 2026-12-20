@@ -1,209 +1,198 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { HttpClient } from '@angular/common/http';
-
-import { inject } from '@angular/core';
-
-import { injectMutation, injectQuery } from '@tanstack/angular-query';
+import { useMutation, useQuery } from '@tanstack/vue-query';
 import type {
-  CreateMutationOptions,
-  CreateMutationResult,
-  CreateQueryOptions,
-  CreateQueryResult,
+  DataTag,
   MutationFunction,
+  QueryClient,
   QueryFunction,
-} from '@tanstack/angular-query';
+  QueryKey,
+  UseMutationOptions,
+  UseMutationReturnType,
+  UseQueryOptions,
+  UseQueryReturnType,
+} from '@tanstack/vue-query';
+
+import { toValue, unref } from 'vue';
+import type { MaybeRefOrGetter } from 'vue';
 
 import type { Cuenta, ErroresValidacion, RespuestaLogin, SolicitudCambioPassword, SolicitudLogin } from '../../model';
 
 import { httpClient } from '../../../http';
+import type { ErrorType, BodyType } from '../../../http';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+/**
+ * @summary Inicia sesion y devuelve un token JWT.
+ */
+export const login = (solicitudLogin: MaybeRefOrGetter<SolicitudLogin>, signal?: AbortSignal) => {
+  solicitudLogin = toValue(solicitudLogin);
 
-export const login = (
-  solicitudLogin: SolicitudLogin,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<RespuestaLogin>(
-    {
-      url: `/auth/login`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: solicitudLogin,
-      signal,
-    },
-    options,
-  );
+  return httpClient<RespuestaLogin>({
+    url: `/auth/login`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: solicitudLogin,
+    signal,
+  });
 };
 
 export const getLoginMutationKey = () => ['login'] as const;
 
-export const getLoginMutationOptions = <TError = ErroresValidacion, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<Awaited<ReturnType<typeof login>>, TError, LoginMutationVariables, TContext>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<Awaited<ReturnType<typeof login>>, TError, LoginMutationVariables, TContext> => {
+export const getLoginMutationOptions = <TError = ErrorType<ErroresValidacion>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<Awaited<ReturnType<typeof login>>, TError, LoginMutationVariables, TContext>;
+}): UseMutationOptions<Awaited<ReturnType<typeof login>>, TError, LoginMutationVariables, TContext> => {
   const mutationKey = getLoginMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof login>>, LoginMutationVariables> = (props) => {
     const { data } = props ?? {};
 
-    return login(data, http);
+    return login(data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type LoginMutationResult = NonNullable<Awaited<ReturnType<typeof login>>>;
-export type LoginMutationBody = SolicitudLogin;
-export type LoginMutationError = ErroresValidacion;
-export type LoginMutationVariables = { data: SolicitudLogin };
+export type LoginMutationBody = BodyType<SolicitudLogin>;
+export type LoginMutationError = ErrorType<ErroresValidacion>;
+export type LoginMutationVariables = { data: BodyType<SolicitudLogin> };
 
 /** @summary Inicia sesion y devuelve un token JWT. */
-export const injectLogin = <TError = ErroresValidacion, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<Awaited<ReturnType<typeof login>>, TError, LoginMutationVariables, TContext>;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<Awaited<ReturnType<typeof login>>, TError, LoginMutationVariables, TContext> => {
-  const http = inject(HttpClient);
-  const loginMutationOptions = getLoginMutationOptions(http, options);
-
-  return injectMutation(() => loginMutationOptions);
+export const useLogin = <TError = ErrorType<ErroresValidacion>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof login>>, TError, LoginMutationVariables, TContext>;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof login>>, TError, LoginMutationVariables, TContext> => {
+  return useMutation(getLoginMutationOptions(options), queryClient);
 };
-export const me = (options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
-  return httpClient<Cuenta>({ url: `/auth/me`, method: 'GET', signal }, options);
+/**
+ * @summary Cuenta de la sesion actual.
+ */
+export const me = (signal?: AbortSignal) => {
+  return httpClient<Cuenta>({ url: `/auth/me`, method: 'GET', signal });
 };
 
 export const getMeQueryKey = () => {
-  return [`/auth/me`] as const;
+  const queryKey = ['auth', 'me'] as const;
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof me>>, ErrorType<void>>;
 };
 
-export const getMeQueryOptions = <TData = Awaited<ReturnType<typeof me>>, TError = void>(
-  http: HttpClient,
-  options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+export const getMeQueryOptions = <TData = Awaited<ReturnType<typeof me>>, TError = ErrorType<void>>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>>;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getMeQueryKey();
+  const queryKey = getMeQueryKey();
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof me>>> = ({ signal }) => me(http, signal);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof me>>> = ({ signal }) => me(signal);
 
-  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>;
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
+  };
 };
 
 export type MeQueryResult = NonNullable<Awaited<ReturnType<typeof me>>>;
-export type MeQueryError = void;
+export type MeQueryError = ErrorType<void>;
 
 /** @summary Cuenta de la sesion actual. */
-export function injectMe<TData = Awaited<ReturnType<typeof me>>, TError = void>(
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+export function useMe<TData = Awaited<ReturnType<typeof me>>, TError = ErrorType<void>>(
+  options?: { query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>> },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError> } {
+  const queryOptions = getMeQueryOptions(options);
 
-  const query = injectQuery(() => {
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getMeQueryOptions(http, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>;
 
   return query;
 }
 
+/**
+ * @summary Cambia la contrasena de la cuenta actual y devuelve un token nuevo (el anterior deja de valer).
+ */
 export const cambiarPassword = (
-  solicitudCambioPassword: SolicitudCambioPassword,
-  options?: SecondParameter<typeof httpClient>,
+  solicitudCambioPassword: MaybeRefOrGetter<SolicitudCambioPassword>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<RespuestaLogin>(
-    {
-      url: `/auth/cambiar-password`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: solicitudCambioPassword,
-      signal,
-    },
-    options,
-  );
+  solicitudCambioPassword = toValue(solicitudCambioPassword);
+
+  return httpClient<RespuestaLogin>({
+    url: `/auth/cambiar-password`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: solicitudCambioPassword,
+    signal,
+  });
 };
 
 export const getCambiarPasswordMutationKey = () => ['cambiarPassword'] as const;
 
-export const getCambiarPasswordMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof cambiarPassword>>,
-      TError,
-      CambiarPasswordMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getCambiarPasswordMutationOptions = <
+  TError = ErrorType<ErroresValidacion | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof cambiarPassword>>,
+    TError,
+    CambiarPasswordMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof cambiarPassword>>,
   TError,
   CambiarPasswordMutationVariables,
   TContext
 > => {
   const mutationKey = getCambiarPasswordMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<Awaited<ReturnType<typeof cambiarPassword>>, CambiarPasswordMutationVariables> = (
     props,
   ) => {
     const { data } = props ?? {};
 
-    return cambiarPassword(data, http);
+    return cambiarPassword(data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type CambiarPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof cambiarPassword>>>;
-export type CambiarPasswordMutationBody = SolicitudCambioPassword;
-export type CambiarPasswordMutationError = ErroresValidacion | void;
-export type CambiarPasswordMutationVariables = { data: SolicitudCambioPassword };
+export type CambiarPasswordMutationBody = BodyType<SolicitudCambioPassword>;
+export type CambiarPasswordMutationError = ErrorType<ErroresValidacion | void>;
+export type CambiarPasswordMutationVariables = { data: BodyType<SolicitudCambioPassword> };
 
 /** @summary Cambia la contrasena de la cuenta actual y devuelve un token nuevo (el anterior deja de valer). */
-export const injectCambiarPassword = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof cambiarPassword>>,
-    TError,
-    CambiarPasswordMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useCambiarPassword = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof cambiarPassword>>,
+      TError,
+      CambiarPasswordMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof cambiarPassword>>,
   TError,
   CambiarPasswordMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const cambiarPasswordMutationOptions = getCambiarPasswordMutationOptions(http, options);
-
-  return injectMutation(() => cambiarPasswordMutationOptions);
+  return useMutation(getCambiarPasswordMutationOptions(options), queryClient);
 };

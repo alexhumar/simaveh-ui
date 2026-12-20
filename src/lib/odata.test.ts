@@ -1,11 +1,9 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { QueryClient } from '@tanstack/vue-query';
 import { describe, expect, it } from 'vitest';
-import { containsFilter, getApiErrorMessages, odataString } from './odata';
+import { HttpError } from '../api/http';
+import { containsFilter, getApiErrorMessages, invalidateEntitySet, odataString } from './odata';
 
-/** HttpErrorResponse con la respuesta dada, como lo rechaza el HttpClient. */
-function errorHttp(status: number, error: unknown = null, statusText = '') {
-  return new HttpErrorResponse({ status, error, statusText, url: '/simaveh/Marcas' });
-}
+const errorHttp = (status: number, body: unknown = null, mensaje = '') => new HttpError(status, body, mensaje);
 
 describe('literales y filtros', () => {
   it('escapa comillas simples', () => {
@@ -37,10 +35,8 @@ describe('getApiErrorMessages', () => {
     expect(getApiErrorMessages(errorHttp(404))).toEqual(['El registro no existe.']);
   });
 
-  it('otro error HTTP usa el mensaje del HttpClient', () => {
-    expect(getApiErrorMessages(errorHttp(502, null, 'Bad Gateway'))).toEqual([
-      'Http failure response for /simaveh/Marcas: 502 Bad Gateway',
-    ]);
+  it('otro error HTTP usa su mensaje', () => {
+    expect(getApiErrorMessages(errorHttp(502, null, 'La API respondió 502'))).toEqual(['La API respondió 502']);
   });
 
   it('sin respuesta de la API', () => {
@@ -50,5 +46,25 @@ describe('getApiErrorMessages', () => {
   it('errores que no son HTTP', () => {
     expect(getApiErrorMessages(new Error('Algo'))).toEqual(['Algo']);
     expect(getApiErrorMessages('raro')).toEqual(['Error inesperado.']);
+  });
+});
+
+describe('invalidateEntitySet', () => {
+  it('invalida lista, detalle y navegaciones del set, y nada mas', async () => {
+    const queryClient = new QueryClient();
+    const propias = [
+      ['simaveh', 'Marcas', { $top: 25 }],
+      ['simaveh', 'Marcas(', 1, ')'],
+      ['simaveh', 'Marcas(', 1, ')', 'Categorias', { $top: 10 }],
+    ];
+    const ajenas = [
+      ['simaveh', 'MarcasOtras'],
+      ['simaveh', "Monedas('", 'ARS', "')"],
+      ['auth', 'cuentas'],
+    ];
+    for (const key of [...propias, ...ajenas]) queryClient.setQueryData(key, {});
+    await invalidateEntitySet(queryClient, 'Marcas');
+    expect(propias.map((k) => queryClient.getQueryState(k)?.isInvalidated)).toEqual([true, true, true]);
+    expect(ajenas.map((k) => queryClient.getQueryState(k)?.isInvalidated)).toEqual([false, false, false]);
   });
 });

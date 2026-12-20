@@ -1,19 +1,21 @@
 /**
  * Generado por orval a partir de openapi/simaveh.json. No editar a mano.
  */
-import { HttpClient } from '@angular/common/http';
-
-import { inject } from '@angular/core';
-
-import { injectMutation, injectQuery } from '@tanstack/angular-query';
+import { useMutation, useQuery } from '@tanstack/vue-query';
 import type {
-  CreateMutationOptions,
-  CreateMutationResult,
-  CreateQueryOptions,
-  CreateQueryResult,
+  DataTag,
   MutationFunction,
+  QueryClient,
   QueryFunction,
-} from '@tanstack/angular-query';
+  QueryKey,
+  UseMutationOptions,
+  UseMutationReturnType,
+  UseQueryOptions,
+  UseQueryReturnType,
+} from '@tanstack/vue-query';
+
+import { computed, toValue, unref } from 'vue';
+import type { MaybeRefOrGetter } from 'vue';
 
 import type {
   ErrorResponse,
@@ -30,201 +32,137 @@ import type {
 } from '../../model';
 
 import { httpClient } from '../../../http';
+import type { ErrorType, BodyType } from '../../../http';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-type AngularHttpParamValue = string | number | boolean | Array<string | number | boolean>;
-type AngularHttpParamValueWithNullable = AngularHttpParamValue | null;
-
-function filterParams(
-  params: object,
-  requiredNullableKeys?: ReadonlySet<string>,
-  preserveRequiredNullables?: false,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValue>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: true,
-  passthroughKeys?: undefined,
-): Record<string, AngularHttpParamValueWithNullable>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> | undefined,
-  preserveRequiredNullables: boolean | undefined,
-  passthroughKeys: ReadonlySet<string>,
-): Record<string, unknown>;
-function filterParams(
-  params: object,
-  requiredNullableKeys: ReadonlySet<string> = new Set(),
-  preserveRequiredNullables = false,
-  passthroughKeys: ReadonlySet<string> = new Set(),
-): Record<string, unknown> {
-  const filteredParams: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
-    if (passthroughKeys.has(key)) {
-      if (value !== undefined) {
-        filteredParams[key] = value;
-      }
-      continue;
-    }
-    if (Array.isArray(value)) {
-      const filtered = value
-        .filter(
-          (item) =>
-            item != null &&
-            (typeof item === 'string' ||
-              typeof item === 'number' ||
-              typeof item === 'boolean' ||
-              (item instanceof Date && !Number.isNaN(item.getTime()))),
-        )
-        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<string | number | boolean>;
-      if (filtered.length) {
-        filteredParams[key] = filtered;
-      }
-    } else if (value === null && requiredNullableKeys.has(key)) {
-      // With a paramsSerializer (preserveRequiredNullables) the literal null
-      // is passed through for it to consume; without one, emit an empty
-      // string so the required key still reaches the wire as `?key=`
-      // instead of being silently dropped. See #3712.
-      filteredParams[key] = preserveRequiredNullables ? null : '';
-    } else if (value instanceof Date && !Number.isNaN(value.getTime())) {
-      // useDates produces Date query params; serialize to ISO so they reach
-      // the wire instead of being dropped by the primitive check below. See #3856.
-      filteredParams[key] = value.toISOString();
-    } else if (
-      value != null &&
-      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
-    ) {
-      filteredParams[key] = value;
-    }
-  }
-  return filteredParams;
-}
+/**
+ * @summary Get entities from PeriodicidadesMantenimiento
+ */
 export const listPeriodicidadMantenimiento = (
-  params?: ListPeriodicidadMantenimientoParams,
-  options?: SecondParameter<typeof httpClient>,
+  params?: MaybeRefOrGetter<ListPeriodicidadMantenimientoParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<PeriodicidadMantenimientoCollectionResponseResponse>(
-    {
-      url: `/simaveh/PeriodicidadesMantenimiento`,
-      method: 'GET',
-      params: filterParams(params ?? {}, new Set<string>([])),
-      signal,
-    },
-    options,
-  );
+  params = toValue(params);
+
+  return httpClient<PeriodicidadMantenimientoCollectionResponseResponse>({
+    url: `/simaveh/PeriodicidadesMantenimiento`,
+    method: 'GET',
+    params,
+    signal,
+  });
 };
 
-export const getListPeriodicidadMantenimientoQueryKey = (params?: ListPeriodicidadMantenimientoParams) => {
-  return [`/simaveh/PeriodicidadesMantenimiento`, ...(params ? [params] : [])] as const;
+export const getListPeriodicidadMantenimientoQueryKey = (
+  params?: MaybeRefOrGetter<ListPeriodicidadMantenimientoParams>,
+) => {
+  const queryKey = ['simaveh', 'PeriodicidadesMantenimiento', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getListPeriodicidadMantenimientoQueryOptions = <
   TData = Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  params?: ListPeriodicidadMantenimientoParams,
+  params?: MaybeRefOrGetter<ListPeriodicidadMantenimientoParams>,
   options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>, TError, TData>>;
   },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListPeriodicidadMantenimientoQueryKey(params);
+  const queryKey = getListPeriodicidadMantenimientoQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>> = ({ signal }) =>
-    listPeriodicidadMantenimiento(params, http, signal);
+    listPeriodicidadMantenimiento(params, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as CreateQueryOptions<
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
     TError,
     TData
-  >;
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>, TError> };
 };
 
 export type ListPeriodicidadMantenimientoQueryResult = NonNullable<
   Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>
 >;
-export type ListPeriodicidadMantenimientoQueryError = void | ErrorResponse;
+export type ListPeriodicidadMantenimientoQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entities from PeriodicidadesMantenimiento */
-export function injectListPeriodicidadMantenimiento<
+export function useListPeriodicidadMantenimiento<
   TData = Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  params?: ListPeriodicidadMantenimientoParams | (() => ListPeriodicidadMantenimientoParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+  params?: MaybeRefOrGetter<ListPeriodicidadMantenimientoParams>,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>, TError, TData>>;
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>, TError>;
+} {
+  const queryOptions = getListPeriodicidadMantenimientoQueryOptions(params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getListPeriodicidadMantenimientoQueryOptions(http, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
+    TError
+  >;
 
   return query;
 }
 
+/**
+ * @summary Add new entity to PeriodicidadesMantenimiento
+ */
 export const createPeriodicidadMantenimiento = (
-  periodicidadMantenimiento: PeriodicidadMantenimiento,
-  options?: SecondParameter<typeof httpClient>,
+  periodicidadMantenimiento: MaybeRefOrGetter<PeriodicidadMantenimiento>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<PeriodicidadMantenimiento>(
-    {
-      url: `/simaveh/PeriodicidadesMantenimiento`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: periodicidadMantenimiento,
-      signal,
-    },
-    options,
-  );
+  periodicidadMantenimiento = toValue(periodicidadMantenimiento);
+
+  return httpClient<PeriodicidadMantenimiento>({
+    url: `/simaveh/PeriodicidadesMantenimiento`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: periodicidadMantenimiento,
+    signal,
+  });
 };
 
 export const getCreatePeriodicidadMantenimientoMutationKey = () => ['createPeriodicidadMantenimiento'] as const;
 
 export const getCreatePeriodicidadMantenimientoMutationOptions = <
-  TError = ErroresValidacion | void | ErrorResponse,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
->(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof createPeriodicidadMantenimiento>>,
-      TError,
-      CreatePeriodicidadMantenimientoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPeriodicidadMantenimiento>>,
+    TError,
+    CreatePeriodicidadMantenimientoMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof createPeriodicidadMantenimiento>>,
   TError,
   CreatePeriodicidadMantenimientoMutationVariables,
   TContext
 > => {
   const mutationKey = getCreatePeriodicidadMantenimientoMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof createPeriodicidadMantenimiento>>,
@@ -232,7 +170,7 @@ export const getCreatePeriodicidadMantenimientoMutationOptions = <
   > = (props) => {
     const { data } = props ?? {};
 
-    return createPeriodicidadMantenimiento(data, http);
+    return createPeriodicidadMantenimiento(data);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -241,165 +179,171 @@ export const getCreatePeriodicidadMantenimientoMutationOptions = <
 export type CreatePeriodicidadMantenimientoMutationResult = NonNullable<
   Awaited<ReturnType<typeof createPeriodicidadMantenimiento>>
 >;
-export type CreatePeriodicidadMantenimientoMutationBody = PeriodicidadMantenimiento;
-export type CreatePeriodicidadMantenimientoMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreatePeriodicidadMantenimientoMutationVariables = { data: PeriodicidadMantenimiento };
+export type CreatePeriodicidadMantenimientoMutationBody = BodyType<PeriodicidadMantenimiento>;
+export type CreatePeriodicidadMantenimientoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type CreatePeriodicidadMantenimientoMutationVariables = { data: BodyType<PeriodicidadMantenimiento> };
 
 /** @summary Add new entity to PeriodicidadesMantenimiento */
-export const injectCreatePeriodicidadMantenimiento = <
-  TError = ErroresValidacion | void | ErrorResponse,
+export const useCreatePeriodicidadMantenimiento = <
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
->(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof createPeriodicidadMantenimiento>>,
-    TError,
-    CreatePeriodicidadMantenimientoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createPeriodicidadMantenimiento>>,
+      TError,
+      CreatePeriodicidadMantenimientoMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof createPeriodicidadMantenimiento>>,
   TError,
   CreatePeriodicidadMantenimientoMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const createPeriodicidadMantenimientoMutationOptions = getCreatePeriodicidadMantenimientoMutationOptions(
-    http,
-    options,
-  );
-
-  return injectMutation(() => createPeriodicidadMantenimientoMutationOptions);
+  return useMutation(getCreatePeriodicidadMantenimientoMutationOptions(options), queryClient);
 };
+/**
+ * @summary Get entity from PeriodicidadesMantenimiento by key
+ */
 export const getPeriodicidadMantenimiento = (
-  id: number,
-  params?: GetPeriodicidadMantenimientoParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetPeriodicidadMantenimientoParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<PeriodicidadMantenimiento>(
-    {
-      url: `/simaveh/PeriodicidadesMantenimiento(${id})`,
-      method: 'GET',
-      params: filterParams(params ?? {}, new Set<string>([])),
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<PeriodicidadMantenimiento>({
+    url: `/simaveh/PeriodicidadesMantenimiento(${id})`,
+    method: 'GET',
+    params,
+    signal,
+  });
 };
 
-export const getGetPeriodicidadMantenimientoQueryKey = (id: number, params?: GetPeriodicidadMantenimientoParams) => {
-  return [`/simaveh/PeriodicidadesMantenimiento(${id})`, ...(params ? [params] : [])] as const;
+export const getGetPeriodicidadMantenimientoQueryKey = (
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetPeriodicidadMantenimientoParams>,
+) => {
+  const queryKey = ['simaveh', 'PeriodicidadesMantenimiento(', id, ')', ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getGetPeriodicidadMantenimientoQueryOptions = <
   TData = Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  params?: GetPeriodicidadMantenimientoParams,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetPeriodicidadMantenimientoParams>,
   options?: {
-    query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>, TError, TData>>;
-    request?: SecondParameter<typeof httpClient>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>, TError, TData>>;
   },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetPeriodicidadMantenimientoQueryKey(id, params);
+  const queryKey = getGetPeriodicidadMantenimientoQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>> = ({ signal }) =>
-    getPeriodicidadMantenimiento(id, params, http, signal);
+    getPeriodicidadMantenimiento(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>, TError>;
+  };
 };
 
 export type GetPeriodicidadMantenimientoQueryResult = NonNullable<
   Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>
 >;
-export type GetPeriodicidadMantenimientoQueryError = void | ErrorResponse;
+export type GetPeriodicidadMantenimientoQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get entity from PeriodicidadesMantenimiento by key */
-export function injectGetPeriodicidadMantenimiento<
+export function useGetPeriodicidadMantenimiento<
   TData = Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  id: number | (() => number),
-  params?: GetPeriodicidadMantenimientoParams | (() => GetPeriodicidadMantenimientoParams | undefined),
-  options?:
-    | {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<CreateQueryOptions<Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>, TError, TData>>;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<GetPeriodicidadMantenimientoParams>,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>, TError, TData>>;
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>, TError>;
+} {
+  const queryOptions = getGetPeriodicidadMantenimientoQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getGetPeriodicidadMantenimientoQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>,
+    TError
+  >;
 
   return query;
 }
 
+/**
+ * @summary Reemplaza un/a PeriodicidadMantenimiento existente (todas sus propiedades).
+ */
 export const replacePeriodicidadMantenimiento = (
-  id: number,
-  periodicidadMantenimiento: PeriodicidadMantenimiento,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  periodicidadMantenimiento: MaybeRefOrGetter<PeriodicidadMantenimiento>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/PeriodicidadesMantenimiento(${id})`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: periodicidadMantenimiento,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  periodicidadMantenimiento = toValue(periodicidadMantenimiento);
+
+  return httpClient<void>({
+    url: `/simaveh/PeriodicidadesMantenimiento(${id})`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: periodicidadMantenimiento,
+    signal,
+  });
 };
 
 export const getReplacePeriodicidadMantenimientoMutationKey = () => ['replacePeriodicidadMantenimiento'] as const;
 
 export const getReplacePeriodicidadMantenimientoMutationOptions = <
-  TError = ErroresValidacion | void,
+  TError = ErrorType<ErroresValidacion | void>,
   TContext = unknown,
->(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof replacePeriodicidadMantenimiento>>,
-      TError,
-      ReplacePeriodicidadMantenimientoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof replacePeriodicidadMantenimiento>>,
+    TError,
+    ReplacePeriodicidadMantenimientoMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof replacePeriodicidadMantenimiento>>,
   TError,
   ReplacePeriodicidadMantenimientoMutationVariables,
   TContext
 > => {
   const mutationKey = getReplacePeriodicidadMantenimientoMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof replacePeriodicidadMantenimiento>>,
@@ -407,7 +351,7 @@ export const getReplacePeriodicidadMantenimientoMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return replacePeriodicidadMantenimiento(id, data, http);
+    return replacePeriodicidadMantenimiento(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -416,69 +360,65 @@ export const getReplacePeriodicidadMantenimientoMutationOptions = <
 export type ReplacePeriodicidadMantenimientoMutationResult = NonNullable<
   Awaited<ReturnType<typeof replacePeriodicidadMantenimiento>>
 >;
-export type ReplacePeriodicidadMantenimientoMutationBody = PeriodicidadMantenimiento;
-export type ReplacePeriodicidadMantenimientoMutationError = ErroresValidacion | void;
-export type ReplacePeriodicidadMantenimientoMutationVariables = { id: number; data: PeriodicidadMantenimiento };
+export type ReplacePeriodicidadMantenimientoMutationBody = BodyType<PeriodicidadMantenimiento>;
+export type ReplacePeriodicidadMantenimientoMutationError = ErrorType<ErroresValidacion | void>;
+export type ReplacePeriodicidadMantenimientoMutationVariables = {
+  id: number;
+  data: BodyType<PeriodicidadMantenimiento>;
+};
 
 /** @summary Reemplaza un/a PeriodicidadMantenimiento existente (todas sus propiedades). */
-export const injectReplacePeriodicidadMantenimiento = <
-  TError = ErroresValidacion | void,
-  TContext = unknown,
->(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof replacePeriodicidadMantenimiento>>,
-    TError,
-    ReplacePeriodicidadMantenimientoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useReplacePeriodicidadMantenimiento = <TError = ErrorType<ErroresValidacion | void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof replacePeriodicidadMantenimiento>>,
+      TError,
+      ReplacePeriodicidadMantenimientoMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof replacePeriodicidadMantenimiento>>,
   TError,
   ReplacePeriodicidadMantenimientoMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const replacePeriodicidadMantenimientoMutationOptions = getReplacePeriodicidadMantenimientoMutationOptions(
-    http,
-    options,
-  );
-
-  return injectMutation(() => replacePeriodicidadMantenimientoMutationOptions);
+  return useMutation(getReplacePeriodicidadMantenimientoMutationOptions(options), queryClient);
 };
-export const deletePeriodicidadMantenimiento = (
-  id: number,
-  options?: SecondParameter<typeof httpClient>,
-  signal?: AbortSignal,
-) => {
-  return httpClient<void>({ url: `/simaveh/PeriodicidadesMantenimiento(${id})`, method: 'DELETE', signal }, options);
+/**
+ * @summary Delete entity from PeriodicidadesMantenimiento
+ */
+export const deletePeriodicidadMantenimiento = (id: MaybeRefOrGetter<number>, signal?: AbortSignal) => {
+  id = toValue(id);
+
+  return httpClient<void>({ url: `/simaveh/PeriodicidadesMantenimiento(${id})`, method: 'DELETE', signal });
 };
 
 export const getDeletePeriodicidadMantenimientoMutationKey = () => ['deletePeriodicidadMantenimiento'] as const;
 
-export const getDeletePeriodicidadMantenimientoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>,
-      TError,
-      DeletePeriodicidadMantenimientoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getDeletePeriodicidadMantenimientoMutationOptions = <
+  TError = ErrorType<void | ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>,
+    TError,
+    DeletePeriodicidadMantenimientoMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>,
   TError,
   DeletePeriodicidadMantenimientoMutationVariables,
   TContext
 > => {
   const mutationKey = getDeletePeriodicidadMantenimientoMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>,
@@ -486,7 +426,7 @@ export const getDeletePeriodicidadMantenimientoMutationOptions = <TError = void 
   > = (props) => {
     const { id } = props ?? {};
 
-    return deletePeriodicidadMantenimiento(id, http);
+    return deletePeriodicidadMantenimiento(id);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -496,78 +436,72 @@ export type DeletePeriodicidadMantenimientoMutationResult = NonNullable<
   Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>
 >;
 
-export type DeletePeriodicidadMantenimientoMutationError = void | ErrorResponse;
+export type DeletePeriodicidadMantenimientoMutationError = ErrorType<void | ErrorResponse>;
 export type DeletePeriodicidadMantenimientoMutationVariables = { id: number };
 
 /** @summary Delete entity from PeriodicidadesMantenimiento */
-export const injectDeletePeriodicidadMantenimiento = <TError = void | ErrorResponse, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>,
-    TError,
-    DeletePeriodicidadMantenimientoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const useDeletePeriodicidadMantenimiento = <TError = ErrorType<void | ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>,
+      TError,
+      DeletePeriodicidadMantenimientoMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>,
   TError,
   DeletePeriodicidadMantenimientoMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const deletePeriodicidadMantenimientoMutationOptions = getDeletePeriodicidadMantenimientoMutationOptions(
-    http,
-    options,
-  );
-
-  return injectMutation(() => deletePeriodicidadMantenimientoMutationOptions);
+  return useMutation(getDeletePeriodicidadMantenimientoMutationOptions(options), queryClient);
 };
+/**
+ * @summary Update entity in PeriodicidadesMantenimiento
+ */
 export const updatePeriodicidadMantenimiento = (
-  id: number,
-  periodicidadMantenimiento: PeriodicidadMantenimiento,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  periodicidadMantenimiento: MaybeRefOrGetter<PeriodicidadMantenimiento>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/PeriodicidadesMantenimiento(${id})`,
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      data: periodicidadMantenimiento,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  periodicidadMantenimiento = toValue(periodicidadMantenimiento);
+
+  return httpClient<void>({
+    url: `/simaveh/PeriodicidadesMantenimiento(${id})`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: periodicidadMantenimiento,
+    signal,
+  });
 };
 
 export const getUpdatePeriodicidadMantenimientoMutationKey = () => ['updatePeriodicidadMantenimiento'] as const;
 
 export const getUpdatePeriodicidadMantenimientoMutationOptions = <
-  TError = ErroresValidacion | void | ErrorResponse,
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
->(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof updatePeriodicidadMantenimiento>>,
-      TError,
-      UpdatePeriodicidadMantenimientoMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePeriodicidadMantenimiento>>,
+    TError,
+    UpdatePeriodicidadMantenimientoMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof updatePeriodicidadMantenimiento>>,
   TError,
   UpdatePeriodicidadMantenimientoMutationVariables,
   TContext
 > => {
   const mutationKey = getUpdatePeriodicidadMantenimientoMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof updatePeriodicidadMantenimiento>>,
@@ -575,7 +509,7 @@ export const getUpdatePeriodicidadMantenimientoMutationOptions = <
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return updatePeriodicidadMantenimiento(id, data, http);
+    return updatePeriodicidadMantenimiento(id, data);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -584,269 +518,295 @@ export const getUpdatePeriodicidadMantenimientoMutationOptions = <
 export type UpdatePeriodicidadMantenimientoMutationResult = NonNullable<
   Awaited<ReturnType<typeof updatePeriodicidadMantenimiento>>
 >;
-export type UpdatePeriodicidadMantenimientoMutationBody = PeriodicidadMantenimiento;
-export type UpdatePeriodicidadMantenimientoMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdatePeriodicidadMantenimientoMutationVariables = { id: number; data: PeriodicidadMantenimiento };
+export type UpdatePeriodicidadMantenimientoMutationBody = BodyType<PeriodicidadMantenimiento>;
+export type UpdatePeriodicidadMantenimientoMutationError = ErrorType<ErroresValidacion | void | ErrorResponse>;
+export type UpdatePeriodicidadMantenimientoMutationVariables = {
+  id: number;
+  data: BodyType<PeriodicidadMantenimiento>;
+};
 
 /** @summary Update entity in PeriodicidadesMantenimiento */
-export const injectUpdatePeriodicidadMantenimiento = <
-  TError = ErroresValidacion | void | ErrorResponse,
+export const useUpdatePeriodicidadMantenimiento = <
+  TError = ErrorType<ErroresValidacion | void | ErrorResponse>,
   TContext = unknown,
->(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof updatePeriodicidadMantenimiento>>,
-    TError,
-    UpdatePeriodicidadMantenimientoMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updatePeriodicidadMantenimiento>>,
+      TError,
+      UpdatePeriodicidadMantenimientoMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof updatePeriodicidadMantenimiento>>,
   TError,
   UpdatePeriodicidadMantenimientoMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const updatePeriodicidadMantenimientoMutationOptions = getUpdatePeriodicidadMantenimientoMutationOptions(
-    http,
-    options,
-  );
-
-  return injectMutation(() => updatePeriodicidadMantenimientoMutationOptions);
+  return useMutation(getUpdatePeriodicidadMantenimientoMutationOptions(options), queryClient);
 };
+/**
+ * @summary Get ModeloVehiculo from PeriodicidadesMantenimiento
+ */
 export const periodicidadesMantenimientoGetModeloVehiculo = (
-  id: number,
-  params?: PeriodicidadesMantenimientoGetModeloVehiculoParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PeriodicidadesMantenimientoGetModeloVehiculoParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<ModeloVehiculo>(
-    {
-      url: `/simaveh/PeriodicidadesMantenimiento(${id})/ModeloVehiculo`,
-      method: 'GET',
-      params: filterParams(params ?? {}, new Set<string>([])),
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<ModeloVehiculo>({
+    url: `/simaveh/PeriodicidadesMantenimiento(${id})/ModeloVehiculo`,
+    method: 'GET',
+    params,
+    signal,
+  });
 };
 
 export const getPeriodicidadesMantenimientoGetModeloVehiculoQueryKey = (
-  id: number,
-  params?: PeriodicidadesMantenimientoGetModeloVehiculoParams,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PeriodicidadesMantenimientoGetModeloVehiculoParams>,
 ) => {
-  return [`/simaveh/PeriodicidadesMantenimiento(${id})/ModeloVehiculo`, ...(params ? [params] : [])] as const;
+  const queryKey = [
+    'simaveh',
+    'PeriodicidadesMantenimiento(',
+    id,
+    ')',
+    'ModeloVehiculo',
+    ...(params ? [params] : []),
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getPeriodicidadesMantenimientoGetModeloVehiculoQueryOptions = <
   TData = Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  params?: PeriodicidadesMantenimientoGetModeloVehiculoParams,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PeriodicidadesMantenimientoGetModeloVehiculoParams>,
   options?: {
     query?: Partial<
-      CreateQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>, TError, TData>
+      UseQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>, TError, TData>
     >;
-    request?: SecondParameter<typeof httpClient>;
   },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getPeriodicidadesMantenimientoGetModeloVehiculoQueryKey(id, params);
+  const queryKey = getPeriodicidadesMantenimientoGetModeloVehiculoQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>> = ({
     signal,
-  }) => periodicidadesMantenimientoGetModeloVehiculo(id, params, http, signal);
+  }) => periodicidadesMantenimientoGetModeloVehiculo(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>, TError>;
+  };
 };
 
 export type PeriodicidadesMantenimientoGetModeloVehiculoQueryResult = NonNullable<
   Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>
 >;
-export type PeriodicidadesMantenimientoGetModeloVehiculoQueryError = void | ErrorResponse;
+export type PeriodicidadesMantenimientoGetModeloVehiculoQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get ModeloVehiculo from PeriodicidadesMantenimiento */
-export function injectPeriodicidadesMantenimientoGetModeloVehiculo<
+export function usePeriodicidadesMantenimientoGetModeloVehiculo<
   TData = Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  id: number | (() => number),
-  params?:
-    | PeriodicidadesMantenimientoGetModeloVehiculoParams
-    | (() => PeriodicidadesMantenimientoGetModeloVehiculoParams | undefined),
-  options?:
-    | {
-        query?: Partial<
-          CreateQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>, TError, TData>
-        >;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<
-          CreateQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>, TError, TData>
-        >;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PeriodicidadesMantenimientoGetModeloVehiculoParams>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>, TError>;
+} {
+  const queryOptions = getPeriodicidadesMantenimientoGetModeloVehiculoQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getPeriodicidadesMantenimientoGetModeloVehiculoQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<
+      Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>,
+      TError,
+      TData
+    >,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>,
+    TError
+  >;
 
   return query;
 }
 
+/**
+ * @summary Get Repuesto from PeriodicidadesMantenimiento
+ */
 export const periodicidadesMantenimientoGetRepuesto = (
-  id: number,
-  params?: PeriodicidadesMantenimientoGetRepuestoParams,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PeriodicidadesMantenimientoGetRepuestoParams>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<Repuesto>(
-    {
-      url: `/simaveh/PeriodicidadesMantenimiento(${id})/Repuesto`,
-      method: 'GET',
-      params: filterParams(params ?? {}, new Set<string>([])),
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  params = toValue(params);
+
+  return httpClient<Repuesto>({
+    url: `/simaveh/PeriodicidadesMantenimiento(${id})/Repuesto`,
+    method: 'GET',
+    params,
+    signal,
+  });
 };
 
 export const getPeriodicidadesMantenimientoGetRepuestoQueryKey = (
-  id: number,
-  params?: PeriodicidadesMantenimientoGetRepuestoParams,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PeriodicidadesMantenimientoGetRepuestoParams>,
 ) => {
-  return [`/simaveh/PeriodicidadesMantenimiento(${id})/Repuesto`, ...(params ? [params] : [])] as const;
+  const queryKey = [
+    'simaveh',
+    'PeriodicidadesMantenimiento(',
+    id,
+    ')',
+    'Repuesto',
+    ...(params ? [params] : []),
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>,
+    ErrorType<void | ErrorResponse>
+  >;
 };
 
 export const getPeriodicidadesMantenimientoGetRepuestoQueryOptions = <
   TData = Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  http: HttpClient,
-  id: number,
-  params?: PeriodicidadesMantenimientoGetRepuestoParams,
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PeriodicidadesMantenimientoGetRepuestoParams>,
   options?: {
-    query?: Partial<
-      CreateQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof httpClient>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>, TError, TData>>;
   },
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getPeriodicidadesMantenimientoGetRepuestoQueryKey(id, params);
+  const queryKey = getPeriodicidadesMantenimientoGetRepuestoQueryKey(id, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>> = ({ signal }) =>
-    periodicidadesMantenimientoGetRepuesto(id, params, http, signal);
+    periodicidadesMantenimientoGetRepuesto(id, params, signal);
 
-  return { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions } as CreateQueryOptions<
-    Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>,
-    TError,
-    TData
-  >;
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(id) !== null && toValue(id) !== undefined),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>, TError>;
+  };
 };
 
 export type PeriodicidadesMantenimientoGetRepuestoQueryResult = NonNullable<
   Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>
 >;
-export type PeriodicidadesMantenimientoGetRepuestoQueryError = void | ErrorResponse;
+export type PeriodicidadesMantenimientoGetRepuestoQueryError = ErrorType<void | ErrorResponse>;
 
 /** @summary Get Repuesto from PeriodicidadesMantenimiento */
-export function injectPeriodicidadesMantenimientoGetRepuesto<
+export function usePeriodicidadesMantenimientoGetRepuesto<
   TData = Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>,
-  TError = void | ErrorResponse,
+  TError = ErrorType<void | ErrorResponse>,
 >(
-  id: number | (() => number),
-  params?:
-    PeriodicidadesMantenimientoGetRepuestoParams | (() => PeriodicidadesMantenimientoGetRepuestoParams | undefined),
-  options?:
-    | {
-        query?: Partial<
-          CreateQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>, TError, TData>
-        >;
-        request?: SecondParameter<typeof httpClient>;
-      }
-    | (() => {
-        query?: Partial<
-          CreateQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>, TError, TData>
-        >;
-        request?: SecondParameter<typeof httpClient>;
-      }),
-): CreateQueryResult<TData, TError> {
-  const http = inject(HttpClient);
+  id: MaybeRefOrGetter<number>,
+  params?: MaybeRefOrGetter<PeriodicidadesMantenimientoGetRepuestoParams>,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>, TError, TData>>;
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>, TError>;
+} {
+  const queryOptions = getPeriodicidadesMantenimientoGetRepuestoQueryOptions(id, params, options);
 
-  const query = injectQuery(() => {
-    // Resolve params if getter function (for signal reactivity)
-    const _id = typeof id === 'function' ? id() : id;
-    const _params = typeof params === 'function' ? params() : params;
-    // Resolve options if getter function (for signal reactivity)
-    const _options = typeof options === 'function' ? options() : options;
-    return getPeriodicidadesMantenimientoGetRepuestoQueryOptions(http, _id, _params, _options);
-  }) as CreateQueryResult<TData, TError>;
+  const query = useQuery(
+    queryOptions as UseQueryOptions<Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>, TError, TData>,
+    queryClient,
+  ) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>, TError>;
+  };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>,
+    TError
+  >;
 
   return query;
 }
 
+/**
+ * @summary Cambia la entidad relacionada de una navegacion simple de PeriodicidadMantenimiento.
+ */
 export const periodicidadesMantenimientoUpdateRef = (
-  id: number,
-  navigationProperty: 'ModeloVehiculo' | 'Repuesto',
-  referenceUpdate: ReferenceUpdate,
-  options?: SecondParameter<typeof httpClient>,
+  id: MaybeRefOrGetter<number>,
+  navigationProperty: MaybeRefOrGetter<'ModeloVehiculo' | 'Repuesto'>,
+  referenceUpdate: MaybeRefOrGetter<ReferenceUpdate>,
   signal?: AbortSignal,
 ) => {
-  return httpClient<void>(
-    {
-      url: `/simaveh/PeriodicidadesMantenimiento(${id})/${navigationProperty}/$ref`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: referenceUpdate,
-      signal,
-    },
-    options,
-  );
+  id = toValue(id);
+  navigationProperty = toValue(navigationProperty);
+  referenceUpdate = toValue(referenceUpdate);
+
+  return httpClient<void>({
+    url: `/simaveh/PeriodicidadesMantenimiento(${id})/${navigationProperty}/$ref`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: referenceUpdate,
+    signal,
+  });
 };
 
 export const getPeriodicidadesMantenimientoUpdateRefMutationKey = () =>
   ['periodicidadesMantenimientoUpdateRef'] as const;
 
-export const getPeriodicidadesMantenimientoUpdateRefMutationOptions = <TError = void, TContext = unknown>(
-  http: HttpClient,
-  options?: {
-    mutation?: CreateMutationOptions<
-      Awaited<ReturnType<typeof periodicidadesMantenimientoUpdateRef>>,
-      TError,
-      PeriodicidadesMantenimientoUpdateRefMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-): CreateMutationOptions<
+export const getPeriodicidadesMantenimientoUpdateRefMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof periodicidadesMantenimientoUpdateRef>>,
+    TError,
+    PeriodicidadesMantenimientoUpdateRefMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
   Awaited<ReturnType<typeof periodicidadesMantenimientoUpdateRef>>,
   TError,
   PeriodicidadesMantenimientoUpdateRefMutationVariables,
   TContext
 > => {
   const mutationKey = getPeriodicidadesMantenimientoUpdateRefMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
+  const { mutation: mutationOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
       : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+    : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof periodicidadesMantenimientoUpdateRef>>,
@@ -854,7 +814,7 @@ export const getPeriodicidadesMantenimientoUpdateRefMutationOptions = <TError = 
   > = (props) => {
     const { id, navigationProperty, data } = props ?? {};
 
-    return periodicidadesMantenimientoUpdateRef(id, navigationProperty, data, http);
+    return periodicidadesMantenimientoUpdateRef(id, navigationProperty, data);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -863,34 +823,30 @@ export const getPeriodicidadesMantenimientoUpdateRefMutationOptions = <TError = 
 export type PeriodicidadesMantenimientoUpdateRefMutationResult = NonNullable<
   Awaited<ReturnType<typeof periodicidadesMantenimientoUpdateRef>>
 >;
-export type PeriodicidadesMantenimientoUpdateRefMutationBody = ReferenceUpdate;
-export type PeriodicidadesMantenimientoUpdateRefMutationError = void;
+export type PeriodicidadesMantenimientoUpdateRefMutationBody = BodyType<ReferenceUpdate>;
+export type PeriodicidadesMantenimientoUpdateRefMutationError = ErrorType<void>;
 export type PeriodicidadesMantenimientoUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'ModeloVehiculo' | 'Repuesto';
-  data: ReferenceUpdate;
+  data: BodyType<ReferenceUpdate>;
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de PeriodicidadMantenimiento. */
-export const injectPeriodicidadesMantenimientoUpdateRef = <TError = void, TContext = unknown>(options?: {
-  mutation?: CreateMutationOptions<
-    Awaited<ReturnType<typeof periodicidadesMantenimientoUpdateRef>>,
-    TError,
-    PeriodicidadesMantenimientoUpdateRefMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): CreateMutationResult<
+export const usePeriodicidadesMantenimientoUpdateRef = <TError = ErrorType<void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof periodicidadesMantenimientoUpdateRef>>,
+      TError,
+      PeriodicidadesMantenimientoUpdateRefMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
   Awaited<ReturnType<typeof periodicidadesMantenimientoUpdateRef>>,
   TError,
   PeriodicidadesMantenimientoUpdateRefMutationVariables,
   TContext
 > => {
-  const http = inject(HttpClient);
-  const periodicidadesMantenimientoUpdateRefMutationOptions = getPeriodicidadesMantenimientoUpdateRefMutationOptions(
-    http,
-    options,
-  );
-
-  return injectMutation(() => periodicidadesMantenimientoUpdateRefMutationOptions);
+  return useMutation(getPeriodicidadesMantenimientoUpdateRefMutationOptions(options), queryClient);
 };

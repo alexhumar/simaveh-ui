@@ -10,11 +10,11 @@ API (/openapi.json) ──api:sync──► openapi/simaveh.json ──transform
                                                      └──gen-entity-metadata──► entities.ts, entity-api.ts
 ```
 
-| Paso                  | Comando             | Qué hace                                                                                                                                                                     |
-| --------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Descargar el contrato | `npm run api:sync`  | Baja `/openapi.json` de la API (por defecto `https://localhost:44340/openapi.json`, configurable con `OPENAPI_URL`) a `openapi/simaveh.json`. Requiere la API levantada.     |
-| Generar el cliente    | `npm run api:gen`   | Corre automáticamente antes de `dev` y `build`. Genera las funciones y los `inject*` de TanStack Query para Angular de cada entidad (orval), y la metadata de las entidades. |
-| Verificar             | `npm run typecheck` | Si el contrato cambió de forma incompatible, TypeScript marca lo que hay que adaptar.                                                                                        |
+| Paso                  | Comando             | Qué hace                                                                                                                                                                 |
+| --------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Descargar el contrato | `npm run api:sync`  | Baja `/openapi.json` de la API (por defecto `https://localhost:44340/openapi.json`, configurable con `OPENAPI_URL`) a `openapi/simaveh.json`. Requiere la API levantada. |
+| Generar el cliente    | `npm run api:gen`   | Corre automáticamente antes de `dev` y `build`. Genera las funciones y los `use*` de TanStack Query para Vue de cada entidad (orval), y la metadata de las entidades.    |
+| Verificar             | `npm run typecheck` | Si el contrato cambió de forma incompatible, TypeScript marca lo que hay que adaptar.                                                                                    |
 
 `openapi/simaveh.json` es la **fuente de verdad** del front: el cliente se genera desde ahí, no desde la API en vivo. Así el build no depende de que la API esté levantada, y los cambios de contrato quedan en el historial de git.
 
@@ -27,7 +27,7 @@ Antes de generar, el contrato se ajusta, sin modificar el archivo:
 - Las claves de texto se entrecomillan en la URL: `Monedas('{Id}')`.
 - Las relaciones opcionales quedan tipadas como `Moneda | null`.
 - Se declaran `@odata.count` y `@odata.nextLink` en las respuestas de colecciones.
-- Se conservan las rutas de `/auth` (sesión y cuentas) y `/mantenimientos-proximos` (avisos del inicio, `injectListProximosMantenimientos`). Una ruta nueva fuera de `/simaveh` hay que agregarla en `keepPath` (`openapi/transform.ts`); si no, el transform la descarta.
+- Se conservan las rutas de `/auth` (sesión y cuentas) y `/mantenimientos-proximos` (avisos del inicio, `useListProximosMantenimientos`). Una ruta nueva fuera de `/simaveh` hay que agregarla en `keepPath` (`openapi/transform.ts`); si no, el transform la descarta.
 
 ## Metadata de entidades
 
@@ -43,7 +43,7 @@ Además del cliente, se genera la metadata con la que se arman las pantallas gen
 
 ## Reglas
 
-- El cliente usa el `HttpClient` de Angular (orval con `client: 'angular-query'` y `httpClient: 'angular'`). Todos los pedidos pasan por el mismo interceptor, que agrega el token de la sesión.
+- El cliente usa `fetch` (orval con `client: 'vue-query'`). Todos los pedidos pasan por la misma función (`httpClient`), que agrega el token de la sesión y, si la API lo rechaza, la cierra.
 
 - **No se edita `src/api/generated/`**: se borra y se regenera.
 - Los archivos generados se **versionan en git**, en el mismo commit que actualiza el contrato, para que el diff muestre qué cambió.
@@ -52,6 +52,6 @@ Además del cliente, se genera la metadata con la que se arman las pantallas gen
 
 ## Conexión con la API
 
-- **Desarrollo**: el servidor de desarrollo de Angular (`ng serve`, `http://localhost:5173`) hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` hacia la API (`API_PROXY_TARGET` en `.env`, por defecto `https://localhost:44340`; ver `proxy.conf.mjs`). Así se evitan los problemas de CORS y del certificado autofirmado.
-- **Producción**: `apiBaseUrl` en `src/environments/environment.production.ts` indica la URL de la API (vacía: mismo origen que el front). **Sin definir**: dónde y cómo se publica el front, y la configuración de CORS de la API ([pendientes](pendientes.md)).
+- **Desarrollo**: el servidor de desarrollo de Vite (`http://localhost:5173`) hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` hacia la API (`VITE_API_PROXY_TARGET` en `.env`, por defecto `https://localhost:44340`; ver `vite.config.ts`). Así se evitan los problemas de CORS y del certificado autofirmado.
+- **Producción**: `VITE_API_BASE_URL`, al hacer el build, indica la URL de la API (vacía: mismo origen que el front). **Sin definir**: dónde y cómo se publica el front, y la configuración de CORS de la API ([pendientes](pendientes.md)).
 - Las relaciones (`$ref`) necesitan la URL absoluta de la entidad relacionada. Se arma con la raíz del servicio que informa la propia API, no con la del proxy.
