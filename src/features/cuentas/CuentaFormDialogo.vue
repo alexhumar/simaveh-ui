@@ -29,7 +29,7 @@ import {
 import { refrescarCuentas } from './refrescar-cuentas';
 
 /** Alta (sin `cuenta`) o edición de una cuenta. La persona vinculada es un Usuario del dominio. */
-const props = defineProps<{ cuenta?: Cuenta }>();
+const { cuenta } = defineProps<{ cuenta?: Cuenta }>();
 const emit = defineEmits<{ cerrar: [] }>();
 
 const OPCIONES_ROL = ROLES.map((r) => ({ value: r, label: r }));
@@ -38,7 +38,6 @@ const MODOS = [
   { value: 'nueva' as const, label: 'Crear persona nueva' },
 ];
 
-const { cuenta } = props;
 const esAlta = !cuenta;
 const usuarioId = cuenta?.usuarioId ?? undefined;
 

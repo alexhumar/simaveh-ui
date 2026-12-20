@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENTITIES } from '../../../entities/registry';
-import { columnasDe, consultaListado } from './columnas-listado';
+import { columnasDe, consultaListado, encabezadosDe } from './columnas-listado';
 
 const orden = { field: 'Nombre', desc: false };
 
@@ -40,5 +40,18 @@ describe('consultaListado', () => {
     const consulta = consultaListado(grupos, columnasDe(grupos), { pagina: 1, tam: 25, orden, busqueda: '' });
     expect(consulta.$expand).toEqual(['Marca']);
     expect(consulta.$skip).toBe(0);
+  });
+});
+
+describe('encabezadosDe', () => {
+  it('marca el orden solo en las columnas ordenables', () => {
+    const encabezados = encabezadosDe(columnasDe(ENTITIES.GruposModelo), { field: 'Nombre', desc: true });
+    const ariaSort = (name: string) => encabezados.find((e) => e.name === name)?.ariaSort;
+    expect(ariaSort('Nombre')).toBe('descending');
+    expect(ariaSort('Id')).toBe('none');
+    expect(ariaSort('Marca')).toBeUndefined();
+    expect(encabezadosDe(columnasDe(ENTITIES.Marcas), orden).find((e) => e.name === 'Nombre')?.ariaSort).toBe(
+      'ascending',
+    );
   });
 });

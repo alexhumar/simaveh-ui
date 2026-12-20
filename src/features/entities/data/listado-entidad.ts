@@ -1,9 +1,9 @@
 import { refDebounced } from '@vueuse/core';
 import { computed, watch } from 'vue';
 import { entityPath, keyOf, type EntityDefinition } from '../../../entities/registry';
-import { columnasDe, consultaListado } from './columnas-listado';
+import { columnasDe, consultaListado, encabezadosDe } from './columnas-listado';
 import { useEntityList } from './entity-queries';
-import { paginaFueraDeRango, useEstadoListado } from './estado-listado';
+import { estadoDesdeListado, paginaFueraDeRango, useEstadoListado } from './estado-listado';
 
 /**
  * Datos del listado de un entity set: el estado de la URL (`useEstadoListado`), la busqueda aplicada con debounce,
@@ -12,13 +12,14 @@ import { paginaFueraDeRango, useEstadoListado } from './estado-listado';
  */
 export function useListadoEntidad(definition: () => EntityDefinition) {
   const estadoListado = useEstadoListado(definition);
-  const { estado, setPagina } = estadoListado;
+  const { estado, search, setPagina } = estadoListado;
   const busquedaAplicada = refDebounced(
     computed(() => estado.value.busqueda),
     300,
   );
 
   const columnas = computed(() => columnasDe(definition()));
+  const encabezados = computed(() => encabezadosDe(columnas.value, estado.value.orden));
   const tam = computed(() => Number(estado.value.tam));
 
   const { data, error, isPending, isFetching } = useEntityList(
@@ -32,13 +33,17 @@ export function useListadoEntidad(definition: () => EntityDefinition) {
       }),
   );
 
-  /** Filas ya formateadas: el link al detalle y el texto de cada celda. */
-  const filas = computed(() =>
-    (data.value?.value ?? []).map((entity) => ({
-      ruta: entityPath(definition().set, keyOf(definition(), entity)),
-      celdas: columnas.value.map((c) => c.render(entity)),
-    })),
-  );
+  /**
+   * Filas ya formateadas: el destino del detalle y el texto de cada celda. El detalle recibe el estado del listado
+   * (`history.state`), para que "Volver" lo restaure.
+   */
+  const filas = computed(() => {
+    const state = estadoDesdeListado(search.value);
+    return (data.value?.value ?? []).map((entity) => ({
+      destino: { path: entityPath(definition().set, keyOf(definition(), entity)), state },
+      celdas: columnas.value.map((c) => ({ columna: c.name, texto: c.render(entity) })),
+    }));
+  });
   const total = computed(() => data.value?.['@odata.count'] ?? 0);
 
   watch(
@@ -47,5 +52,5 @@ export function useListadoEntidad(definition: () => EntityDefinition) {
     { immediate: true },
   );
 
-  return { ...estadoListado, columnas, tam, filas, total, error, isPending, isFetching };
+  return { ...estadoListado, columnas, encabezados, tam, filas, total, error, isPending, isFetching };
 }

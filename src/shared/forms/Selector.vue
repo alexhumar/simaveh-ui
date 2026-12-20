@@ -5,8 +5,8 @@ import Campo from './Campo.vue';
 import Desplegable from './Desplegable.vue';
 
 /** Lista desplegable de un formulario. Si se puede vaciar (`opcional`), con un boton para quitar la seleccion. */
+const modelo = defineModel<string | null>({ required: true });
 defineProps<{
-  modelValue: string | null;
   opciones: { value: string; label: string }[];
   etiqueta: string;
   opcional?: boolean;
@@ -14,24 +14,14 @@ defineProps<{
   ayuda?: string;
   error?: string;
 }>();
-const emit = defineEmits<{ 'update:modelValue': [valor: string | null]; salir: [] }>();
+const emit = defineEmits<{ salir: [] }>();
 </script>
 
 <template>
   <Campo v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :ayuda="ayuda" :error="error">
     <div class="selector">
-      <Desplegable
-        v-bind="atributos"
-        :model-value="modelValue"
-        :opciones="opciones"
-        @update:model-value="(v) => emit('update:modelValue', v)"
-        @salir="emit('salir')"
-      />
-      <BotonIcono
-        v-if="opcional && modelValue !== null"
-        etiqueta="Quitar selección"
-        @click="emit('update:modelValue', null)"
-      >
+      <Desplegable v-bind="atributos" v-model="modelo" :opciones="opciones" @salir="emit('salir')" />
+      <BotonIcono v-if="opcional && modelo !== null" etiqueta="Quitar selección" @click="modelo = null">
         <IconX :size="18" aria-hidden="true" />
       </BotonIcono>
     </div>

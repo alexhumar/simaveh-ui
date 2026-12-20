@@ -3,15 +3,15 @@ import Campo from './Campo.vue';
 
 /** Texto de una linea. Los atributos extra (autocomplete, autofocus, ...) van al <input>. */
 defineOptions({ inheritAttrs: false });
+const modelo = defineModel<string>({ required: true });
 defineProps<{
-  modelValue: string;
   etiqueta: string;
   type?: 'text' | 'email';
   requerido?: boolean;
   ayuda?: string;
   error?: string;
 }>();
-const emit = defineEmits<{ 'update:modelValue': [valor: string]; salir: [] }>();
+const emit = defineEmits<{ salir: [] }>();
 </script>
 
 <template>
@@ -20,8 +20,7 @@ const emit = defineEmits<{ 'update:modelValue': [valor: string]; salir: [] }>();
       v-bind="{ ...$attrs, ...atributos }"
       class="control"
       :type="type ?? 'text'"
-      :value="modelValue"
-      @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+      v-model="modelo"
       @blur="emit('salir')"
     />
   </Campo>

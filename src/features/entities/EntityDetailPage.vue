@@ -48,6 +48,10 @@ const confirmando = ref(false);
 /** Volver (y despues de eliminar): al listado como se dejo, si se vino desde ahi (viaja en el historial). */
 const listado = rutaListado(props.definition.set, history.state);
 const titulo = computed(() => displayEntity(data.value, props.definition.type));
+const migas = computed(() => [{ label: props.definition.plural, to: listado }]);
+const puedeModificar = computed(() => permisos.value.puedeModificar(props.definition.set));
+const puedeBorrar = computed(() => permisos.value.puedeBorrar(props.definition.set));
+const rutaEditar = computed(() => `${entityPath(props.definition.set, props.entityKey)}/editar`);
 const nombre = computed(() => props.definition.singular.toLowerCase());
 
 /** Campos y relaciones simples, ya formateados; las relaciones asignadas llevan link a su detalle. */
@@ -83,7 +87,7 @@ function alEliminar() {
   <!-- Al eliminar, la consulta se vuelve a pedir y da 404: no se muestra mientras este el dialogo. -->
   <ErrorApi v-else-if="error && !confirmando" :error="error" :titulo="`No se pudo cargar ${nombre}`" />
   <div v-else class="pila">
-    <Encabezado :migas="[{ label: definition.plural, to: listado }]">
+    <Encabezado :migas="migas">
       <Patente v-if="definition.tituloComo === 'patente'" :valor="titulo" grande />
       <template v-else>{{ titulo }}</template>
       <template #acciones>
@@ -91,11 +95,11 @@ function alEliminar() {
           <IconArrowLeft :size="18" aria-hidden="true" />
           Volver
         </Boton>
-        <Boton v-if="permisos.puedeModificar(definition.set)" :to="`${entityPath(definition.set, entityKey)}/editar`">
+        <Boton v-if="puedeModificar" :to="rutaEditar">
           <IconPencil :size="18" aria-hidden="true" />
           Editar
         </Boton>
-        <Boton v-if="permisos.puedeBorrar(definition.set)" variante="peligro-suave" @click="confirmando = true">
+        <Boton v-if="puedeBorrar" variante="peligro-suave" @click="confirmando = true">
           <IconTrash :size="18" aria-hidden="true" />
           Eliminar
         </Boton>

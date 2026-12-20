@@ -11,28 +11,27 @@ import Campo from './Campo.vue';
  * Fecha y hora con el control del navegador. El valor es texto local (`aaaa-mm-ddTHH:mm`), '' si esta vacio o
  * FECHA_INCOMPLETA: el navegador informa una fecha a medio cargar como vacia, y sin esto se guardaria sin aviso.
  */
-const props = defineProps<{
-  modelValue: string;
+const modelo = defineModel<string>({ required: true });
+defineProps<{
   etiqueta: string;
   requerido?: boolean;
   ayuda?: string;
   error?: string;
 }>();
-const emit = defineEmits<{ 'update:modelValue': [valor: string]; salir: [] }>();
+const emit = defineEmits<{ salir: [] }>();
 
 // El valor se escribe a mano: con `:value`, Vue borraria una fecha a medio cargar.
 const input = useTemplateRef('input');
 function mostrar() {
-  const { modelValue } = props;
-  if (input.value && modelValue !== FECHA_INCOMPLETA && input.value.value !== modelValue)
-    input.value.value = modelValue;
+  if (input.value && modelo.value !== FECHA_INCOMPLETA && input.value.value !== modelo.value)
+    input.value.value = modelo.value;
 }
 onMounted(mostrar);
-watch(() => props.modelValue, mostrar);
+watch(modelo, mostrar);
 
 function leer() {
   const { value, validity } = input.value!;
-  emit('update:modelValue', validity.badInput ? FECHA_INCOMPLETA : value);
+  modelo.value = validity.badInput ? FECHA_INCOMPLETA : value;
 }
 function salir() {
   leer();

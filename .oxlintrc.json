@@ -9,6 +9,13 @@
         "argsIgnorePattern": "^_",
         "varsIgnorePattern": "^_"
       }
-    ]
+    ],
+    "vue/define-props-declaration": ["error", "type-based"],
+    "vue/define-emits-declaration": ["error", "type-literal"],
+    "vue/no-import-compiler-macros": "error",
+    "vue/no-required-prop-with-default": "error",
+    "vue/prop-name-casing": "error",
+    "vue/require-typed-ref": "error",
+    "vue/next-tick-style": ["error", "promise"]
   }
 }

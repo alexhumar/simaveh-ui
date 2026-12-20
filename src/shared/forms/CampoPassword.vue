@@ -6,15 +6,15 @@ import BotonIcono from '../ui/BotonIcono.vue';
 import Campo from './Campo.vue';
 
 /** Contraseña, con un boton para verla. */
+const modelo = defineModel<string>({ required: true });
 defineProps<{
-  modelValue: string;
   etiqueta: string;
   autocomplete: 'current-password' | 'new-password';
   requerido?: boolean;
   ayuda?: string;
   error?: string;
 }>();
-const emit = defineEmits<{ 'update:modelValue': [valor: string]; salir: [] }>();
+const emit = defineEmits<{ salir: [] }>();
 const visible = ref(false);
 </script>
 
@@ -26,8 +26,7 @@ const visible = ref(false);
         class="control"
         :type="visible ? 'text' : 'password'"
         :autocomplete="autocomplete"
-        :value="modelValue"
-        @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+        v-model="modelo"
         @blur="emit('salir')"
       />
       <BotonIcono :etiqueta="visible ? 'Ocultar contraseña' : 'Mostrar contraseña'" @click="visible = !visible">

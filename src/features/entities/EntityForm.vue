@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { z } from 'zod';
 import { useAuth } from '../../core/auth/auth';
 import { displayEntity, entityPath, textoNuevo, type EntityDefinition } from '../../entities/registry';
@@ -21,12 +22,16 @@ import { nombresFallidos, useGuardarEntidad } from './data/guardar-entidad';
 
 /**
  * Formulario de una entidad. Se monta con la entidad ya cargada (en edicion) y arma campos, reglas y relaciones una
- * sola vez. Las relaciones simples se guardan aparte, con `$ref`, pero se editan en el mismo modelo.
+ * sola vez (la pantalla lo vuelve a crear si cambia el registro). Las relaciones simples se guardan aparte, con
+ * `$ref`, pero se editan en el mismo modelo.
  */
-const props = defineProps<{ definition: EntityDefinition; entityKey?: EntityKey; entity?: EntityRecord }>();
+const { definition, entityKey, entity } = defineProps<{
+  definition: EntityDefinition;
+  entityKey?: EntityKey;
+  entity?: EntityRecord;
+}>();
 
 const { permisos } = useAuth();
-const { definition, entityKey } = props;
 const esEdicion = entityKey !== undefined;
 
 /**
@@ -36,7 +41,7 @@ const esEdicion = entityKey !== undefined;
 const alta = esEdicion ? undefined : permisos.value.altaDesdePadre(definition.set);
 
 const fields = camposEditables(definition, esEdicion);
-const relaciones = relacionesConValores(definition, permisos.value.esAdmin, alta, props.entity);
+const relaciones = relacionesConValores(definition, permisos.value.esAdmin, alta, entity);
 const controles = controlesDe(definition, fields);
 
 const { guardar, guardando, errorRelaciones, errorApi } = useGuardarEntidad({
@@ -50,7 +55,7 @@ const { guardar, guardando, errorRelaciones, errorApi } = useGuardarEntidad({
 type Valores = Record<string, unknown>;
 const { campo, enviar } = useFormulario<Valores, Valores>({
   inicial: {
-    ...Object.fromEntries(fields.map((f) => [f.name, valorInicial(f, props.entity)])),
+    ...Object.fromEntries(fields.map((f) => [f.name, valorInicial(f, entity)])),
     ...Object.fromEntries(relaciones.map((r) => [r.nombre, r.inicial])),
   },
   schema: z.object({
@@ -59,12 +64,14 @@ const { campo, enviar } = useFormulario<Valores, Valores>({
   }),
   alEnviar: guardar,
 });
+/** Relaciones que no se pudieron asignar despues de guardar. */
+const faltantes = computed(() => errorRelaciones.value && nombresFallidos(errorRelaciones.value));
 const campoRelacion = (nombre: string) => campo(nombre) as CampoEnlazado<EntityRef | null>;
 
 const detalle = (key: EntityKey) => entityPath(definition.set, key);
 const titulo = esEdicion ? `Editar ${definition.singular.toLowerCase()}` : textoNuevo(definition);
 const migas: Miga[] = [{ label: definition.plural, to: entityPath(definition.set) }];
-if (esEdicion) migas.push({ label: displayEntity(props.entity, definition.type), to: detalle(entityKey) });
+if (esEdicion) migas.push({ label: displayEntity(entity, definition.type), to: detalle(entityKey) });
 const cancelar = esEdicion ? detalle(entityKey) : entityPath(definition.set);
 </script>
 
@@ -95,9 +102,8 @@ const cancelar = esEdicion ? detalle(entityKey) : entityPath(definition.set);
         </div>
       </template>
 
-      <Aviso v-if="errorRelaciones" color="amarillo" titulo="Relaciones sin asignar">
-        Los datos se guardaron, pero no se pudo asignar: {{ nombresFallidos(errorRelaciones) }}. Revisá y volvé a
-        guardar.
+      <Aviso v-if="faltantes" color="amarillo" titulo="Relaciones sin asignar">
+        Los datos se guardaron, pero no se pudo asignar: {{ faltantes }}. Revisá y volvé a guardar.
       </Aviso>
       <ErrorApi v-if="errorApi" :error="errorApi" titulo="No se pudo guardar" />
 

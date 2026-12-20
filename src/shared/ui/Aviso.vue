@@ -1,12 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { coloresDe, type ColorEstado } from './estados';
 
 /** Aviso con titulo opcional, sobre el fondo suave del color del estado. */
-withDefaults(defineProps<{ color?: ColorEstado; titulo?: string }>(), { color: 'rojo', titulo: undefined });
+const props = withDefaults(defineProps<{ color?: ColorEstado; titulo?: string }>(), {
+  color: 'rojo',
+  titulo: undefined,
+});
+const estilo = computed(() => coloresDe(props.color));
 </script>
 
 <template>
-  <div role="alert" class="aviso" :style="coloresDe(color)">
+  <div role="alert" class="aviso" :style="estilo">
     <div v-if="titulo" class="titulo">{{ titulo }}</div>
     <div><slot /></div>
   </div>

@@ -31,7 +31,7 @@ let elegida: AccionMenu | undefined;
 function alCerrar() {
   const accion = elegida?.accion;
   elegida = undefined;
-  if (accion) void nextTick(accion);
+  if (accion) void nextTick().then(accion);
 }
 </script>
 

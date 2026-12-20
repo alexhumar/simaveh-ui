@@ -1,18 +1,13 @@
 <script setup lang="ts">
 /** Si / no. Es un checkbox nativo con rol `switch`. */
-defineProps<{ modelValue: boolean; etiqueta: string; error?: string }>();
-const emit = defineEmits<{ 'update:modelValue': [valor: boolean]; salir: [] }>();
+const modelo = defineModel<boolean>({ required: true });
+defineProps<{ etiqueta: string; error?: string }>();
+const emit = defineEmits<{ salir: [] }>();
 </script>
 
 <template>
   <label class="interruptor">
-    <input
-      type="checkbox"
-      role="switch"
-      :checked="modelValue"
-      @change="emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
-      @blur="emit('salir')"
-    />
+    <input type="checkbox" role="switch" v-model="modelo" @blur="emit('salir')" />
     {{ etiqueta }}
   </label>
 </template>

@@ -15,18 +15,15 @@ import { computed } from 'vue';
 
 /** Lista desplegable de opciones fijas, sin etiqueta ni mensajes: para un formulario, usar `Selector`. */
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ modelValue: string | null; opciones: { value: string; label: string }[] }>();
-const emit = defineEmits<{ 'update:modelValue': [valor: string | null]; salir: [] }>();
+const modelo = defineModel<string | null>({ required: true });
+const props = defineProps<{ opciones: { value: string; label: string }[] }>();
+const emit = defineEmits<{ salir: [] }>();
 
-const elegida = computed(() => props.opciones.find((o) => o.value === props.modelValue)?.label);
+const elegida = computed(() => props.opciones.find((o) => o.value === modelo.value)?.label);
 </script>
 
 <template>
-  <SelectRoot
-    :model-value="modelValue"
-    @update:model-value="(v) => emit('update:modelValue', v as string | null)"
-    @update:open="(abierto) => !abierto && emit('salir')"
-  >
+  <SelectRoot v-model="modelo" @update:open="(abierto) => !abierto && emit('salir')">
     <SelectTrigger v-bind="$attrs" class="control desplegable">
       <span class="valor">{{ elegida }}</span>
       <IconChevronDown :size="18" aria-hidden="true" />

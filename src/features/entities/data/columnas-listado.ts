@@ -61,3 +61,14 @@ export function consultaListado(
     $expand: expand.length ? expand.map((n) => n.name) : undefined,
   };
 }
+
+/** Encabezado de una columna, con su `aria-sort`: sin valor si no se ordena por ella, `none` si no es la del orden. */
+export interface Encabezado extends Columna {
+  ariaSort: 'ascending' | 'descending' | 'none' | undefined;
+}
+
+export const encabezadosDe = (columnas: Columna[], orden: OrdenListado): Encabezado[] =>
+  columnas.map((c) => ({
+    ...c,
+    ariaSort: !c.sortable ? undefined : orden.field !== c.name ? 'none' : orden.desc ? 'descending' : 'ascending',
+  }));

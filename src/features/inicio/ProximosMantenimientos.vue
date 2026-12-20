@@ -31,6 +31,8 @@ const filas = computed(() =>
   avisos.value.map((a) => ({
     ...a,
     vencido: esVencido(a.estado),
+    rutaRepuesto: entityPath('Repuestos', a.repuestoId),
+    rutaVehiculo: entityPath('Automoviles', a.vehiculoId),
     kilometros: a.kilometrosRestantes != null ? textoKilometros(a.kilometrosRestantes) : null,
     dias: a.diasRestantes != null ? textoDias(a.diasRestantes) : null,
     // parseISO: una fecha sin hora se toma en la zona local (new Date la tomaria en UTC y mostraria el dia anterior).
@@ -90,7 +92,7 @@ function textoDias(restantes: number) {
                 <Insignia :color="f.vencido ? 'rojo' : 'amarillo'">{{ f.vencido ? 'Vencido' : 'Próximo' }}</Insignia>
               </td>
               <td>
-                <RouterLink :to="entityPath('Repuestos', f.repuestoId)">
+                <RouterLink :to="f.rutaRepuesto">
                   {{ f.targetMantenimiento ?? f.repuesto }}
                 </RouterLink>
                 <div class="detalle">
@@ -104,11 +106,7 @@ function textoDias(restantes: number) {
                 </div>
               </td>
               <td>
-                <RouterLink
-                  :to="entityPath('Automoviles', f.vehiculoId)"
-                  class="vehiculo"
-                  :aria-label="`Automóvil ${f.vehiculo}`"
-                >
+                <RouterLink :to="f.rutaVehiculo" class="vehiculo" :aria-label="`Automóvil ${f.vehiculo}`">
                   <Patente :valor="f.vehiculo" />
                 </RouterLink>
               </td>

@@ -12,8 +12,7 @@ import Encabezado from '../../shared/ui/Encabezado.vue';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
 import IndicadorCarga from '../../shared/ui/IndicadorCarga.vue';
 import Paginador from '../../shared/ui/Paginador.vue';
-import type { Columna } from './data/columnas-listado';
-import { TAMANIOS_PAGINA, estadoDesdeListado } from './data/estado-listado';
+import { TAMANIOS_PAGINA } from './data/estado-listado';
 import { useListadoEntidad } from './data/listado-entidad';
 
 /**
@@ -26,12 +25,12 @@ const router = useRouter();
 const { permisos } = useAuth();
 const {
   estado,
-  search,
   setBusqueda,
   setPagina,
   setTam,
   alternarOrden,
   columnas,
+  encabezados,
   tam,
   filas,
   total,
@@ -45,15 +44,6 @@ const puedeBuscar = computed(() => hayCamposDeTexto.value || props.definition.ke
 const puedeCrear = computed(() => permisos.value.puedeCrear(props.definition.set));
 const rutaNueva = computed(() => `${entityPath(props.definition.set)}/nueva`);
 const nuevo = computed(() => textoNuevo(props.definition));
-
-/** El detalle recibe el estado del listado, para que "Volver" lo restaure. */
-const alDetalle = (path: string) => ({ path, state: estadoDesdeListado(search.value) });
-
-const ordenDe = (c: Columna) => {
-  if (!c.sortable) return undefined;
-  if (estado.value.orden.field !== c.name) return 'none';
-  return estado.value.orden.desc ? 'descending' : 'ascending';
-};
 </script>
 
 <template>
@@ -86,14 +76,14 @@ const ordenDe = (c: Columna) => {
       <table class="tabla" :class="{ recargando: isFetching }">
         <thead>
           <tr>
-            <th v-for="c in columnas" :key="c.name" scope="col" :aria-sort="ordenDe(c)">
+            <th v-for="c in encabezados" :key="c.name" scope="col" :aria-sort="c.ariaSort">
               <button v-if="c.sortable" type="button" class="orden" @click="alternarOrden(c.name)">
                 {{ c.label }}
                 <component
-                  :is="ordenDe(c) === 'descending' ? IconArrowDown : IconArrowUp"
+                  :is="c.ariaSort === 'descending' ? IconArrowDown : IconArrowUp"
                   :size="16"
                   aria-hidden="true"
-                  :class="{ inactiva: ordenDe(c) === 'none' }"
+                  :class="{ inactiva: c.ariaSort === 'none' }"
                 />
               </button>
               <template v-else>{{ c.label }}</template>
@@ -101,11 +91,11 @@ const ordenDe = (c: Columna) => {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="f in filas" :key="f.ruta" class="fila" @click="router.push(alDetalle(f.ruta))">
-            <td v-for="(texto, i) in f.celdas" :key="i">
+          <tr v-for="f in filas" :key="f.destino.path" class="fila" @click="router.push(f.destino)">
+            <td v-for="(c, i) in f.celdas" :key="c.columna">
               <!-- La primera columna es un link: navegable con teclado y abrible en otra pestaña. -->
-              <RouterLink v-if="i === 0" :to="alDetalle(f.ruta)" @click.stop>{{ texto }}</RouterLink>
-              <template v-else>{{ texto }}</template>
+              <RouterLink v-if="i === 0" :to="f.destino" @click.stop>{{ c.texto }}</RouterLink>
+              <template v-else>{{ c.texto }}</template>
             </td>
           </tr>
           <tr v-if="filas.length === 0">

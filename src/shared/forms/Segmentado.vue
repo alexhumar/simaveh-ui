@@ -2,22 +2,16 @@
 import { useId } from 'vue';
 
 /** Eleccion entre pocas opciones, todas a la vista. Son radios nativos: se recorren con las flechas. */
-defineProps<{ modelValue: T; opciones: { value: T; label: string }[]; etiqueta: string; error?: string }>();
-const emit = defineEmits<{ 'update:modelValue': [valor: T]; salir: [] }>();
+const modelo = defineModel<T>({ required: true });
+defineProps<{ opciones: { value: T; label: string }[]; etiqueta: string; error?: string }>();
+const emit = defineEmits<{ salir: [] }>();
 const name = useId();
 </script>
 
 <template>
   <div role="radiogroup" :aria-label="etiqueta" class="segmentado">
     <label v-for="o in opciones" :key="o.value">
-      <input
-        type="radio"
-        :name="name"
-        :value="o.value"
-        :checked="o.value === modelValue"
-        @change="emit('update:modelValue', o.value)"
-        @blur="emit('salir')"
-      />
+      <input type="radio" :name="name" v-model="modelo" :value="o.value" @blur="emit('salir')" />
       <span>{{ o.label }}</span>
     </label>
   </div>

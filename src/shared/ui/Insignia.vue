@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { coloresDe, type ColorEstado } from './estados';
 
 /** Etiqueta corta de estado. Con `borde`, sin fondo (para datos secundarios). */
-withDefaults(defineProps<{ color?: ColorEstado; borde?: boolean }>(), { color: 'gris' });
+const props = withDefaults(defineProps<{ color?: ColorEstado; borde?: boolean }>(), { color: 'gris' });
+const estilo = computed(() => coloresDe(props.color));
 </script>
 
 <template>
-  <span class="insignia" :class="{ borde }" :style="coloresDe(color)"><slot /></span>
+  <span class="insignia" :class="{ borde }" :style="estilo"><slot /></span>
 </template>
 
 <style scoped>

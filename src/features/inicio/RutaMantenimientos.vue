@@ -11,7 +11,12 @@ import { HOY, plantarPostes } from './ruta';
  * lo mismo esta completo en la tabla de abajo.
  */
 const props = defineProps<{ avisos: ProximoMantenimiento[] }>();
-const postes = computed(() => plantarPostes(props.avisos));
+const postes = computed(() =>
+  plantarPostes(props.avisos).map((p) => ({
+    ...p,
+    placas: p.placas.map((v) => ({ ...v, ruta: entityPath('Automoviles', v.vehiculoId) })),
+  })),
+);
 
 // Si la ruta no entra (celular), se abre con el auto en el medio y se desliza hacia los dos lados.
 const vista = useTemplateRef('vista');
@@ -26,12 +31,7 @@ onMounted(() => {
     <div class="ruta">
       <div v-for="p in postes" :key="p.lugar" class="poste" :style="{ gridColumn: p.lugar + 1 }">
         <span class="senal" :class="p.vencido ? 'vencido' : 'proximo'"><span>!</span></span>
-        <RouterLink
-          v-for="v in p.placas"
-          :key="v.vehiculoId"
-          :to="entityPath('Automoviles', v.vehiculoId)"
-          tabindex="-1"
-        >
+        <RouterLink v-for="v in p.placas" :key="v.vehiculoId" :to="v.ruta" tabindex="-1">
           <Patente :valor="v.patente" />
         </RouterLink>
         <span v-if="p.ocultos" class="ocultos">y {{ p.ocultos }} más</span>

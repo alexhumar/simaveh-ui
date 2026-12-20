@@ -59,6 +59,7 @@ const accionesDe = (cuenta: Cuenta): AccionMenu[] => [
 const filas = computed(() =>
   (cuentas.value ?? []).map((cuenta) => ({
     cuenta,
+    roles: cuenta.roles.join(', ') || '—',
     persona:
       cuenta.usuarioId != null
         ? {
@@ -106,13 +107,13 @@ function alEliminar() {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="{ cuenta: c, persona, acciones } in filas" :key="c.id">
+          <tr v-for="{ cuenta: c, roles, persona, acciones } in filas" :key="c.id">
             <td>
               {{ c.usuario }}
               <span v-if="c.id === propia?.id" class="tenue chico"> (vos)</span>
             </td>
             <td>{{ c.email || '—' }}</td>
-            <td>{{ c.roles.join(', ') || '—' }}</td>
+            <td>{{ roles }}</td>
             <td>
               <RouterLink v-if="persona" :to="persona.ruta">{{ persona.nombre }}</RouterLink>
               <template v-else>—</template>

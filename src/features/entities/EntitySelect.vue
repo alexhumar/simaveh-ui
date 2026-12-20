@@ -34,9 +34,9 @@ import { useEntityList } from './data/entity-queries';
  * Reparadores | Usuarios: primero se elige el set). El valor es la entidad elegida o null; si el campo no es
  * obligatorio, se puede vaciar. Escribir sin elegir una opcion lo deja vacio.
  */
+const modelo = defineModel<EntityRef | null>({ required: true });
 const props = withDefaults(
   defineProps<{
-    modelValue: EntityRef | null;
     sets: EntitySet[];
     etiqueta?: string;
     placeholder?: string;
@@ -47,15 +47,15 @@ const props = withDefaults(
   }>(),
   { etiqueta: undefined, placeholder: 'Buscar...', excluir: () => [], error: undefined },
 );
-const emit = defineEmits<{ 'update:modelValue': [valor: EntityRef | null]; salir: [] }>();
+const emit = defineEmits<{ salir: [] }>();
 
 /** Set elegido con los botones; mientras no se elige, el del valor o el primero. */
 const setElegido = ref<EntitySet | null>(null);
-const set = computed(() => setElegido.value ?? props.modelValue?.set ?? props.sets[0]!);
+const set = computed(() => setElegido.value ?? modelo.value?.set ?? props.sets[0]!);
 const opcionesSet = computed(() => props.sets.map((s) => ({ value: s, label: ENTITIES[s].singular })));
 function cambiarSet(nuevo: EntitySet) {
   setElegido.value = nuevo;
-  emit('update:modelValue', null);
+  modelo.value = null;
 }
 
 /** Texto buscado: lo que se esta escribiendo. Al elegir una opcion o cerrar la lista, se vuelve a buscar todo. */
@@ -86,7 +86,7 @@ function escribir(evento: Event) {
 function elegir(valor: unknown) {
   escrito = false;
   busqueda.value = '';
-  emit('update:modelValue', valor as EntityRef | null);
+  modelo.value = valor as EntityRef | null;
 }
 
 async function alCambiarApertura(valor: boolean) {
@@ -118,7 +118,7 @@ watch(opciones, async () => {
       />
       <ComboboxRoot
         ref="raiz"
-        :model-value="modelValue"
+        :model-value="modelo"
         :by="misma"
         ignore-filter
         open-on-click
@@ -136,11 +136,7 @@ watch(opciones, async () => {
             @input="escribir"
             @blur="!abierto && emit('salir')"
           />
-          <BotonIcono
-            v-if="modelValue && !requerido"
-            etiqueta="Quitar selección"
-            @click="emit('update:modelValue', null)"
-          >
+          <BotonIcono v-if="modelo && !requerido" etiqueta="Quitar selección" @click="modelo = null">
             <IconX :size="18" aria-hidden="true" />
           </BotonIcono>
         </ComboboxAnchor>

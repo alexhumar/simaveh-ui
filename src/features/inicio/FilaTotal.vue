@@ -9,6 +9,7 @@ import { useEntityList } from '../entities/data/entity-queries';
 /** Un renglon del cartel: total de un entity set, con link al listado. */
 const props = defineProps<{ set: EntitySet }>();
 const plural = computed(() => ENTITIES[props.set].plural);
+const ruta = computed(() => entityPath(props.set));
 const numero = new Intl.NumberFormat('es-AR');
 
 // $top=0 + $count=true: solo el total.
@@ -21,7 +22,7 @@ const total = computed(() => {
 
 <template>
   <ErrorApi v-if="error" :error="error" :titulo="`No se pudo cargar ${plural.toLowerCase()}`" />
-  <RouterLink v-else :to="entityPath(set)">
+  <RouterLink v-else :to="ruta">
     <span>{{ plural }}</span>
     <span class="total">{{ total }}</span>
   </RouterLink>

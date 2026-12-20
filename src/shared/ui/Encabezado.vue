@@ -21,7 +21,7 @@ defineSlots<{ default?(): unknown; descripcion?(): unknown; acciones?(): unknown
   <div class="encabezado">
     <div>
       <nav v-if="migas.length" aria-label="Ubicación" class="migas">
-        <template v-for="(m, i) in migas" :key="i">
+        <template v-for="(m, i) in migas" :key="m.label">
           <span v-if="i > 0" aria-hidden="true">/</span>
           <RouterLink v-if="m.to" :to="m.to">{{ m.label }}</RouterLink>
           <span v-else>{{ m.label }}</span>
