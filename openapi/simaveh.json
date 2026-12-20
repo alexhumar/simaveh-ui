@@ -2,8 +2,8 @@
   "openapi": "3.0.4",
   "info": {
     "title": "SiMaVeh API",
-    "description": "API REST OData de SiMaVeh para la administracion y el registro de mantenimientos vehiculares.\n\n- El contrato OData completo (CSDL) esta en `GET /simaveh/$metadata`.\n- Las colecciones admiten las opciones de consulta de OData indicadas en cada operacion ($filter, $select, $orderby, $top, $skip, $count y, donde corresponde, $expand).\n- Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.\n- Las operaciones `$ref` reciben en el cuerpo `{\"@odata.id\": \"<url de la entidad relacionada>\"}` y responden 501 si la navegacion no admite referencias en ese recurso.\n- Los errores de validacion se devuelven con 400 y una lista de mensajes.\n- Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).",
-    "version": "0.12.1"
+    "description": "API REST OData de SiMaVeh para la administracion y el registro de mantenimientos vehiculares.\n\n- El contrato OData completo (CSDL) esta en `GET /simaveh/$metadata`.\n- Las colecciones admiten las opciones de consulta de OData indicadas en cada operacion ($filter, $select, $orderby, $top, $skip, $count y, donde corresponde, $expand).\n- Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.\n- Las operaciones `$ref` reciben en el cuerpo `{\"@odata.id\": \"<url de la entidad relacionada>\"}` y responden 501 si la navegacion no admite referencias en ese recurso.\n- Los errores de validacion se devuelven con 400 y una lista de mensajes. Los esquemas publican las reglas de los validadores: obligatoriedad (no nullable, minLength), minimos, maximos y largos, y las reglas entre campos en `x-simaveh-comparaciones` (en la propiedad) y `x-simaveh-al-menos-uno` (en la entidad).\n- Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).",
+    "version": "0.14.0"
   },
   "servers": [
     {
@@ -93,7 +93,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -107,7 +106,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -217,7 +215,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -668,7 +665,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -682,7 +678,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -696,7 +691,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -1160,7 +1154,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -1174,7 +1167,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -1188,7 +1180,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -1299,7 +1290,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -1313,7 +1303,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2055,7 +2044,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2069,7 +2057,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2083,7 +2070,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2254,7 +2240,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2268,7 +2253,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2509,7 +2493,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2523,7 +2506,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2537,7 +2519,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2647,7 +2628,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2661,7 +2641,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2920,7 +2899,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2934,7 +2912,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -2948,7 +2925,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -3316,7 +3292,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -3330,7 +3305,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -3344,7 +3318,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -3454,7 +3427,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -3468,7 +3440,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4060,7 +4031,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4074,7 +4044,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4088,7 +4057,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4198,7 +4166,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4212,7 +4179,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4459,7 +4425,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4473,7 +4438,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4644,7 +4608,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4658,7 +4621,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4672,7 +4634,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4784,7 +4745,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4798,7 +4758,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -4812,7 +4771,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -5158,7 +5116,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -5172,7 +5129,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -5281,7 +5237,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -6114,7 +6069,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -6128,7 +6082,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -6238,7 +6191,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -6708,7 +6660,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -6722,7 +6673,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -6736,7 +6686,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -6846,7 +6795,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -6860,7 +6808,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -7107,7 +7054,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -7121,7 +7067,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -7292,7 +7237,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -7306,7 +7250,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -7320,7 +7263,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -7664,7 +7606,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -7678,7 +7619,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -7692,7 +7632,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -7802,7 +7741,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -7816,7 +7754,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -8063,7 +8000,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -8077,7 +8013,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -8340,7 +8275,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -8354,7 +8288,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -8368,7 +8301,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -8478,7 +8410,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -8492,7 +8423,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -8835,7 +8765,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -8849,7 +8778,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -9020,7 +8948,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -9034,7 +8961,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -9048,7 +8974,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -9391,7 +9316,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -9405,7 +9329,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -9419,7 +9342,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -9529,7 +9451,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -9543,7 +9464,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -9982,7 +9902,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -9996,7 +9915,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10163,7 +10081,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10177,7 +10094,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10191,7 +10107,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10301,7 +10216,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10315,7 +10229,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10660,7 +10573,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10819,7 +10731,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10833,7 +10744,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10896,7 +10806,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10910,7 +10819,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10973,7 +10881,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -10987,7 +10894,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -11158,7 +11064,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -11172,7 +11077,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -11186,7 +11090,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -11296,7 +11199,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -11310,7 +11212,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -11569,7 +11470,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -11583,7 +11483,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -11597,7 +11496,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -11965,7 +11863,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -11979,7 +11876,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -11993,7 +11889,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12103,7 +11998,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12117,7 +12011,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12376,7 +12269,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12390,7 +12282,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12490,7 +12381,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12565,7 +12455,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12579,7 +12468,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12593,7 +12481,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12693,7 +12580,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12707,7 +12593,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12782,7 +12667,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12796,7 +12680,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12810,7 +12693,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12922,7 +12804,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12936,7 +12817,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -12950,7 +12830,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -13050,7 +12929,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -13460,7 +13338,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -13474,7 +13351,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -13583,7 +13459,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -13952,7 +13827,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -13966,7 +13840,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -13980,7 +13853,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -14090,7 +13962,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -14104,7 +13975,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -14830,7 +14700,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -14844,7 +14713,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -15299,7 +15167,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -15313,7 +15180,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -15327,7 +15193,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -15437,7 +15302,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -15451,7 +15315,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -15806,7 +15669,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -15820,7 +15682,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -15834,7 +15695,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16038,7 +15898,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16052,7 +15911,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16066,7 +15924,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16176,7 +16033,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16190,7 +16046,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16449,7 +16304,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16463,7 +16317,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16477,7 +16330,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16673,7 +16525,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16687,7 +16538,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16925,7 +16775,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16939,7 +16788,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -16953,7 +16801,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -17063,7 +16910,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -17077,7 +16923,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -17807,7 +17652,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -17821,7 +17665,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -17884,7 +17727,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -17898,7 +17740,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -18066,7 +17907,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -18080,7 +17920,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -18094,7 +17933,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -18204,7 +18042,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -18218,7 +18055,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -18761,7 +18597,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -18775,7 +18610,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -18789,7 +18623,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -18899,7 +18732,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -18913,7 +18745,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -19160,7 +18991,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -19174,7 +19004,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -19249,7 +19078,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -19263,7 +19091,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -19277,7 +19104,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -19907,7 +19733,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -19921,7 +19746,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -19935,7 +19759,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20045,7 +19868,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20059,7 +19881,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20402,7 +20223,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20416,7 +20236,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20491,7 +20310,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20505,7 +20323,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20519,7 +20336,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20794,7 +20610,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20808,7 +20623,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20822,7 +20636,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20932,7 +20745,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -20946,7 +20758,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -21301,7 +21112,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -21315,7 +21125,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -21329,7 +21138,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -21633,7 +21441,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -21647,7 +21454,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -21661,7 +21467,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -21761,7 +21566,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22069,7 +21873,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22083,7 +21886,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22097,7 +21899,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22207,7 +22008,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22221,7 +22021,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22576,7 +22375,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22590,7 +22388,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22604,7 +22401,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22704,7 +22500,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22718,7 +22513,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22793,7 +22587,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22807,7 +22600,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22821,7 +22613,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22933,7 +22724,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22947,7 +22737,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -22961,7 +22750,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -23061,7 +22849,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -23372,7 +23159,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -23386,7 +23172,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -23400,7 +23185,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -23510,7 +23294,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -23524,7 +23307,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -23774,7 +23556,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -23788,7 +23569,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -24151,7 +23931,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -24165,7 +23944,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -24179,7 +23957,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -24350,7 +24127,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -24509,7 +24285,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -24523,7 +24298,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -24765,7 +24539,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -24779,7 +24552,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -24793,7 +24565,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -24903,7 +24674,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -24917,7 +24687,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -25263,7 +25032,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -25277,7 +25045,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -25446,7 +25213,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -25460,7 +25226,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -25474,7 +25239,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -25584,7 +25348,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -25598,7 +25361,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -26037,7 +25799,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -26100,7 +25861,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -26268,7 +26028,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -26282,7 +26041,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -26392,7 +26150,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -26862,7 +26619,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -26876,7 +26632,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -26986,7 +26741,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -27456,7 +27210,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -27470,7 +27223,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -27580,7 +27332,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -28050,7 +27801,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -28064,7 +27814,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -28174,7 +27923,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -28644,7 +28392,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -28658,7 +28405,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -28767,7 +28513,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -29228,7 +28973,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -29242,7 +28986,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -29256,7 +28999,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -29366,7 +29108,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -29380,7 +29121,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -29929,7 +29669,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -29943,7 +29682,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -29957,7 +29695,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -30128,7 +29865,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -30203,7 +29939,6 @@
             "name": "$orderby",
             "in": "query",
             "description": "Order items by property values",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -30217,7 +29952,6 @@
             "name": "$select",
             "in": "query",
             "description": "Select properties to be returned",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -30231,7 +29965,6 @@
             "name": "$expand",
             "in": "query",
             "description": "Expand related entities",
-            "style": "form",
             "explode": false,
             "schema": {
               "uniqueItems": true,
@@ -31027,17 +30760,128 @@
   },
   "components": {
     "schemas": {
+      "Default.ODataErrors.ODataError": {
+        "required": [
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Default.ODataErrors.MainError"
+          }
+        }
+      },
+      "Default.ODataErrors.MainError": {
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "x-ms-primary-error-message": true
+          },
+          "target": {
+            "type": "string",
+            "nullable": true
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Default.ODataErrors.ErrorDetails"
+            }
+          },
+          "innerError": {
+            "$ref": "#/components/schemas/Default.ODataErrors.InnerError"
+          }
+        }
+      },
+      "Default.ODataErrors.ErrorDetails": {
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Default.ODataErrors.InnerError": {
+        "type": "object",
+        "description": "The structure of this object is service-specific"
+      },
+      "ODataCountResponse": {
+        "type": "number",
+        "format": "int64"
+      },
+      "StringCollectionResponse": {
+        "title": "Collection of string",
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ReferenceUpdate": {
+        "type": "object",
+        "properties": {
+          "@odata.id": {
+            "type": "string"
+          },
+          "@odata.type": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ReferenceCreate": {
+        "type": "object",
+        "properties": {
+          "@odata.id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": {
+          "type": "object"
+        }
+      },
+      "ReferenceNumeric": {
+        "enum": [
+          "-INF",
+          "INF",
+          "NaN"
+        ],
+        "type": "string",
+        "nullable": true
+      },
       "SiMaVeh.Domain.Models.TargetMantenimiento": {
         "title": "TargetMantenimiento",
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Descripcion": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31056,13 +30900,13 @@
             "properties": {
               "ViscosidadSAEBajaTemperatura": {
                 "maximum": 2147483647,
-                "minimum": -2147483648,
+                "minimum": 0,
                 "type": "number",
                 "format": "int32"
               },
               "ViscosidadSAEAltaTemperatura": {
                 "maximum": 2147483647,
-                "minimum": -2147483648,
+                "minimum": 0,
                 "type": "number",
                 "format": "int32"
               },
@@ -31082,12 +30926,14 @@
         "type": "object",
         "properties": {
           "Kilometraje": {
+            "minimum": 0,
             "type": "number",
             "format": "decimal"
           },
           "AnioFabricacion": {
             "maximum": 2147483647,
-            "minimum": -2147483648,
+            "minimum": 1890,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "int32"
           },
@@ -31138,12 +30984,12 @@
             "type": "object",
             "properties": {
               "Patente": {
-                "type": "string",
-                "nullable": true
+                "minLength": 1,
+                "type": "string"
               },
               "NumeroChasis": {
-                "type": "string",
-                "nullable": true
+                "minLength": 1,
+                "type": "string"
               },
               "CodigoColorPintura": {
                 "type": "string",
@@ -31158,8 +31004,8 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31179,12 +31025,13 @@
         "type": "object",
         "properties": {
           "Calle": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "NumeroCalle": {
             "maximum": 2147483647,
-            "minimum": -2147483648,
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "int32"
           },
@@ -31211,8 +31058,8 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31301,8 +31148,8 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31346,8 +31193,8 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31422,12 +31269,12 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "CPA": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31455,6 +31302,7 @@
             "$ref": "#/components/schemas/SiMaVeh.Domain.Enums.AccionMantenimiento"
           },
           "MontoRecambio": {
+            "minimum": 0,
             "type": "number",
             "format": "decimal"
           },
@@ -31517,8 +31365,8 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31538,8 +31386,8 @@
         "type": "object",
         "properties": {
           "Version": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31616,8 +31464,8 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "string"
@@ -31629,8 +31477,8 @@
         "type": "object",
         "properties": {
           "Modelo": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Tipo": {
             "$ref": "#/components/schemas/SiMaVeh.Domain.Enums.TipoVehiculoNeumatico"
@@ -31647,25 +31495,28 @@
           },
           "DiametroLLanta": {
             "maximum": 2147483647,
-            "minimum": -2147483648,
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "int32"
           },
           "AnchuraSeccionalNominal": {
             "maximum": 2147483647,
-            "minimum": -2147483648,
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "int32"
           },
           "IndiceCarga": {
             "maximum": 2147483647,
-            "minimum": -2147483648,
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "int32"
           },
           "IndiceVelocidad": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31690,8 +31541,8 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31711,8 +31562,8 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31744,27 +31595,32 @@
         "type": "object",
         "properties": {
           "Kilometros": {
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "int64",
             "nullable": true
           },
           "Dias": {
             "maximum": 2147483647,
-            "minimum": -2147483648,
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "int32",
             "nullable": true
           },
           "Meses": {
             "maximum": 2147483647,
-            "minimum": -2147483648,
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "int32",
             "nullable": true
           },
           "Anios": {
             "maximum": 2147483647,
-            "minimum": -2147483648,
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "int32",
             "nullable": true
@@ -31800,7 +31656,19 @@
             ],
             "x-ms-navigationProperty": true
           }
-        }
+        },
+        "x-simaveh-al-menos-uno": [
+          {
+            "propiedades": [
+              "Kilometros",
+              "Dias",
+              "Meses",
+              "Anios"
+            ],
+            "nombre": "Plazos",
+            "mensaje": "La periodicidad tiene que indicar kilometros o un plazo de tiempo (dias, meses o anios)."
+          }
+        ]
       },
       "SiMaVeh.Domain.Models.Pieza": {
         "allOf": [
@@ -31832,10 +31700,14 @@
         "type": "object",
         "properties": {
           "RuedasDelanteras": {
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "decimal"
           },
           "RuedasTraseras": {
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "decimal"
           },
@@ -31872,8 +31744,8 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31905,16 +31777,16 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Apellido": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "NumeroDocumento": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Id": {
             "type": "number",
@@ -31971,8 +31843,8 @@
             "type": "object",
             "properties": {
               "CodigoIdentificador": {
-                "type": "string",
-                "nullable": true
+                "minLength": 1,
+                "type": "string"
               },
               "TargetMantenimiento": {
                 "anyOf": [
@@ -32018,18 +31890,32 @@
           "FechaInicio": {
             "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$",
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "x-simaveh-comparaciones": [
+              {
+                "operador": "menorOIgual",
+                "propiedad": "FechaFin"
+              }
+            ]
           },
           "FechaFin": {
             "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$",
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "x-simaveh-comparaciones": [
+              {
+                "operador": "mayorOIgual",
+                "propiedad": "FechaInicio"
+              }
+            ]
           },
           "MontoManoObra": {
             "type": "number",
             "format": "decimal"
           },
           "KilometrajeVehiculo": {
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "decimal"
           },
@@ -32088,7 +31974,8 @@
         "properties": {
           "Numero": {
             "maximum": 2147483647,
-            "minimum": -2147483648,
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "int32"
           },
@@ -32127,6 +32014,8 @@
         "type": "object",
         "properties": {
           "CoeficienteCambio": {
+            "minimum": 0,
+            "exclusiveMinimum": true,
             "type": "number",
             "format": "decimal"
           },
@@ -32170,10 +32059,11 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Descripcion": {
+            "maxLength": 100,
             "type": "string",
             "nullable": true
           },
@@ -32188,10 +32078,11 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Descripcion": {
+            "maxLength": 100,
             "type": "string",
             "nullable": true
           },
@@ -32206,10 +32097,11 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Descripcion": {
+            "maxLength": 100,
             "type": "string",
             "nullable": true
           },
@@ -32224,10 +32116,11 @@
         "type": "object",
         "properties": {
           "Nombre": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "Descripcion": {
+            "maxLength": 100,
             "type": "string",
             "nullable": true
           },
@@ -32308,73 +32201,6 @@
           "Reemplazo"
         ],
         "type": "string"
-      },
-      "Default.ODataErrors.ODataError": {
-        "required": [
-          "error"
-        ],
-        "type": "object",
-        "properties": {
-          "error": {
-            "$ref": "#/components/schemas/Default.ODataErrors.MainError"
-          }
-        }
-      },
-      "Default.ODataErrors.MainError": {
-        "required": [
-          "code",
-          "message"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string",
-            "x-ms-primary-error-message": true
-          },
-          "target": {
-            "type": "string",
-            "nullable": true
-          },
-          "details": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Default.ODataErrors.ErrorDetails"
-            }
-          },
-          "innerError": {
-            "$ref": "#/components/schemas/Default.ODataErrors.InnerError"
-          }
-        }
-      },
-      "Default.ODataErrors.ErrorDetails": {
-        "required": [
-          "code",
-          "message"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          },
-          "target": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "Default.ODataErrors.InnerError": {
-        "type": "object",
-        "description": "The structure of this object is service-specific"
-      },
-      "ODataCountResponse": {
-        "type": "integer",
-        "format": "int32"
       },
       "SiMaVeh.Domain.Models.AceiteCollectionResponse": {
         "title": "Collection of Aceite",
@@ -32783,50 +32609,6 @@
             }
           }
         }
-      },
-      "StringCollectionResponse": {
-        "title": "Collection of string",
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "ReferenceUpdate": {
-        "type": "object",
-        "properties": {
-          "@odata.id": {
-            "type": "string"
-          },
-          "@odata.type": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "ReferenceCreate": {
-        "type": "object",
-        "properties": {
-          "@odata.id": {
-            "type": "string"
-          }
-        },
-        "additionalProperties": {
-          "type": "object"
-        }
-      },
-      "ReferenceNumeric": {
-        "enum": [
-          "-INF",
-          "INF",
-          "NaN"
-        ],
-        "type": "string",
-        "nullable": true
       },
       "ErroresValidacion": {
         "type": "array",
@@ -33498,11 +33280,11 @@
         "name": "$top",
         "in": "query",
         "description": "Show only the first n items",
-        "style": "form",
         "explode": false,
         "schema": {
           "minimum": 0,
-          "type": "integer"
+          "type": "number",
+          "format": "int64"
         },
         "example": 50
       },
@@ -33510,18 +33292,17 @@
         "name": "$skip",
         "in": "query",
         "description": "Skip the first n items",
-        "style": "form",
         "explode": false,
         "schema": {
           "minimum": 0,
-          "type": "integer"
+          "type": "number",
+          "format": "int64"
         }
       },
       "count": {
         "name": "$count",
         "in": "query",
         "description": "Include count of items",
-        "style": "form",
         "explode": false,
         "schema": {
           "type": "boolean"
@@ -33531,7 +33312,6 @@
         "name": "$filter",
         "in": "query",
         "description": "Filter items by property values",
-        "style": "form",
         "explode": false,
         "schema": {
           "type": "string"
@@ -33541,7 +33321,6 @@
         "name": "$search",
         "in": "query",
         "description": "Search items by search phrases",
-        "style": "form",
         "explode": false,
         "schema": {
           "type": "string"
@@ -33551,136 +33330,149 @@
     "examples": {
       "SiMaVeh.Domain.Models.TargetMantenimiento": {
         "value": {
-          "Descripcion": "String",
-          "Id": 0,
-          "Nombre": "String"
+          "Nombre": "string",
+          "Descripcion": "string",
+          "Id": 0
         }
       },
       "SiMaVeh.Domain.Models.Aceite": {
         "value": {
+          "Nombre": "string",
+          "Descripcion": "string",
+          "Id": 0,
+          "ViscosidadSAEBajaTemperatura": 0,
+          "ViscosidadSAEAltaTemperatura": 0,
           "RecomendacionesModeloVehiculo": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.ModeloVehiculo"
             }
-          ],
-          "ViscosidadSAEAltaTemperatura": 0,
-          "ViscosidadSAEBajaTemperatura": 0
+          ]
         }
       },
       "SiMaVeh.Domain.Models.Vehiculo": {
         "value": {
+          "Kilometraje": 0,
           "AnioFabricacion": 0,
           "Id": 0,
-          "Kilometraje": 0,
           "ModeloVehiculo": {
             "@odata.type": "SiMaVeh.Domain.Models.ModeloVehiculo"
+          },
+          "Usuario": {
+            "@odata.type": "SiMaVeh.Domain.Models.Usuario"
+          },
+          "ServiciosReparadores": [
+            {
+              "@odata.type": "SiMaVeh.Domain.Models.ServicioReparador"
+            }
+          ]
+        }
+      },
+      "SiMaVeh.Domain.Models.Automovil": {
+        "value": {
+          "Kilometraje": 0,
+          "AnioFabricacion": 0,
+          "Id": 0,
+          "ModeloVehiculo": {
+            "@odata.type": "SiMaVeh.Domain.Models.ModeloVehiculo"
+          },
+          "Usuario": {
+            "@odata.type": "SiMaVeh.Domain.Models.Usuario"
           },
           "ServiciosReparadores": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.ServicioReparador"
             }
           ],
-          "Usuario": {
-            "@odata.type": "SiMaVeh.Domain.Models.Usuario"
-          }
-        }
-      },
-      "SiMaVeh.Domain.Models.Automovil": {
-        "value": {
-          "CodigoColorPintura": "String",
-          "NumeroChasis": "String",
-          "Patente": "String"
+          "Patente": "string",
+          "NumeroChasis": "string",
+          "CodigoColorPintura": "string"
         }
       },
       "SiMaVeh.Domain.Models.CategoriaMarca": {
         "value": {
+          "Nombre": "string",
           "Id": 0,
           "Marcas": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.Marca"
             }
-          ],
-          "Nombre": "String"
+          ]
         }
       },
       "SiMaVeh.Domain.Models.Direccion": {
         "value": {
-          "Calle": "String",
+          "Calle": "string",
+          "NumeroCalle": 0,
           "Id": 0,
           "Localidad": {
             "@odata.type": "SiMaVeh.Domain.Models.Localidad"
-          },
-          "NumeroCalle": 0
+          }
         }
       },
       "SiMaVeh.Domain.Models.EntidadReparadora": {
         "value": {
-          "Direccion": {
-            "@odata.type": "SiMaVeh.Domain.Models.Direccion"
-          },
+          "Nombre": "string",
           "Id": 0,
-          "Nombre": "String",
-          "Reparadores": [
-            {
-              "@odata.type": "SiMaVeh.Domain.Models.Reparador"
-            }
-          ],
+          "TipoEntidadReparadora": {
+            "@odata.type": "SiMaVeh.Domain.Models.TipoEntidadReparadora"
+          },
           "ServiciosReparadores": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.ServicioReparador"
             }
           ],
-          "TipoEntidadReparadora": {
-            "@odata.type": "SiMaVeh.Domain.Models.TipoEntidadReparadora"
+          "Reparadores": [
+            {
+              "@odata.type": "SiMaVeh.Domain.Models.Reparador"
+            }
+          ],
+          "Direccion": {
+            "@odata.type": "SiMaVeh.Domain.Models.Direccion"
           }
         }
       },
       "SiMaVeh.Domain.Models.EquipamientoAirbags": {
         "value": {
-          "Acompanante": true,
+          "Id": "string (identifier)",
           "Conductor": true,
-          "DelanteroDerecho": {
-            "@odata.type": "SiMaVeh.Domain.Enums.TipoAirbagLateral"
-          },
-          "DelanteroIzquierdo": {
-            "@odata.type": "SiMaVeh.Domain.Enums.TipoAirbagLateral"
-          },
-          "Id": "String (identifier)",
-          "TraseroDerecho": {
-            "@odata.type": "SiMaVeh.Domain.Enums.TipoAirbagLateral"
-          },
-          "TraseroIzquierdo": {
-            "@odata.type": "SiMaVeh.Domain.Enums.TipoAirbagLateral"
-          }
+          "Acompanante": true,
+          "DelanteroIzquierdo": "NoPosee",
+          "DelanteroDerecho": "NoPosee",
+          "TraseroIzquierdo": "NoPosee",
+          "TraseroDerecho": "NoPosee"
         }
       },
       "SiMaVeh.Domain.Models.Fluido": {
-        "value": {}
+        "value": {
+          "Nombre": "string",
+          "Descripcion": "string",
+          "Id": 0
+        }
       },
       "SiMaVeh.Domain.Models.FuenteEnergia": {
         "value": {
+          "Nombre": "string",
           "Id": 0,
           "Marca": {
             "@odata.type": "SiMaVeh.Domain.Models.Marca"
           },
-          "Nombre": "String",
+          "TipoFuenteEnergia": {
+            "@odata.type": "SiMaVeh.Domain.Models.TipoFuenteEnergia"
+          },
           "RecomendacionesModeloVehiculo": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.ModeloVehiculo"
             }
-          ],
-          "TipoFuenteEnergia": {
-            "@odata.type": "SiMaVeh.Domain.Models.TipoFuenteEnergia"
-          }
+          ]
         }
       },
       "SiMaVeh.Domain.Models.GrupoModelo": {
         "value": {
+          "Nombre": "string",
           "Id": 0,
           "Marca": {
             "@odata.type": "SiMaVeh.Domain.Models.Marca"
-          },
-          "Nombre": "String"
+          }
         }
       },
       "SiMaVeh.Domain.Models.Recambio": {
@@ -33693,8 +33485,12 @@
       },
       "SiMaVeh.Domain.Models.Kit": {
         "value": {
-          "Descripcion": "String",
-          "Nombre": "String",
+          "Id": 0,
+          "Marca": {
+            "@odata.type": "SiMaVeh.Domain.Models.Marca"
+          },
+          "Nombre": "string",
+          "Descripcion": "string",
           "Repuestos": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.Repuesto"
@@ -33704,9 +33500,9 @@
       },
       "SiMaVeh.Domain.Models.Localidad": {
         "value": {
-          "CPA": "String",
+          "Nombre": "string",
+          "CPA": "string",
           "Id": 0,
-          "Nombre": "String",
           "Partido": {
             "@odata.type": "SiMaVeh.Domain.Models.Partido"
           }
@@ -33714,58 +33510,55 @@
       },
       "SiMaVeh.Domain.Models.Mantenimiento": {
         "value": {
-          "Accion": {
-            "@odata.type": "SiMaVeh.Domain.Enums.AccionMantenimiento"
-          },
-          "Id": 0,
-          "MonedaMontoRecambio": {
-            "@odata.type": "SiMaVeh.Domain.Models.Moneda"
-          },
+          "Accion": "Reparacion",
           "MontoRecambio": 0,
+          "Id": 0,
           "Recambio": {
             "@odata.type": "SiMaVeh.Domain.Models.Recambio"
           },
-          "Reparador": {
-            "@odata.type": "SiMaVeh.Domain.Models.Reparador"
+          "MonedaMontoRecambio": {
+            "@odata.type": "SiMaVeh.Domain.Models.Moneda"
           },
           "ServicioReparador": {
             "@odata.type": "SiMaVeh.Domain.Models.ServicioReparador"
+          },
+          "Reparador": {
+            "@odata.type": "SiMaVeh.Domain.Models.Reparador"
           }
         }
       },
       "SiMaVeh.Domain.Models.Marca": {
         "value": {
+          "Nombre": "string",
+          "Id": 0,
           "Categorias": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.CategoriaMarca"
             }
-          ],
-          "Id": 0,
-          "Nombre": "String"
+          ]
         }
       },
       "SiMaVeh.Domain.Models.ModeloVehiculo": {
         "value": {
+          "Version": "string",
+          "Id": 0,
+          "GrupoModelo": {
+            "@odata.type": "SiMaVeh.Domain.Models.GrupoModelo"
+          },
+          "Airbags": {
+            "@odata.type": "SiMaVeh.Domain.Models.EquipamientoAirbags"
+          },
+          "TipoFuenteEnergia": {
+            "@odata.type": "SiMaVeh.Domain.Models.TipoFuenteEnergia"
+          },
           "AceitesRecomendados": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.Aceite"
             }
           ],
-          "Airbags": {
-            "@odata.type": "SiMaVeh.Domain.Models.EquipamientoAirbags"
-          },
           "FuentesEnergiaRecomendadas": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.FuenteEnergia"
-            }
-          ],
-          "GrupoModelo": {
-            "@odata.type": "SiMaVeh.Domain.Models.GrupoModelo"
-          },
-          "Id": 0,
-          "PresionesNeumaticoRecomendadas": [
-            {
-              "@odata.type": "SiMaVeh.Domain.Models.PresionNeumatico"
             }
           ],
           "RepuestosRecomendados": [
@@ -33773,42 +33566,39 @@
               "@odata.type": "SiMaVeh.Domain.Models.Repuesto"
             }
           ],
-          "TipoFuenteEnergia": {
-            "@odata.type": "SiMaVeh.Domain.Models.TipoFuenteEnergia"
-          },
-          "Version": "String"
+          "PresionesNeumaticoRecomendadas": [
+            {
+              "@odata.type": "SiMaVeh.Domain.Models.PresionNeumatico"
+            }
+          ]
         }
       },
       "SiMaVeh.Domain.Models.Moneda": {
         "value": {
-          "Id": "String (identifier)",
-          "Nombre": "String"
+          "Nombre": "string",
+          "Id": "string (identifier)"
         }
       },
       "SiMaVeh.Domain.Models.Neumatico": {
         "value": {
-          "AnchuraSeccionalNominal": 0,
-          "ConstruccionCarcasa": {
-            "@odata.type": "SiMaVeh.Domain.Enums.ConstruccionCarcasaNeumatico"
-          },
+          "Modelo": "string",
+          "Tipo": "Pasajero",
+          "ConstruccionCarcasa": "CintasOpuestas",
+          "RelacionAnchoAlto": 0,
           "DiametroLLanta": 0,
-          "Id": 0,
+          "AnchuraSeccionalNominal": 0,
           "IndiceCarga": 0,
-          "IndiceVelocidad": "String",
+          "IndiceVelocidad": "string",
+          "Id": 0,
           "Marca": {
             "@odata.type": "SiMaVeh.Domain.Models.Marca"
-          },
-          "Modelo": "String",
-          "RelacionAnchoAlto": 0,
-          "Tipo": {
-            "@odata.type": "SiMaVeh.Domain.Enums.TipoVehiculoNeumatico"
           }
         }
       },
       "SiMaVeh.Domain.Models.Pais": {
         "value": {
+          "Nombre": "string",
           "Id": 0,
-          "Nombre": "String",
           "Provincias": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.Provincia"
@@ -33818,26 +33608,26 @@
       },
       "SiMaVeh.Domain.Models.Partido": {
         "value": {
+          "Nombre": "string",
           "Id": 0,
+          "Provincia": {
+            "@odata.type": "SiMaVeh.Domain.Models.Provincia"
+          },
           "Localidades": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.Localidad"
             }
-          ],
-          "Nombre": "String",
-          "Provincia": {
-            "@odata.type": "SiMaVeh.Domain.Models.Provincia"
-          }
+          ]
         }
       },
       "SiMaVeh.Domain.Models.PeriodicidadMantenimiento": {
         "value": {
-          "Anios": 0,
+          "Kilometros": 0,
           "Dias": 0,
+          "Meses": 0,
+          "Anios": 0,
           "EsDefault": true,
           "Id": 0,
-          "Kilometros": 0,
-          "Meses": 0,
           "ModeloVehiculo": {
             "@odata.type": "SiMaVeh.Domain.Models.ModeloVehiculo"
           },
@@ -33848,6 +33638,9 @@
       },
       "SiMaVeh.Domain.Models.Pieza": {
         "value": {
+          "Nombre": "string",
+          "Descripcion": "string",
+          "Id": 0,
           "UbicacionPieza": {
             "@odata.type": "SiMaVeh.Domain.Models.UbicacionPieza"
           }
@@ -33855,6 +33648,9 @@
       },
       "SiMaVeh.Domain.Models.PresionNeumatico": {
         "value": {
+          "RuedasDelanteras": 0,
+          "RuedasTraseras": 0,
+          "VehiculoCargado": true,
           "Id": 0,
           "Neumatico": {
             "@odata.type": "SiMaVeh.Domain.Models.Neumatico"
@@ -33863,16 +33659,13 @@
             {
               "@odata.type": "SiMaVeh.Domain.Models.ModeloVehiculo"
             }
-          ],
-          "RuedasDelanteras": 0,
-          "RuedasTraseras": 0,
-          "VehiculoCargado": true
+          ]
         }
       },
       "SiMaVeh.Domain.Models.Provincia": {
         "value": {
+          "Nombre": "string",
           "Id": 0,
-          "Nombre": "String",
           "Pais": {
             "@odata.type": "SiMaVeh.Domain.Models.Pais"
           },
@@ -33885,22 +33678,34 @@
       },
       "SiMaVeh.Domain.Models.Persona": {
         "value": {
-          "Apellido": "String",
+          "Nombre": "string",
+          "Apellido": "string",
+          "NumeroDocumento": "string",
           "Id": 0,
-          "Nombre": "String",
-          "NumeroDocumento": "String",
+          "TipoDocumento": {
+            "@odata.type": "SiMaVeh.Domain.Models.TipoDocumento"
+          },
+          "Telefonos": [
+            {
+              "@odata.type": "SiMaVeh.Domain.Models.Telefono"
+            }
+          ]
+        }
+      },
+      "SiMaVeh.Domain.Models.Reparador": {
+        "value": {
+          "Nombre": "string",
+          "Apellido": "string",
+          "NumeroDocumento": "string",
+          "Id": 0,
+          "TipoDocumento": {
+            "@odata.type": "SiMaVeh.Domain.Models.TipoDocumento"
+          },
           "Telefonos": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.Telefono"
             }
           ],
-          "TipoDocumento": {
-            "@odata.type": "SiMaVeh.Domain.Models.TipoDocumento"
-          }
-        }
-      },
-      "SiMaVeh.Domain.Models.Reparador": {
-        "value": {
           "EntidadesReparadoras": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.EntidadReparadora"
@@ -33910,59 +33715,63 @@
       },
       "SiMaVeh.Domain.Models.Repuesto": {
         "value": {
-          "CodigoIdentificador": "String",
-          "Kits": [
-            {
-              "@odata.type": "SiMaVeh.Domain.Models.Kit"
-            }
-          ],
+          "Id": 0,
+          "Marca": {
+            "@odata.type": "SiMaVeh.Domain.Models.Marca"
+          },
+          "CodigoIdentificador": "string",
+          "TargetMantenimiento": {
+            "@odata.type": "SiMaVeh.Domain.Models.TargetMantenimiento"
+          },
           "PeriodicidadesMantenimiento": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.PeriodicidadMantenimiento"
+            }
+          ],
+          "Kits": [
+            {
+              "@odata.type": "SiMaVeh.Domain.Models.Kit"
             }
           ],
           "RecomendacionesModeloVehiculo": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.ModeloVehiculo"
             }
-          ],
-          "TargetMantenimiento": {
-            "@odata.type": "SiMaVeh.Domain.Models.TargetMantenimiento"
-          }
+          ]
         }
       },
       "SiMaVeh.Domain.Models.ServicioReparador": {
         "value": {
-          "EntidadReparadora": {
-            "@odata.type": "SiMaVeh.Domain.Models.EntidadReparadora"
-          },
-          "FechaFin": "0001-01-01T00:00:00.0000000+00:00",
           "FechaInicio": "0001-01-01T00:00:00.0000000+00:00",
-          "Id": 0,
+          "FechaFin": "0001-01-01T00:00:00.0000000+00:00",
+          "MontoManoObra": 0,
           "KilometrajeVehiculo": 0,
+          "Id": 0,
           "Mantenimientos": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.Mantenimiento"
             }
           ],
-          "MonedaMontoManoObra": {
-            "@odata.type": "SiMaVeh.Domain.Models.Moneda"
+          "EntidadReparadora": {
+            "@odata.type": "SiMaVeh.Domain.Models.EntidadReparadora"
           },
-          "MontoManoObra": 0,
           "Vehiculo": {
             "@odata.type": "SiMaVeh.Domain.Models.Vehiculo"
+          },
+          "MonedaMontoManoObra": {
+            "@odata.type": "SiMaVeh.Domain.Models.Moneda"
           }
         }
       },
       "SiMaVeh.Domain.Models.Telefono": {
         "value": {
-          "Id": 0,
           "Numero": 0,
-          "Persona": {
-            "@odata.type": "SiMaVeh.Domain.Models.Persona"
-          },
+          "Id": 0,
           "TipoTelefono": {
             "@odata.type": "SiMaVeh.Domain.Models.TipoTelefono"
+          },
+          "Persona": {
+            "@odata.type": "SiMaVeh.Domain.Models.Persona"
           }
         }
       },
@@ -33971,51 +33780,63 @@
           "CoeficienteCambio": 0,
           "Fecha": "0001-01-01T00:00:00.0000000+00:00",
           "Id": 0,
-          "MonedaDestino": {
+          "MonedaOrigen": {
             "@odata.type": "SiMaVeh.Domain.Models.Moneda"
           },
-          "MonedaOrigen": {
+          "MonedaDestino": {
             "@odata.type": "SiMaVeh.Domain.Models.Moneda"
           }
         }
       },
       "SiMaVeh.Domain.Models.TipoDocumento": {
         "value": {
-          "Descripcion": "String",
-          "Id": 0,
-          "Nombre": "String"
+          "Nombre": "string",
+          "Descripcion": "string",
+          "Id": 0
         }
       },
       "SiMaVeh.Domain.Models.TipoEntidadReparadora": {
         "value": {
-          "Descripcion": "String",
-          "Id": 0,
-          "Nombre": "String"
+          "Nombre": "string",
+          "Descripcion": "string",
+          "Id": 0
         }
       },
       "SiMaVeh.Domain.Models.TipoFuenteEnergia": {
         "value": {
-          "Descripcion": "String",
-          "Id": 0,
-          "Nombre": "String"
+          "Nombre": "string",
+          "Descripcion": "string",
+          "Id": 0
         }
       },
       "SiMaVeh.Domain.Models.TipoTelefono": {
         "value": {
-          "Descripcion": "String",
-          "Id": 0,
-          "Nombre": "String"
+          "Nombre": "string",
+          "Descripcion": "string",
+          "Id": 0
         }
       },
       "SiMaVeh.Domain.Models.UbicacionPieza": {
         "value": {
-          "Id": "String (identifier)",
+          "Id": "string (identifier)",
           "Izquierda": true,
           "Superior": true
         }
       },
       "SiMaVeh.Domain.Models.Usuario": {
         "value": {
+          "Nombre": "string",
+          "Apellido": "string",
+          "NumeroDocumento": "string",
+          "Id": 0,
+          "TipoDocumento": {
+            "@odata.type": "SiMaVeh.Domain.Models.TipoDocumento"
+          },
+          "Telefonos": [
+            {
+              "@odata.type": "SiMaVeh.Domain.Models.Telefono"
+            }
+          ],
           "Vehiculos": [
             {
               "@odata.type": "SiMaVeh.Domain.Models.Vehiculo"

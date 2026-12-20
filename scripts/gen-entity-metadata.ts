@@ -35,6 +35,14 @@ function propertiesOf(type: string): Json {
   return Object.assign({}, ...parts.map((p) => (p.$ref ? propertiesOf(refName(p.$ref)!) : (p.properties ?? {}))));
 }
 
+/** Valor de una extension del esquema de un tipo, juntando las de sus tipos base (allOf). */
+function schemaExtensionOf(type: string, extension: string): Json[] {
+  const schema = schemas[type];
+  if (!schema) return [];
+  const parts: Json[] = schema.allOf ?? [schema];
+  return parts.flatMap((p) => (p.$ref ? schemaExtensionOf(refName(p.$ref)!, extension) : (p[extension] ?? [])));
+}
+
 /** Tipo base directo (allOf con $ref), si lo tiene. */
 const baseTypeOf = (type: string) => refName(schemas[type]?.allOf?.find((p: Json) => p.$ref)?.$ref);
 
@@ -87,16 +95,30 @@ function fieldOf(name: string, schema: Json) {
     field.kind = 'boolean';
   } else if (schema.type === 'string') {
     field.kind = schema.format === 'date-time' ? 'datetime' : 'string';
+    if (field.kind === 'string' && schema.minLength !== undefined) field.minLength = schema.minLength;
+    if (field.kind === 'string' && schema.maxLength !== undefined) field.maxLength = schema.maxLength;
   } else if (schema.type === 'number' || schema.type === 'integer') {
     field.kind =
       schema.format === 'decimal' || schema.format === 'double' || schema.format === 'float' ? 'decimal' : 'integer';
+    // OpenAPI 3.0: exclusiveMinimum/exclusiveMaximum son booleanos que modifican minimum/maximum.
     if (schema.minimum !== undefined) field.min = schema.minimum;
+    if (schema.minimum !== undefined && schema.exclusiveMinimum === true) field.minExclusive = true;
     if (schema.maximum !== undefined) field.max = schema.maximum;
+    if (schema.maximum !== undefined && schema.exclusiveMaximum === true) field.maxExclusive = true;
   } else {
     throw new Error(`Campo ${name}: tipo no soportado (${JSON.stringify(schema)})`);
   }
+  // Reglas entre campos (extension propia de la API): { operador, propiedad }.
+  const comparaciones: Json[] = schema['x-simaveh-comparaciones'] ?? [];
+  if (comparaciones.length)
+    field.comparaciones = comparaciones.map((c) => {
+      if (!OPERADORES.includes(c.operador)) throw new Error(`Campo ${name}: operador no soportado (${c.operador})`);
+      return { operador: c.operador, campo: c.propiedad };
+    });
   return field;
 }
+
+const OPERADORES = ['igual', 'distinto', 'menor', 'menorOIgual', 'mayor', 'mayorOIgual'];
 
 const metadata: Json = {};
 for (const { set, type, entityPath } of sets) {
@@ -148,11 +170,23 @@ for (const { set, type, entityPath } of sets) {
   const rolesModificacion = roles(spec.paths[entityPath]?.patch, 'el PATCH');
   const rolesBaja = roles(spec.paths[entityPath]?.delete, 'el DELETE');
 
+  // Al menos uno de varios campos (extension propia de la API): { propiedades, nombre, mensaje }.
+  const alMenosUno = schemaExtensionOf(type, 'x-simaveh-al-menos-uno').map((r) => {
+    const faltantes = r.propiedades.filter((p: string) => !fields.some((f) => f.name === p));
+    if (faltantes.length) throw new Error(`${set}: x-simaveh-al-menos-uno con campos desconocidos (${faltantes})`);
+    return { campos: r.propiedades, nombre: r.nombre };
+  });
+  for (const field of fields)
+    for (const c of field.comparaciones ?? [])
+      if (!fields.some((f) => f.name === c.campo))
+        throw new Error(`${set}.${field.name}: x-simaveh-comparaciones con un campo desconocido (${c.campo})`);
+
   metadata[set] = {
     set,
     type,
     key: { name: 'Id', kind: keyKind },
     fields,
+    alMenosUno,
     navigations,
     rolesAlta,
     rolesModificacion,

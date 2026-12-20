@@ -3,7 +3,7 @@
  */
 
 export interface Moneda {
-  /** @nullable */
-  Nombre?: string | null;
+  /** @minLength 1 */
+  Nombre?: string;
   Id?: string;
 }

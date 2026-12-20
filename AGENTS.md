@@ -52,12 +52,12 @@ Es la regla mas importante del repo:
 
 `npm run api:gen` produce:
 
-| Archivo generado                             | Contenido                                                                                                                                                                                     |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/api/generated/endpoints/<set>/<set>.ts` | Funciones y `inject*` de TanStack Query para Angular por entity set (orval)                                                                                                                   |
-| `src/api/generated/model/`                   | Tipos de las entidades (orval)                                                                                                                                                                |
-| `src/api/generated/entities.ts`              | `EntitySet`, `ENTITY_SETS`, `MODEL_NAMESPACE` y `ENTITY_METADATA`: campos con tipo, clave, enums, navegaciones con sus sets destino y si se pueden asignar (`scripts/gen-entity-metadata.ts`) |
-| `src/api/generated/entity-api.ts`            | `ENTITY_API`: mapa set → funciones CRUD de orval (`list`, `get`, `create`, `update`, `remove`)                                                                                                |
+| Archivo generado                             | Contenido                                                                                                                                                                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/api/generated/endpoints/<set>/<set>.ts` | Funciones y `inject*` de TanStack Query para Angular por entity set (orval)                                                                                                                                         |
+| `src/api/generated/model/`                   | Tipos de las entidades (orval)                                                                                                                                                                                      |
+| `src/api/generated/entities.ts`              | `EntitySet`, `ENTITY_SETS`, `MODEL_NAMESPACE` y `ENTITY_METADATA`: campos con tipo, clave, enums, reglas de validacion, navegaciones con sus sets destino y si se pueden asignar (`scripts/gen-entity-metadata.ts`) |
+| `src/api/generated/entity-api.ts`            | `ENTITY_API`: mapa set → funciones CRUD de orval (`list`, `get`, `create`, `update`, `remove`)                                                                                                                      |
 
 `entities.ts` y `entity-api.ts` van separados para que el menu y las rutas no carguen todo el cliente.
 
@@ -185,7 +185,7 @@ src/
   - Campos y relaciones simples, con link al detalle de la relacionada.
   - Una tarjeta por coleccion (`mat-list` + `mat-paginator`), con agregar y quitar segun `canAdd` y `canRemove`.
 - Formulario:
-  - El schema zod se arma desde los campos: `nullable` → opcional; `min`/`max`; enums.
+  - Las reglas salen **todas del contrato** (la API publica las de sus validadores; no escribir reglas por entidad a mano). Estan en `entity-form-body/reglas.ts` (logica pura, con tests). El schema zod de cada campo: `nullable` → opcional; `min`/`max` (`minExclusive`/`maxExclusive` = `exclusiveMinimum`/`exclusiveMaximum` del contrato, "Tiene que ser mayor que"); `maxLength`/`minLength`; enums. Las reglas entre campos (`comparaciones` de cada campo, de `x-simaveh-comparaciones`, y `alMenosUno` de la entidad, de `x-simaveh-al-menos-uno`) se agregan con `validate()` de Signal Forms, fuera del schema zod: un refine del objeto no corre mientras otro campo tenga un error de tipo. "Al menos uno" muestra el error en el primero de sus campos.
   - Signal Forms: `form(modelo, p => validateStandardSchema(p, schema), { submission: { action } })` con `[formRoot]` en el `<form>`: al enviar marca todos los campos y ejecuta la accion solo si son validos. Se suma `required()` en los obligatorios (el atributo `[required]` no se puede poner junto a `[formField]`). Al enviar se usa `schema.parse(...)` para obtener los valores transformados (trim, `''` → `null`).
   - **`[formField]` va siempre sobre el `matInput`** (o el `mat-select`, `mat-slide-toggle`, ...), nunca sobre un componente que lo envuelva: asi el error, el asterisco y el borde rojo los maneja Material. Los errores se ven al salir del campo (default de Material), con `<mat-error>{{ mensajeError(campo) }}</mat-error>` (`src/shared/forms/mensaje-error.ts`).
   - Inputs por tipo: `matInput`, `matInput` con la directiva `appNumero` (formato es-AR; no usar `type="number"`, que leeria `1.234` como 1,234), `mat-slide-toggle`, `mat-select` de enum y `matInput type="datetime-local"`.
@@ -251,7 +251,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.10.0** (busqueda por relaciones, numeros y fechas; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.11.0** (validaciones del dominio tomadas del contrato de la API 0.14.0; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.

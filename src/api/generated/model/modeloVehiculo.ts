@@ -10,8 +10,8 @@ import type { Repuesto } from './repuesto';
 import type { TipoFuenteEnergia } from './tipoFuenteEnergia';
 
 export interface ModeloVehiculo {
-  /** @nullable */
-  Version?: string | null;
+  /** @minLength 1 */
+  Version?: string;
   Id?: number;
   GrupoModelo?: GrupoModelo | null;
   Airbags?: EquipamientoAirbags | null;

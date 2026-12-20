@@ -4,8 +4,8 @@
 import type { Marca } from './marca';
 
 export interface GrupoModelo {
-  /** @nullable */
-  Nombre?: string | null;
+  /** @minLength 1 */
+  Nombre?: string;
   Id?: number;
   Marca?: Marca | null;
 }

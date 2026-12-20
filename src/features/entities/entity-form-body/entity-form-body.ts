@@ -13,6 +13,7 @@ import {
   FormRoot,
   form,
   required,
+  validate,
   validateStandardSchema,
   type FieldTree,
   type SchemaPath,
@@ -48,11 +49,12 @@ import {
   type EntityDefinition,
 } from '../../../entities/registry';
 import type { EntityKey, EntityRecord, FieldMeta, NavigationMeta } from '../../../entities/types';
-import { isoALocal, localAIso } from '../../../lib/fechas';
+import { isoALocal } from '../../../lib/fechas';
 import { mensajeError } from '../../../shared/forms/mensaje-error';
 import { Numero } from '../../../shared/forms/numero';
 import { EntitySelect, type EntityRef } from '../entity-select/entity-select';
 import { ReferenceAssignmentError, injectSaveEntity } from '../data/entity-queries';
+import { REQUIRED, errorComparacion, faltaAlMenosUno, fieldSchema, mensajeAlMenosUno } from './reglas';
 
 type Valores = Record<string, unknown>;
 type Relaciones = Record<string, EntityRef | null>;
@@ -63,41 +65,9 @@ interface Modelo {
   relaciones: Relaciones;
 }
 
-const REQUIRED = 'Campo obligatorio.';
-
 /** Campos editables: la clave numerica la asigna la API; la de texto se carga solo en el alta. */
 const editableFields = (definition: EntityDefinition, isEdit: boolean) =>
   definition.fields.filter((f) => f.name !== definition.key.name || (definition.key.kind === 'string' && !isEdit));
-
-function fieldSchema(field: FieldMeta, isKey: boolean): z.ZodType {
-  switch (field.kind) {
-    case 'string': {
-      if (isKey || !field.nullable) return z.string({ error: REQUIRED }).trim().min(1, REQUIRED);
-      return z
-        .string()
-        .trim()
-        .transform((v) => (v === '' ? null : v))
-        .nullable();
-    }
-    case 'integer':
-    case 'decimal': {
-      let n = z.number({ error: REQUIRED });
-      if (field.kind === 'integer') n = n.int('Debe ser un número entero.');
-      if (field.min !== undefined) n = n.min(field.min, `Mínimo ${field.min}.`);
-      if (field.max !== undefined) n = n.max(field.max, `Máximo ${field.max}.`);
-      return field.nullable ? n.nullable() : n;
-    }
-    case 'boolean':
-      return z.boolean();
-    case 'enum': {
-      const e = z.enum(field.enumValues as [string, ...string[]], { error: REQUIRED });
-      return field.nullable ? e.nullable() : e;
-    }
-    case 'datetime':
-      // El campo edita texto local; a la API va en ISO con zona horaria.
-      return (field.nullable ? z.string() : z.string().min(1, REQUIRED)).transform(localAIso);
-  }
-}
 
 function valorInicial(field: FieldMeta, entity?: EntityRecord) {
   const valor = entity?.[field.name];
@@ -285,13 +255,36 @@ export class EntityFormBody implements OnInit {
       campos: Object.fromEntries(fields.map((f) => [f.name, valorInicial(f, entity)])),
       relaciones: this.asignadas,
     });
-    // Las reglas salen del schema zod; `required` ademas marca el campo como obligatorio (asterisco y aria-required).
+    // Reglas del contrato (ver reglas.ts): las de cada campo en el schema zod; `required` ademas marca el campo como
+    // obligatorio (asterisco y aria-required).
     this.formulario = form(
       this.modelo,
       (p) => {
         validateStandardSchema(p.campos, this.schema() as z.ZodType<Valores>);
         const campos = p.campos as unknown as Record<string, SchemaPath<unknown>>;
         for (const f of fields) if (this.requerido(f)) required(campos[f.name]!, { message: REQUIRED });
+        // Reglas entre campos del contrato. Van aparte del schema zod para que se vean aunque otro campo tenga errores.
+        const porNombre = new Map(fields.map((f) => [f.name, f]));
+        for (const f of fields)
+          for (const c of f.comparaciones ?? []) {
+            const otro = porNombre.get(c.campo);
+            if (!otro) continue;
+            validate(campos[f.name]!, ({ value, valueOf }) => {
+              const message = errorComparacion(f, value(), c, otro, valueOf(campos[otro.name]!));
+              return message ? { kind: 'comparacion', message } : undefined;
+            });
+          }
+        // "Al menos uno": el error se muestra en el primero de los campos.
+        for (const regla of this.definition().alMenosUno) {
+          const presentes = regla.campos.filter((c) => porNombre.has(c));
+          if (presentes.length === 0) continue;
+          validate(campos[presentes[0]!]!, ({ valueOf }) => {
+            const valores = Object.fromEntries(presentes.map((c) => [c, valueOf(campos[c]!)]));
+            return faltaAlMenosUno(regla, valores)
+              ? { kind: 'alMenosUno', message: mensajeAlMenosUno(regla) }
+              : undefined;
+          });
+        }
         // El padre es obligatorio; una relacion ya asignada, tambien: por diseño no se vacia (no hay DELETE $ref).
         const relaciones = p.relaciones as unknown as Record<string, SchemaPath<EntityRef | null>>;
         for (const n of navigations)

@@ -5,8 +5,8 @@ import type { Localidad } from './localidad';
 import type { Provincia } from './provincia';
 
 export interface Partido {
-  /** @nullable */
-  Nombre?: string | null;
+  /** @minLength 1 */
+  Nombre?: string;
   Id?: number;
   Provincia?: Provincia | null;
   Localidades?: Localidad[];

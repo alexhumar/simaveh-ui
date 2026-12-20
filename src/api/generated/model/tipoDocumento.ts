@@ -3,9 +3,12 @@
  */
 
 export interface TipoDocumento {
-  /** @nullable */
-  Nombre?: string | null;
-  /** @nullable */
+  /** @minLength 1 */
+  Nombre?: string;
+  /**
+   * @maxLength 100
+   * @nullable
+   */
   Descripcion?: string | null;
   Id?: number;
 }

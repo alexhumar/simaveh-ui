@@ -6,8 +6,8 @@ import type { TipoTelefono } from './tipoTelefono';
 
 export interface Telefono {
   /**
-   * @minimum -2147483648
    * @maximum 2147483647
+   * @exclusiveMinimum 0
    */
   Numero?: number;
   Id?: number;

@@ -8,8 +8,8 @@ import type { Recambio } from './recambio';
 import type { TargetMantenimiento } from './targetMantenimiento';
 
 export type Repuesto = Recambio & {
-  /** @nullable */
-  CodigoIdentificador?: string | null;
+  /** @minLength 1 */
+  CodigoIdentificador?: string;
   TargetMantenimiento?: TargetMantenimiento | null;
   PeriodicidadesMantenimiento?: PeriodicidadMantenimiento[];
   Kits?: Kit[];

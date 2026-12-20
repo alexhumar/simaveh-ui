@@ -4,10 +4,10 @@
 import type { Partido } from './partido';
 
 export interface Localidad {
-  /** @nullable */
-  Nombre?: string | null;
-  /** @nullable */
-  CPA?: string | null;
+  /** @minLength 1 */
+  Nombre?: string;
+  /** @minLength 1 */
+  CPA?: string;
   Id?: number;
   Partido?: Partido | null;
 }

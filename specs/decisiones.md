@@ -2,6 +2,15 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-20 — Validaciones del dominio desde el contrato (UI 0.11.0)
+
+Figuraba como pendiente: los textos obligatorios, los mínimos (`> 0`, `> 1890`), las fechas coherentes de un servicio y los plazos de la periodicidad se validaban recién en la API, al guardar.
+
+- **Las reglas salen del contrato, derivadas de los validadores de la API** (decisión del usuario; ver `simaveh/specs/decisiones.md`, API 0.14.0). El front no tiene reglas escritas a mano por entidad: el generador de metadata las lee del contrato, igual que los tipos y los permisos.
+- **Las dos reglas entre campos también vienen del contrato** (decisión del usuario), como extensiones de la API (`x-simaveh-comparaciones`, `x-simaveh-al-menos-uno`). El formulario las aplica fuera del schema zod, para que se vean aunque otros campos tengan errores.
+- **Los mensajes son del front**, con las etiquetas de los campos (ej. "No puede ser anterior a «Fecha inicio»."). Los de la API usan los nombres de las propiedades y no llevan tildes.
+- **La API mínima sigue siendo la 0.12.1**: el contrato 0.14.0 solo publica reglas que la API ya validaba, así que con una API anterior el comportamiento es el mismo.
+
 ## 2026-12-20 — Búsqueda por relaciones, números y fechas (UI 0.10.0)
 
 Figuraba como pendiente: el listado no buscaba por campos de entidades relacionadas (ej. servicios por patente) ni por números o fechas.
