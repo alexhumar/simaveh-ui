@@ -4,16 +4,14 @@ import IconKey from '@tabler/icons-vue/icons/IconKey';
 import IconPencil from '@tabler/icons-vue/icons/IconPencil';
 import IconPlus from '@tabler/icons-vue/icons/IconPlus';
 import IconTrash from '@tabler/icons-vue/icons/IconTrash';
-import { useQueries, useQueryClient } from '@tanstack/vue-query';
+import { useQueryClient } from '@tanstack/vue-query';
 import { computed, shallowRef } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useDeleteCuenta, useListCuentas } from '../../api/generated/endpoints/cuentas/cuentas';
-import { getListUsuarioQueryOptions } from '../../api/generated/endpoints/usuarios/usuarios';
 import type { Cuenta } from '../../api/generated/model/cuenta';
 import { useAuth } from '../../core/auth/auth';
 import { notificar } from '../../core/notificaciones';
-import { displayEntity, displayFieldsOf, entityPath } from '../../entities/registry';
-import type { EntityRecord } from '../../entities/types';
+import { entityPath } from '../../entities/registry';
 import Boton from '../../shared/ui/Boton.vue';
 import BotonIcono from '../../shared/ui/BotonIcono.vue';
 import ConfirmarDialogo from '../../shared/ui/ConfirmarDialogo.vue';
@@ -25,12 +23,10 @@ import MenuAcciones, { type AccionMenu } from '../../shared/ui/MenuAcciones.vue'
 import SinAcceso from '../../shared/ui/SinAcceso.vue';
 import CuentaFormDialogo from './CuentaFormDialogo.vue';
 import RestablecerPasswordDialogo from './RestablecerPasswordDialogo.vue';
+import { useNombresUsuarios } from './nombres-usuarios';
 import { refrescarCuentas } from './refrescar-cuentas';
 
 /** Administración de cuentas de acceso (solo administradores; la API lo exige igual). */
-
-/** La API devuelve a lo sumo 25 elementos por respuesta: los ids se piden en tandas de ese tamaño. */
-const TANDA = 25;
 
 const { cuenta: propia, permisos } = useAuth();
 const queryClient = useQueryClient();
@@ -42,32 +38,9 @@ const formulario = shallowRef<{ cuenta?: Cuenta } | null>(null);
 const aRestablecer = shallowRef<Cuenta | null>(null);
 const aEliminar = shallowRef<Cuenta | null>(null);
 
-/**
- * Texto de cada persona vinculada, con un pedido por tanda (`Id eq 1 or Id eq 2 ...`) en lugar de uno por cuenta.
- * Mientras carga, o si falla, cada fila muestra "Usuario #id".
- */
-const tandas = computed(() => {
-  const ids = (cuentas.value ?? []).flatMap((c) => (c.usuarioId != null ? [c.usuarioId] : []));
-  const unicos = [...new Set(ids)].sort((a, b) => a - b);
-  return Array.from({ length: Math.ceil(unicos.length / TANDA) }, (_, i) => unicos.slice(i * TANDA, (i + 1) * TANDA));
-});
-const usuarios = useQueries({
-  queries: computed(() =>
-    tandas.value.map((tanda) =>
-      getListUsuarioQueryOptions({
-        $filter: tanda.map((id) => `Id eq ${id}`).join(' or '),
-        $select: ['Id', ...displayFieldsOf('Usuario')],
-      }),
-    ),
-  ),
-});
-const nombres = computed(
-  () =>
-    new Map(
-      usuarios.value
-        .flatMap((r) => r.data?.value ?? [])
-        .map((u) => [u.Id, displayEntity(u as EntityRecord, 'Usuario')]),
-    ),
+/** Texto de cada persona vinculada. Mientras carga, o si falla, cada fila muestra "Usuario #id". */
+const nombres = useNombresUsuarios(() =>
+  (cuentas.value ?? []).flatMap((c) => (c.usuarioId != null ? [c.usuarioId] : [])),
 );
 
 const accionesDe = (cuenta: Cuenta): AccionMenu[] => [

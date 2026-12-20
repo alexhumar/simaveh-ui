@@ -3,101 +3,42 @@ import IconArrowDown from '@tabler/icons-vue/icons/IconArrowDown';
 import IconArrowUp from '@tabler/icons-vue/icons/IconArrowUp';
 import IconPlus from '@tabler/icons-vue/icons/IconPlus';
 import IconSearch from '@tabler/icons-vue/icons/IconSearch';
-import { refDebounced } from '@vueuse/core';
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useAuth } from '../../core/auth/auth';
-import {
-  displayEntity,
-  entityPath,
-  fieldLabel,
-  formatValue,
-  keyOf,
-  searchFieldsOf,
-  searchFilter,
-  textoNuevo,
-  type EntityDefinition,
-} from '../../entities/registry';
-import type { EntityRecord } from '../../entities/types';
+import { entityPath, searchFieldsOf, textoNuevo, type EntityDefinition } from '../../entities/registry';
 import Boton from '../../shared/ui/Boton.vue';
 import Encabezado from '../../shared/ui/Encabezado.vue';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
 import IndicadorCarga from '../../shared/ui/IndicadorCarga.vue';
 import Paginador from '../../shared/ui/Paginador.vue';
-import { useEntityList } from './data/entity-queries';
-import { TAMANIOS_PAGINA, estadoDesdeListado, useEstadoListado } from './data/estado-listado';
+import type { Columna } from './data/columnas-listado';
+import { TAMANIOS_PAGINA, estadoDesdeListado } from './data/estado-listado';
+import { useListadoEntidad } from './data/listado-entidad';
 
 /**
  * Listado de un entity set: busqueda, orden por columna y paginacion, con el estado en la URL
- * (ver `useEstadoListado`). El texto de la busqueda se aplica con debounce.
+ * (ver `useListadoEntidad`).
  */
 const props = defineProps<{ definition: EntityDefinition }>();
 
-interface Columna {
-  name: string;
-  label: string;
-  sortable: boolean;
-  render: (entity: EntityRecord) => string;
-}
-
-function columnasDe(definition: EntityDefinition): Columna[] {
-  const campos: Columna[] = definition.fields.map((f) => ({
-    name: f.name,
-    label: fieldLabel(f.name),
-    sortable: true,
-    render: (e) => formatValue(e[f.name], f),
-  }));
-  const relaciones: Columna[] = definition.navigations
-    .filter((n) => !n.collection)
-    .map((n) => ({
-      name: n.name,
-      label: fieldLabel(n.name),
-      sortable: false,
-      render: (e) => displayEntity(e[n.name] as EntityRecord | null, n.targetType),
-    }));
-  // Id primero, luego campos y relaciones simples.
-  const todas = [...campos, ...relaciones].sort((a, b) => Number(b.name === 'Id') - Number(a.name === 'Id'));
-  if (!definition.listColumns) return todas;
-  return definition.listColumns.map((name) => todas.find((c) => c.name === name)).filter((c): c is Columna => !!c);
-}
-
 const router = useRouter();
 const { permisos } = useAuth();
-const { estado, search, setBusqueda, setPagina, setTam, alternarOrden } = useEstadoListado(() => props.definition);
-const busquedaAplicada = refDebounced(
-  computed(() => estado.value.busqueda),
-  300,
-);
-
-const columnas = computed(() => columnasDe(props.definition));
-const tam = computed(() => Number(estado.value.tam));
-
-const { data, error, isPending, isFetching } = useEntityList(
-  () => props.definition.set,
-  () => {
-    const { pagina, orden } = estado.value;
-    const expand = props.definition.navigations.filter(
-      (n) => !n.collection && columnas.value.some((c) => c.name === n.name),
-    );
-    return {
-      $top: tam.value,
-      $skip: (pagina - 1) * tam.value,
-      $count: true,
-      $filter: searchFilter(props.definition, busquedaAplicada.value),
-      $orderby: [`${orden.field}${orden.desc ? ' desc' : ''}`],
-      $expand: expand.length ? expand.map((n) => n.name) : undefined,
-    };
-  },
-);
-
-/** Filas ya formateadas: el link al detalle y el texto de cada celda. */
-const filas = computed(() =>
-  (data.value?.value ?? []).map((entity) => ({
-    ruta: entityPath(props.definition.set, keyOf(props.definition, entity)),
-    celdas: columnas.value.map((c) => c.render(entity)),
-  })),
-);
-const total = computed(() => data.value?.['@odata.count'] ?? 0);
+const {
+  estado,
+  search,
+  setBusqueda,
+  setPagina,
+  setTam,
+  alternarOrden,
+  columnas,
+  tam,
+  filas,
+  total,
+  error,
+  isPending,
+  isFetching,
+} = useListadoEntidad(() => props.definition);
 
 const hayCamposDeTexto = computed(() => searchFieldsOf(props.definition).length > 0);
 const puedeBuscar = computed(() => hayCamposDeTexto.value || props.definition.key.kind === 'number');
@@ -113,16 +54,6 @@ const ordenDe = (c: Columna) => {
   if (estado.value.orden.field !== c.name) return 'none';
   return estado.value.orden.desc ? 'descending' : 'ascending';
 };
-
-// Pagina que ya no existe (URL vieja, o se borro el ultimo registro de la ultima): pasar a la ultima.
-watch(
-  () => {
-    const ultima = Math.max(1, Math.ceil(total.value / tam.value));
-    return total.value > 0 && estado.value.pagina > ultima ? ultima : undefined;
-  },
-  (ultima) => ultima && setPagina(ultima, true),
-  { immediate: true },
-);
 </script>
 
 <template>

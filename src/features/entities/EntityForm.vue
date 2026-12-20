@@ -1,42 +1,23 @@
 <script setup lang="ts">
-import { computed, type Component } from 'vue';
-import { useRouter } from 'vue-router';
 import { z } from 'zod';
-import type { EntitySet } from '../../api/generated/entities';
 import { useAuth } from '../../core/auth/auth';
-import { notificar } from '../../core/notificaciones';
-import { CAMPOS_SIN_MILES } from '../../entities/config';
-import {
-  concordar,
-  displayEntity,
-  entityPath,
-  enumLabel,
-  fieldLabel,
-  textoNuevo,
-  type EntityDefinition,
-} from '../../entities/registry';
-import type { EntityKey, EntityRecord, FieldMeta } from '../../entities/types';
-import CampoFecha from '../../shared/forms/CampoFecha.vue';
-import CampoNumero from '../../shared/forms/CampoNumero.vue';
-import CampoTexto from '../../shared/forms/CampoTexto.vue';
-import Interruptor from '../../shared/forms/Interruptor.vue';
-import Selector from '../../shared/forms/Selector.vue';
+import { displayEntity, entityPath, textoNuevo, type EntityDefinition } from '../../entities/registry';
+import type { EntityKey, EntityRecord } from '../../entities/types';
 import { useFormulario, type CampoEnlazado } from '../../shared/forms/formulario';
 import Aviso from '../../shared/ui/Aviso.vue';
 import Boton from '../../shared/ui/Boton.vue';
 import Encabezado, { type Miga } from '../../shared/ui/Encabezado.vue';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
 import EntitySelect, { type EntityRef } from './EntitySelect.vue';
+import { controlesDe } from './controles-formulario';
 import {
   REQUERIDO,
   camposEditables,
-  esRequerido,
-  relacionInicial,
-  relacionesDelFormulario,
+  relacionesConValores,
   schemaDeCampo,
   valorInicial,
 } from './data/campos-formulario';
-import { ReferenceAssignmentError, useSaveEntity } from './data/entity-queries';
+import { nombresFallidos, useGuardarEntidad } from './data/guardar-entidad';
 
 /**
  * Formulario de una entidad. Se monta con la entidad ya cargada (en edicion) y arma campos, reglas y relaciones una
@@ -44,7 +25,6 @@ import { ReferenceAssignmentError, useSaveEntity } from './data/entity-queries';
  */
 const props = defineProps<{ definition: EntityDefinition; entityKey?: EntityKey; entity?: EntityRecord }>();
 
-const router = useRouter();
 const { permisos } = useAuth();
 const { definition, entityKey } = props;
 const esEdicion = entityKey !== undefined;
@@ -56,46 +36,15 @@ const esEdicion = entityKey !== undefined;
 const alta = esEdicion ? undefined : permisos.value.altaDesdePadre(definition.set);
 
 const fields = camposEditables(definition, esEdicion);
-const relaciones = relacionesDelFormulario(definition, permisos.value.esAdmin).map((n) => {
-  const inicial = relacionInicial(n, props.entity);
-  const esPadre = n.name === alta?.navegacionHijo;
-  return {
-    nombre: n.name,
-    label: fieldLabel(n.name),
-    sets: (esPadre ? [alta!.setPadre] : n.targetSets) as EntitySet[],
-    inicial,
-    // El padre es obligatorio; una relacion ya asignada, tambien: la API no permite vaciarla (no hay DELETE $ref).
-    requerido: esPadre || inicial !== null,
-  };
-});
+const relaciones = relacionesConValores(definition, permisos.value.esAdmin, alta, props.entity);
+const controles = controlesDe(definition, fields);
 
-/** Control de cada campo segun su tipo, con sus propiedades. */
-function controlDe(f: FieldMeta): { componente: Component; props?: Record<string, unknown> } {
-  switch (f.kind) {
-    case 'boolean':
-      return { componente: Interruptor };
-    case 'integer':
-      return { componente: CampoNumero, props: { entero: true, sinMiles: CAMPOS_SIN_MILES.has(f.name) } };
-    case 'decimal':
-      return { componente: CampoNumero };
-    case 'datetime':
-      return { componente: CampoFecha };
-    case 'enum': {
-      const opciones = (f.enumValues ?? []).map((v) => ({ value: v, label: enumLabel(v) }));
-      return { componente: Selector, props: { opciones, opcional: f.nullable } };
-    }
-    default:
-      return { componente: CampoTexto };
-  }
-}
-const controles = fields.map((f) => {
-  const { componente, props: propias } = controlDe(f);
-  const requerido = esRequerido(definition, f);
-  return {
-    nombre: f.name,
-    componente,
-    props: { ...propias, etiqueta: fieldLabel(f.name), ...(requerido && { requerido }) },
-  };
+const { guardar, guardando, errorRelaciones, errorApi } = useGuardarEntidad({
+  definition,
+  entityKey,
+  alta,
+  fields,
+  relaciones,
 });
 
 type Valores = Record<string, unknown>;
@@ -112,57 +61,11 @@ const { campo, enviar } = useFormulario<Valores, Valores>({
 });
 const campoRelacion = (nombre: string) => campo(nombre) as CampoEnlazado<EntityRef | null>;
 
-const guardado = useSaveEntity(definition.set);
-const { isPending: guardando } = guardado;
-const errorRelaciones = computed(() => {
-  const error = guardado.error.value;
-  return error instanceof ReferenceAssignmentError ? error : null;
-});
-const errorApi = computed(() => errorRelaciones.value?.failed[0]?.error ?? guardado.error.value);
-const nombresFallidos = (error: ReferenceAssignmentError) =>
-  error.failed.map((f) => fieldLabel(f.navigation)).join(', ');
-
 const detalle = (key: EntityKey) => entityPath(definition.set, key);
 const titulo = esEdicion ? `Editar ${definition.singular.toLowerCase()}` : textoNuevo(definition);
 const migas: Miga[] = [{ label: definition.plural, to: entityPath(definition.set) }];
 if (esEdicion) migas.push({ label: displayEntity(props.entity, definition.type), to: detalle(entityKey) });
 const cancelar = esEdicion ? detalle(entityKey) : entityPath(definition.set);
-
-function guardar(valores: Valores) {
-  const valorDe = (nombre: string) => valores[nombre] as EntityRef | null;
-  const padre = alta ? valorDe(alta.navegacionHijo) : null;
-  // Solo las relaciones que cambiaron; la del padre ya queda hecha en el alta.
-  const references = relaciones
-    .filter((r) => r.nombre !== alta?.navegacionHijo)
-    .map((r) => ({ navigation: r.nombre, valor: valorDe(r.nombre), inicial: r.inicial }))
-    .filter(({ valor, inicial }) => valor && (valor.set !== inicial?.set || valor.key !== inicial?.key))
-    .map(({ navigation, valor }) => ({ navigation, targetSet: valor!.set, targetKey: valor!.key }));
-
-  guardado.mutate(
-    {
-      key: entityKey,
-      data: Object.fromEntries(fields.map((f) => [f.name, valores[f.name]])),
-      references,
-      crearDesde:
-        alta && padre
-          ? { setPadre: alta.setPadre as EntitySet, clavePadre: padre.key, navegacionPadre: alta.navegacionPadre }
-          : undefined,
-    },
-    {
-      onSuccess: (key) => {
-        notificar(`${definition.singular} ${concordar(definition, esEdicion ? 'actualizad' : 'cread')}.`);
-        void router.push(detalle(key));
-      },
-      onError: (error) => {
-        // Alta guardada pero con relaciones pendientes: seguir en la edicion del registro creado.
-        if (!(error instanceof ReferenceAssignmentError) || esEdicion) return;
-        const guardada = `${definition.singular} ${concordar(definition, 'guardad')}`;
-        notificar(`${guardada}. No se pudo asignar: ${nombresFallidos(error)}.`);
-        void router.replace(`${detalle(error.key)}/editar`);
-      },
-    },
-  );
-}
 </script>
 
 <template>

@@ -46,6 +46,15 @@ export function leerEstadoListado(params: URLSearchParams, definition: EntityDef
 }
 
 /**
+ * Si la pagina pedida ya no existe (una URL vieja, o se borro el ultimo registro de la ultima pagina), la ultima
+ * pagina con datos; si existe, o no hay registros, undefined.
+ */
+export function paginaFueraDeRango(total: number, tam: number, pagina: number): number | undefined {
+  const ultima = Math.max(1, Math.ceil(total / tam));
+  return total > 0 && pagina > ultima ? ultima : undefined;
+}
+
+/**
  * Estado de un listado guardado en la URL: `?q=texto&pagina=2&tam=10&orden=-Nombre`.
  * Asi se conserva al volver del detalle y funciona con atras/adelante del navegador.
  * Cambiar busqueda, filas u orden vuelve a la pagina 1.

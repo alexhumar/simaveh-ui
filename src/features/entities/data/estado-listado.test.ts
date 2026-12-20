@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENTITIES } from '../../../entities/registry';
-import { leerEstadoListado } from './estado-listado';
+import { leerEstadoListado, paginaFueraDeRango } from './estado-listado';
 
 const leer = (query: string) => leerEstadoListado(new URLSearchParams(query), ENTITIES.Marcas);
 
@@ -27,5 +27,17 @@ describe('leerEstadoListado', () => {
     expect(leer('tam=50').tam).toBe('25');
     expect(leer('pagina=abc').pagina).toBe(1);
     expect(leer('pagina=2.7').pagina).toBe(2);
+  });
+});
+
+describe('paginaFueraDeRango', () => {
+  it('pasa a la ultima pagina si la pedida ya no existe', () => {
+    expect(paginaFueraDeRango(26, 25, 5)).toBe(2);
+    expect(paginaFueraDeRango(25, 25, 2)).toBe(1);
+  });
+
+  it('no cambia una pagina que existe, ni sin registros', () => {
+    expect(paginaFueraDeRango(26, 25, 2)).toBeUndefined();
+    expect(paginaFueraDeRango(0, 25, 3)).toBeUndefined();
   });
 });

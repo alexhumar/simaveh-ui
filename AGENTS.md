@@ -25,7 +25,7 @@ Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres 
 | `npm run api:sync`  | Descarga el contrato desde la API (requiere la API levantada)    |
 | `npm run api:gen`   | Genera `src/api/generated/` (orval + metadata de entidades)      |
 
-**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, odata, http, formulario, estado del listado, fechas, numeros, patente, ruta del inicio); todavia no hay tests de componentes. Usar `npm run test` y no `npx vitest`: en Windows, desde una terminal abierta en `c:\...` (minuscula, como la de VS Code), Vitest se carga dos veces y fallan todos. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
+**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, odata, http, formulario, estado y columnas del listado, campos del formulario, selector de relaciones, cuentas, fechas, numeros, patente, ruta del inicio); todavia no hay tests de componentes. Usar `npm run test` y no `npx vitest`: en Windows, desde una terminal abierta en `c:\...` (minuscula, como la de VS Code), Vitest se carga dos veces y fallan todos. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
 
 ## Specs
 
@@ -114,10 +114,12 @@ src/
                          CampoFecha, CampoPassword, Interruptor, Selector, Desplegable, Segmentado
   features/inicio/       InicioPage, ProximosMantenimientos, RutaMantenimientos + ruta.ts, CartelTotales, FilaTotal
   features/auth/         LoginPage, CambiarPasswordDialogo, politica-password.ts
-  features/cuentas/      CuentasPage, CuentaFormDialogo, RestablecerPasswordDialogo, refrescar-cuentas.ts
+  features/cuentas/      CuentasPage, CuentaFormDialogo, RestablecerPasswordDialogo, refrescar-cuentas.ts,
+                         formulario-cuenta.ts (schema y cuerpos), nombres-usuarios.ts (personas vinculadas)
   features/entities/     CRUD generico: EntityListPage, EntityDetailPage, EntityFormPage (permisos y carga) + EntityForm,
-                         EntitySelect, RelationCollection, data/ (entity-queries, estado-listado, campos-formulario,
-                         entidad-ruta)
+                         EntitySelect, RelationCollection, controles-formulario.ts (control por tipo de campo),
+                         data/ (entity-queries, estado-listado, listado-entidad, columnas-listado, campos-formulario,
+                         guardar-entidad, consulta-selector, entidad-ruta)
 ```
 
 ### Sesion y permisos
@@ -203,7 +205,11 @@ src/
 - Encabezado de cada pantalla con `Encabezado` (titulo, migas y acciones). Textos con genero con `textoNuevo` y `concordar` (registry), no con `femenino ? 'a' : 'o'`.
 - **Organizacion**:
   - Por responsabilidad, no por tipo: `core/` (estado de toda la app), `layout/` (cascara), `shared/ui` y `shared/forms` (reutilizables sin logica de negocio), `features/<feature>/` (pantallas y sus piezas). `entities/` y `lib/` son TS puro.
-  - **Un componente por archivo `.vue`**, en PascalCase, con su logica, su plantilla y sus estilos (convencion de Vue). Lo que comparten dos componentes o se quiere probar sin montar nada va a un `.ts` suelto en la feature (ej. `refrescar-cuentas.ts`, `ruta.ts`); la logica de datos, en `data/`.
+  - **Un componente por archivo `.vue`**, en PascalCase, con su plantilla, su `<script setup>` y sus estilos (convencion de Vue). No se separan en `.html` / `.ts` / `.css` con `src`: `<script setup>` no lo admite y el chequeo de las plantillas pierde alcance.
+  - **El `<script setup>` conecta, no calcula**: props y emits, la llamada a un composable, lo que lee la plantilla y lo propio de la interaccion (foco, teclado, Reka). La logica va a `.ts` de la feature:
+    - Funciones puras (columnas, consultas OData, reglas, schemas, cuerpos de la API), con su `*.test.ts` al lado. Ej.: `columnas-listado.ts`, `campos-formulario.ts`, `formulario-cuenta.ts`, `ruta.ts`.
+    - Composables `useX(...)` cuando combinan estado reactivo, consultas y navegacion; reciben getters, como `useEntityList`. Ej.: `useListadoEntidad`, `useGuardarEntidad`, `useNombresUsuarios`.
+    - La logica de datos de una feature va en `data/`; lo que comparten dos componentes, en un `.ts` suelto de la feature (ej. `refrescar-cuentas.ts`).
 - **Plantillas sin logica**: lo que se muestra se arma en `computed` (modelos de vista: filas, campos, links ya resueltos) y la plantilla solo lo lee. No llamar desde la plantilla a funciones que formatean o arman arrays (se ejecutan en cada deteccion de cambios), ni exponer helpers del registry como propiedades del componente.
 - Enlaces activos del menu con las clases de `RouterLink` (no se calcula a mano).
 - Componentes con `<script setup lang="ts">`, `defineProps` / `defineEmits` con tipos, y estado local con `ref` / `computed`. Estado compartido: un modulo con `ref` y un `useX()` (como `useAuth`); no hace falta Pinia.

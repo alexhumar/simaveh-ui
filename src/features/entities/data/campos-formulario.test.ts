@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { FieldMeta } from '../../../entities/types';
-import { REQUERIDO, schemaDeCampo } from './campos-formulario';
+import { ENTITIES } from '../../../entities/registry';
+import type { AltaDesdePadre, FieldMeta } from '../../../entities/types';
+import {
+  REQUERIDO,
+  referenciasCambiadas,
+  relacionesConValores,
+  schemaDeCampo,
+  type RelacionFormulario,
+} from './campos-formulario';
 
 const campo = (meta: Partial<FieldMeta>): FieldMeta => ({ name: 'X', kind: 'string', nullable: false, ...meta });
 const mensaje = (meta: Partial<FieldMeta>, valor: unknown) =>
@@ -25,5 +32,56 @@ describe('schemaDeCampo', () => {
     const schema = schemaDeCampo(campo({ kind: 'datetime', nullable: true }), false);
     expect(schema.parse('')).toBeNull();
     expect(schema.parse('2026-03-01T10:30')).toMatch(/^2026-03-01T10:30:00/);
+  });
+});
+
+describe('relacionesConValores', () => {
+  const grupo = { Id: 1, Nombre: 'Grupo', Marca: { Id: 492, Nombre: 'Peugeot' } };
+
+  it('alta: sin valor y opcional', () => {
+    expect(relacionesConValores(ENTITIES.GruposModelo, true)).toEqual([
+      { nombre: 'Marca', label: 'Marca', sets: ['Marcas'], inicial: null, requerido: false },
+    ]);
+  });
+
+  it('edicion: la ya asignada trae su valor y no se puede vaciar', () => {
+    const [marca] = relacionesConValores(ENTITIES.GruposModelo, true, undefined, grupo);
+    expect(marca).toMatchObject({ inicial: { set: 'Marcas', key: 492, label: 'Peugeot' }, requerido: true });
+  });
+
+  it('alta desde el padre: solo ofrece el set del padre y es obligatoria', () => {
+    const alta: AltaDesdePadre = {
+      navegacionHijo: 'Marca',
+      setPadre: 'Marcas',
+      navegacionPadre: 'GruposModelo',
+      roles: ['Usuario'],
+    };
+    const [marca] = relacionesConValores(ENTITIES.GruposModelo, false, alta);
+    expect(marca).toMatchObject({ sets: ['Marcas'], requerido: true });
+  });
+});
+
+describe('referenciasCambiadas', () => {
+  const relacion = (nombre: string, inicial: RelacionFormulario['inicial'] = null): RelacionFormulario => ({
+    nombre,
+    label: nombre,
+    sets: ['Marcas'],
+    inicial,
+    requerido: false,
+  });
+  const peugeot = { set: 'Marcas' as const, key: 492, label: 'Peugeot' };
+  const fiat = { set: 'Marcas' as const, key: 7, label: 'Fiat' };
+
+  it('solo las que tienen valor y cambiaron', () => {
+    const relaciones = [relacion('Sin'), relacion('Igual', peugeot), relacion('Nueva'), relacion('Cambiada', peugeot)];
+    const valores = { Sin: null, Igual: peugeot, Nueva: fiat, Cambiada: fiat };
+    expect(referenciasCambiadas(relaciones, valores)).toEqual([
+      { navigation: 'Nueva', targetSet: 'Marcas', targetKey: 7 },
+      { navigation: 'Cambiada', targetSet: 'Marcas', targetKey: 7 },
+    ]);
+  });
+
+  it('la del padre no: la deja hecha el alta', () => {
+    expect(referenciasCambiadas([relacion('Vehiculo')], { Vehiculo: fiat }, 'Vehiculo')).toEqual([]);
   });
 });

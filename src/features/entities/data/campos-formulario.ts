@@ -1,9 +1,18 @@
 import { isValid, parseISO } from 'date-fns';
 import { z } from 'zod';
-import { ENTITIES, displayEntity, keyOf, setOfEntity, type EntityDefinition } from '../../../entities/registry';
-import type { EntityRecord, FieldMeta, NavigationMeta } from '../../../entities/types';
+import type { EntitySet } from '../../../api/generated/entities';
+import {
+  ENTITIES,
+  displayEntity,
+  fieldLabel,
+  keyOf,
+  setOfEntity,
+  type EntityDefinition,
+} from '../../../entities/registry';
+import type { AltaDesdePadre, EntityRecord, FieldMeta, NavigationMeta } from '../../../entities/types';
 import { isoALocal, localAIso } from '../../../lib/fechas';
 import type { EntityRef } from '../EntitySelect.vue';
+import type { ReferenceChange } from './entity-queries';
 
 /** Campos, reglas y valores iniciales del formulario generico, a partir de la metadata de la entidad. */
 
@@ -77,4 +86,52 @@ export function relacionesDelFormulario(definition: EntityDefinition, esAdmin: b
   return relaciones
     .filter((n) => !(n.targetSets.length === 1 && n.targetSets[0] === 'Usuarios'))
     .map((n) => (n.targetSets.includes('Usuarios') ? { ...n, targetSets: ['Usuarios'] } : n));
+}
+
+/** Relacion simple del formulario, con su valor inicial y si es obligatoria. */
+export interface RelacionFormulario {
+  nombre: string;
+  label: string;
+  sets: EntitySet[];
+  inicial: EntityRef | null;
+  requerido: boolean;
+}
+
+/**
+ * Relaciones del formulario con su valor inicial. En un alta a traves del padre, la relacion con el padre solo ofrece
+ * ese set y es obligatoria; una relacion ya asignada tambien, porque la API no permite vaciarla (no hay DELETE $ref).
+ */
+export function relacionesConValores(
+  definition: EntityDefinition,
+  esAdmin: boolean,
+  alta?: AltaDesdePadre,
+  entity?: EntityRecord,
+): RelacionFormulario[] {
+  return relacionesDelFormulario(definition, esAdmin).map((n) => {
+    const inicial = relacionInicial(n, entity);
+    const esPadre = n.name === alta?.navegacionHijo;
+    return {
+      nombre: n.name,
+      label: fieldLabel(n.name),
+      sets: (esPadre ? [alta!.setPadre] : n.targetSets) as EntitySet[],
+      inicial,
+      requerido: esPadre || inicial !== null,
+    };
+  });
+}
+
+/**
+ * Relaciones a asignar con `$ref` al guardar: las que tienen valor y cambiaron. La del padre no, porque el alta a
+ * traves del padre ya la deja hecha.
+ */
+export function referenciasCambiadas(
+  relaciones: RelacionFormulario[],
+  valores: Record<string, unknown>,
+  navegacionPadre?: string,
+): ReferenceChange[] {
+  return relaciones
+    .filter((r) => r.nombre !== navegacionPadre)
+    .map((r) => ({ navigation: r.nombre, valor: valores[r.nombre] as EntityRef | null, inicial: r.inicial }))
+    .filter(({ valor, inicial }) => valor && (valor.set !== inicial?.set || valor.key !== inicial?.key))
+    .map(({ navigation, valor }) => ({ navigation, targetSet: valor!.set, targetKey: valor!.key }));
 }

@@ -22,10 +22,11 @@ import {
   ComboboxViewport,
 } from 'reka-ui';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-import { ENTITIES, defaultSortOf, displayEntity, displayFieldsOf, keyOf, searchFilter } from '../../entities/registry';
+import { ENTITIES } from '../../entities/registry';
 import Campo from '../../shared/forms/Campo.vue';
 import Segmentado from '../../shared/forms/Segmentado.vue';
 import BotonIcono from '../../shared/ui/BotonIcono.vue';
+import { consultaSelector, opcionesDe } from './data/consulta-selector';
 import { useEntityList } from './data/entity-queries';
 
 /**
@@ -61,25 +62,10 @@ function cambiarSet(nuevo: EntitySet) {
 const busqueda = ref('');
 const busquedaAplicada = refDebounced(busqueda, 300);
 
-const lista = useEntityList(set, () => {
-  const definition = ENTITIES[set.value];
-  const display = displayFieldsOf(definition.type, definition.fields).filter((n) =>
-    definition.fields.some((f) => f.name === n),
-  );
-  return {
-    $top: 20,
-    $filter: searchFilter(definition, busquedaAplicada.value),
-    $orderby: [defaultSortOf(definition)],
-    $select: [...new Set([definition.key.name, ...display])],
-  };
-});
-
-const opciones = computed((): EntityRef[] => {
-  const definition = ENTITIES[set.value];
-  return (lista.data.value?.value ?? [])
-    .map((e) => ({ set: set.value, key: keyOf(definition, e), label: displayEntity(e, definition.type) }))
-    .filter((o) => !props.excluir.includes(o.key));
-});
+const lista = useEntityList(set, () => consultaSelector(ENTITIES[set.value], busquedaAplicada.value));
+const opciones = computed(() =>
+  opcionesDe(ENTITIES[set.value], set.value, lista.data.value?.value ?? [], props.excluir),
+);
 
 const mostrar = (valor: unknown) => (valor as EntityRef | null)?.label ?? '';
 const misma = (a: unknown, b: unknown) =>
