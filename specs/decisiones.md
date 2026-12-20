@@ -2,6 +2,10 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-20 — Las relaciones simples no se vacían
+
+- **Una relación simple asignada solo se reemplaza, por diseño** (decisión del usuario, de dominio: ver `simaveh/specs/decisiones.md`). Ya no es un pendiente. El formulario conserva el comportamiento de la 0.9.0: en la edición, una relación asignada es obligatoria y no tiene botón para quitar la selección.
+
 ## 2026-12-19 — Rediseño con Material nativo (UI 0.9.0)
 
 Planteo del usuario: la migración a Angular había conservado el diseño pensado para React y Mantine, y para imitarlo hacían falta controles propios. Esos controles eran la parte más frágil (de ahí salieron los defectos D-005 y D-006 de `simaveh-e2e`). Se rediseñó a partir de lo que Material ya resuelve, para tener menos lógica propia.

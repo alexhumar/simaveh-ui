@@ -292,7 +292,7 @@ export class EntityFormBody implements OnInit {
         validateStandardSchema(p.campos, this.schema() as z.ZodType<Valores>);
         const campos = p.campos as unknown as Record<string, SchemaPath<unknown>>;
         for (const f of fields) if (this.requerido(f)) required(campos[f.name]!, { message: REQUIRED });
-        // El padre es obligatorio; una relacion ya asignada, tambien: la API no permite vaciarla (no hay DELETE $ref).
+        // El padre es obligatorio; una relacion ya asignada, tambien: por diseño no se vacia (no hay DELETE $ref).
         const relaciones = p.relaciones as unknown as Record<string, SchemaPath<EntityRef | null>>;
         for (const n of navigations)
           if (n.name === padre || this.asignadas[n.name]) required(relaciones[n.name]!, { message: REQUIRED });

@@ -32,7 +32,7 @@ Se muestran todas las propiedades simples de la entidad, con un input según su 
   - Muestra cada opción con su texto de representación ([09](09-presentacion-por-entidad.md#representación-de-una-entidad)).
 - **Tipos abstractos**: si la relación admite varios tipos (ej. la persona de un teléfono: Reparador o Usuario; el recambio de un mantenimiento: Repuesto o Kit; el target de un repuesto: Pieza, Aceite o Fluido), primero se elige el tipo y después la entidad.
 - Hay que **elegir una opción de la lista**: si se escribe sin elegir, al salir el campo queda vacío.
-- Una relación ya asignada **no se puede vaciar**, solo reemplazar: la API no tiene la operación. En la edición se muestra como obligatoria, con asterisco; si se borra, da "Campo obligatorio." y no se guarda. Las que no estaban asignadas son opcionales y tienen un botón para quitar la selección.
+- Una relación ya asignada **no se puede vaciar**, solo reemplazar (decisión de diseño de la API, ver `simaveh/specs/decisiones.md`). En la edición se muestra como obligatoria, con asterisco; si se borra, da "Campo obligatorio." y no se guarda. Las que no estaban asignadas son opcionales y tienen un botón para quitar la selección.
 - En una relación a un tipo abstracto, cambiar el tipo borra la selección.
 - Las colecciones no se editan en el formulario: se gestionan desde el detalle ([06](06-detalle.md#colecciones)).
 - Para quien no es Administrador:

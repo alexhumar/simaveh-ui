@@ -4,12 +4,11 @@ Lo que está sin definir, sin probar o se sabe que no funciona como debería en 
 
 ## Defectos o comportamientos a revisar
 
-| Tema                                                    | Detalle                                                                                                                                                                     |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Relación simple no vaciable**                         | Una relación simple ya asignada no se puede quitar desde el formulario, porque la API no tiene la operación. Solo se puede reemplazar; si se borra, el formulario lo avisa. |
-| **Altas con relaciones en varios pedidos**              | Si falla un `$ref` después de un alta, el registro queda creado sin esa relación. La interfaz lleva a la edición y avisa, pero no es atómico.                               |
-| **Validaciones del dominio que el contrato no expresa** | Los textos obligatorios, los mínimos (`> 0`, `> 1890`) y las fechas coherentes se validan recién en la API, al guardar.                                                     |
-| **Búsqueda por relaciones**                             | No se puede buscar por campos de entidades relacionadas (ej. servicios por patente) ni por números o fechas.                                                                |
+| Tema                                                    | Detalle                                                                                                                                       |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Altas con relaciones en varios pedidos**              | Si falla un `$ref` después de un alta, el registro queda creado sin esa relación. La interfaz lleva a la edición y avisa, pero no es atómico. |
+| **Validaciones del dominio que el contrato no expresa** | Los textos obligatorios, los mínimos (`> 0`, `> 1890`) y las fechas coherentes se validan recién en la API, al guardar.                       |
+| **Búsqueda por relaciones**                             | No se puede buscar por campos de entidades relacionadas (ej. servicios por patente) ni por números o fechas.                                  |
 
 ## Sin probar
 
