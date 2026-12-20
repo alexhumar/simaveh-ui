@@ -2,6 +2,16 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-20 — Buenas prácticas de Vue (UI 0.10.0)
+
+Revisión pedida por el usuario sobre adecuación a los estándares de Vue. No cambia el comportamiento.
+
+- **Componentes con nombres de dos palabras** (regla esencial de la guía de estilo de Vue): `Boton` pasa a `BotonTexto`, `Campo` a `CampoMarco`, `Dialogo` a `DialogoModal`, `Encabezado` a `EncabezadoPagina`, `Paginador` a `PaginadorLista`, `Patente` a `PlacaPatente`, etc. Las clases CSS no cambian.
+- **`defineModel`** en los controles de formulario, en lugar de `modelValue` + `update:modelValue` a mano.
+- **Sin efectos al importar módulos**: las escuchas de `window` (puntero de los formularios, modo claro/oscuro entre pestañas) se inician desde `main.ts`.
+- **Tests de los componentes base** con `@vue/test-utils`. Los de pantallas quedan [pendientes](pendientes.md).
+- **`checkUnknownProps` / `checkUnknownEvents` de `vue-tsc` apagados**: marcan como error los atributos y eventos que Vue pasa al elemento raíz (`@click` en un botón, `autocomplete` en un campo, eventos nativos en Reka UI). oxlint suma reglas de Vue para el `<script>`.
+
 ## 2026-12-19 — Prueba conceptual en Vue (UI 0.10.0)
 
 Pedido del usuario: experimentar con Vue y ver cómo queda, con el proyecto entero convertido y un diseño pensado de cero, sin partir de Material. Probablemente no se integre. No cambian las pantallas, los textos, las rutas, los permisos ni los flujos.

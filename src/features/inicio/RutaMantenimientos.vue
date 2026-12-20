@@ -3,7 +3,7 @@ import { computed, onMounted, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
 import type { ProximoMantenimiento } from '../../api/generated/model/proximoMantenimiento';
 import { entityPath } from '../../entities/registry';
-import Patente from '../../shared/ui/Patente.vue';
+import PlacaPatente from '../../shared/ui/PlacaPatente.vue';
 import { HOY, plantarPostes } from './ruta';
 
 /**
@@ -32,7 +32,7 @@ onMounted(() => {
       <div v-for="p in postes" :key="p.lugar" class="poste" :style="{ gridColumn: p.lugar + 1 }">
         <span class="senal" :class="p.vencido ? 'vencido' : 'proximo'"><span>!</span></span>
         <RouterLink v-for="v in p.placas" :key="v.vehiculoId" :to="v.ruta" tabindex="-1">
-          <Patente :valor="v.patente" />
+          <PlacaPatente :valor="v.patente" />
         </RouterLink>
         <span v-if="p.ocultos" class="ocultos">y {{ p.ocultos }} más</span>
       </div>

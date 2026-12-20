@@ -13,7 +13,7 @@ import {
 } from 'reka-ui';
 import { computed } from 'vue';
 
-/** Lista desplegable de opciones fijas, sin etiqueta ni mensajes: para un formulario, usar `Selector`. */
+/** Lista desplegable de opciones fijas, sin etiqueta ni mensajes: para un formulario, usar `CampoSelector`. */
 defineOptions({ inheritAttrs: false });
 const modelo = defineModel<string | null>({ required: true });
 const props = defineProps<{ opciones: { value: string; label: string }[] }>();

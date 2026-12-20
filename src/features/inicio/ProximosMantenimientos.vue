@@ -6,10 +6,10 @@ import { useListProximosMantenimientos } from '../../api/generated/endpoints/pro
 import { EstadoProximoMantenimiento } from '../../api/generated/model/estadoProximoMantenimiento';
 import { entityPath } from '../../entities/registry';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
-import Globo from '../../shared/ui/Globo.vue';
+import GloboAyuda from '../../shared/ui/GloboAyuda.vue';
 import IndicadorCarga from '../../shared/ui/IndicadorCarga.vue';
-import Insignia from '../../shared/ui/Insignia.vue';
-import Patente from '../../shared/ui/Patente.vue';
+import InsigniaEstado from '../../shared/ui/InsigniaEstado.vue';
+import PlacaPatente from '../../shared/ui/PlacaPatente.vue';
 import RutaMantenimientos from './RutaMantenimientos.vue';
 
 /**
@@ -89,7 +89,9 @@ function textoDias(restantes: number) {
           <tbody>
             <tr v-for="f in filas" :key="`${f.vehiculoId}-${f.repuestoId}`">
               <td>
-                <Insignia :color="f.vencido ? 'rojo' : 'amarillo'">{{ f.vencido ? 'Vencido' : 'Próximo' }}</Insignia>
+                <InsigniaEstado :color="f.vencido ? 'rojo' : 'amarillo'">{{
+                  f.vencido ? 'Vencido' : 'Próximo'
+                }}</InsigniaEstado>
               </td>
               <td>
                 <RouterLink :to="f.rutaRepuesto">
@@ -97,17 +99,17 @@ function textoDias(restantes: number) {
                 </RouterLink>
                 <div class="detalle">
                   <span v-if="f.targetMantenimiento" class="tenue chico">{{ f.repuesto }}</span>
-                  <Globo
+                  <GloboAyuda
                     v-if="f.sinHistorial"
                     texto="No hay un reemplazo registrado: se calcula desde 0 km y el año de fabricación del vehículo."
                   >
-                    <Insignia borde tabindex="0">Sin historial</Insignia>
-                  </Globo>
+                    <InsigniaEstado borde tabindex="0">Sin historial</InsigniaEstado>
+                  </GloboAyuda>
                 </div>
               </td>
               <td>
                 <RouterLink :to="f.rutaVehiculo" class="vehiculo" :aria-label="`Automóvil ${f.vehiculo}`">
-                  <Patente :valor="f.vehiculo" />
+                  <PlacaPatente :valor="f.vehiculo" />
                 </RouterLink>
               </td>
               <td>

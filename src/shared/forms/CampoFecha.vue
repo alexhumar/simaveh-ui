@@ -5,7 +5,7 @@ export const FECHA_INCOMPLETA = 'incompleta';
 
 <script setup lang="ts">
 import { onMounted, useTemplateRef, watch } from 'vue';
-import Campo from './Campo.vue';
+import CampoMarco from './CampoMarco.vue';
 
 /**
  * Fecha y hora con el control del navegador. El valor es texto local (`aaaa-mm-ddTHH:mm`), '' si esta vacio o
@@ -40,7 +40,7 @@ function salir() {
 </script>
 
 <template>
-  <Campo v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :ayuda="ayuda" :error="error">
+  <CampoMarco v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :ayuda="ayuda" :error="error">
     <input
       ref="input"
       v-bind="atributos"
@@ -50,5 +50,5 @@ function salir() {
       @keydown.enter="leer"
       @blur="salir"
     />
-  </Campo>
+  </CampoMarco>
 </template>

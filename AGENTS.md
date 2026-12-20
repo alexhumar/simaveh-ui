@@ -25,7 +25,7 @@ Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres 
 | `npm run api:sync`  | Descarga el contrato desde la API (requiere la API levantada)    |
 | `npm run api:gen`   | Genera `src/api/generated/` (orval + metadata de entidades)      |
 
-**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, odata, http, formulario, estado y columnas del listado, campos del formulario, selector de relaciones, cuentas, fechas, numeros, patente, ruta del inicio); todavia no hay tests de componentes. Usar `npm run test` y no `npx vitest`: en Windows, desde una terminal abierta en `c:\...` (minuscula, como la de VS Code), Vitest se carga dos veces y fallan todos. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
+**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, odata, http, formulario, estado y columnas del listado, campos del formulario, selector de relaciones, cuentas, fechas, numeros, patente, ruta del inicio) y los componentes base de `shared/` con `@vue/test-utils` (`controles.test.ts`, `componentes.test.ts`: v-model, atributos ARIA, links); todavia no hay tests de pantallas. Usar `npm run test` y no `npx vitest`: en Windows, desde una terminal abierta en `c:\...` (minuscula, como la de VS Code), Vitest se carga dos veces y fallan todos. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
 
 ## Specs
 
@@ -108,10 +108,11 @@ src/
     notificaciones.ts    notificar(mensaje)
     color-scheme.ts      modo claro/oscuro
   layout/                cascara: AppLayout, MenuNavegacion, EnlaceMenu, MenuCuenta, BotonTema
-  shared/ui/             Boton, BotonIcono, Encabezado, Aviso, ErrorApi, IndicadorCarga, Insignia, Patente, Logo, Globo,
-                         Dialogo, ConfirmarDialogo, MenuAcciones, Paginador, NotificacionActual, PaginaNoEncontrada, ...
-  shared/forms/          formulario.ts (useFormulario) y los controles: Campo (marco), CampoTexto, CampoNumero,
-                         CampoFecha, CampoPassword, Interruptor, Selector, Desplegable, Segmentado
+  shared/ui/             BotonTexto, BotonIcono, EncabezadoPagina, AvisoEstado, ErrorApi, IndicadorCarga, InsigniaEstado,
+                         PlacaPatente, LogoSimaveh, GloboAyuda, IconoGiro, DialogoModal, ConfirmarDialogo, MenuAcciones,
+                         PaginadorLista, NotificacionActual, PaginaNoEncontrada, ...
+  shared/forms/          formulario.ts (useFormulario, escucharPuntero) y los controles: CampoMarco, CampoTexto, CampoNumero,
+                         CampoFecha, CampoPassword, CampoInterruptor, CampoSelector, ListaDesplegable, ControlSegmentado
   features/inicio/       InicioPage, ProximosMantenimientos, RutaMantenimientos + ruta.ts, CartelTotales, FilaTotal
   features/auth/         LoginPage, CambiarPasswordDialogo, politica-password.ts
   features/cuentas/      CuentasPage, CuentaFormDialogo, RestablecerPasswordDialogo, refrescar-cuentas.ts,
@@ -184,12 +185,12 @@ src/
   - La primera columna es un link al detalle (teclado, abrir en otra pestaña); el click en la fila tambien navega.
 - Detalle:
   - Campos y relaciones simples, con link al detalle de la relacionada.
-  - Un bloque por coleccion (`RelationCollection` + `Paginador`), con agregar y quitar segun `canAdd` y `canRemove`.
+  - Un bloque por coleccion (`RelationCollection` + `PaginadorLista`), con agregar y quitar segun `canAdd` y `canRemove`.
 - Formulario:
   - El schema zod se arma desde los campos: `nullable` → opcional; `min`/`max`; enums.
   - `useFormulario({ inicial, schema, alEnviar })` (`src/shared/forms/formulario.ts`) tiene el modelo reactivo y lo valida con zod. Cada control se enlaza entero con `v-bind="campo('nombre')"` (valor, error y aviso de salida). Los errores aparecen al salir del campo; al enviar se marcan todos, el foco va al primero con error y `alEnviar` solo corre si son validos, con los valores ya transformados (trim, `''` → `null`).
   - Los errores por salir del campo esperan a que se suelte el boton del mouse: si aparecieran antes, el boton que se esta tocando se correria y el click se perderia.
-  - Inputs por tipo: `CampoTexto`, `CampoNumero` (formato es-AR; no usar `type="number"`, que leeria `1.234` como 1,234), `Interruptor`, `Selector` de enum y `CampoFecha` (`datetime-local` del navegador). Todos usan `Campo`, que pone la etiqueta, el asterisco, la ayuda, el error y los atributos ARIA. Un control nuevo tambien.
+  - Inputs por tipo: `CampoTexto`, `CampoNumero` (formato es-AR; no usar `type="number"`, que leeria `1.234` como 1,234), `CampoInterruptor`, `CampoSelector` de enum y `CampoFecha` (`datetime-local` del navegador). Todos usan `CampoMarco`, que pone la etiqueta, el asterisco, la ayuda, el error y los atributos ARIA. Un control nuevo tambien.
   - Las relaciones obligatorias se validan en el schema, como cualquier campo: el padre en un alta desde el padre, la persona de una cuenta de rol Usuario y las ya asignadas en una edicion (la API no tiene DELETE para vaciarlas).
   - Las fechas viven en el modelo como texto local (`''` si estan vacias) y se convierten con `isoALocal` / `localAIso` (`src/lib/fechas.ts`). Se mandan en ISO con zona horaria.
   - La clave de texto solo se carga en el alta.
@@ -202,10 +203,10 @@ src/
 - Composables genericos (`useEntityList`, `useEntity`, `useNavigationCollection`, `useSaveEntity`, `useDeleteEntity`, `useCollectionReference`, en `entity-queries.ts`): reciben getters (`() => props.set`), asi reaccionan a los props; usan `ENTITY_API` (funciones de orval) con query keys en el formato de orval. Asi `invalidateEntitySet` invalida tanto lo generico como lo generado.
 - Despues de una mutacion: llamar a `invalidateEntitySet` (las funciones genericas ya lo hacen, con `invalidarEscritura`: invalidan tambien los sets que la API modifica como efecto, por ejemplo `Automoviles` al guardar un servicio reparador porque sube su kilometraje, y los proximos mantenimientos) y mostrar una notificacion (`notificar(mensaje)`, `src/core/notificaciones.ts`).
 - Errores y carga: usar `IndicadorCarga` y `ErrorApi`, no reinventarlos.
-- Encabezado de cada pantalla con `Encabezado` (titulo, migas y acciones). Textos con genero con `textoNuevo` y `concordar` (registry), no con `femenino ? 'a' : 'o'`.
+- Encabezado de cada pantalla con `EncabezadoPagina` (titulo, migas y acciones). Textos con genero con `textoNuevo` y `concordar` (registry), no con `femenino ? 'a' : 'o'`.
 - **Organizacion**:
   - Por responsabilidad, no por tipo: `core/` (estado de toda la app), `layout/` (cascara), `shared/ui` y `shared/forms` (reutilizables sin logica de negocio), `features/<feature>/` (pantallas y sus piezas). `entities/` y `lib/` son TS puro.
-  - **Un componente por archivo `.vue`**, en PascalCase, con su plantilla, su `<script setup>` y sus estilos (convencion de Vue). No se separan en `.html` / `.ts` / `.css` con `src`: `<script setup>` no lo admite y el chequeo de las plantillas pierde alcance.
+  - **Un componente por archivo `.vue`**, con nombre en PascalCase de **dos palabras o mas** (`BotonTexto`, `CampoMarco`; regla esencial de la guia de estilo de Vue, para no chocar con elementos HTML; `App` es la excepcion), con su plantilla, su `<script setup>` y sus estilos (convencion de Vue). No se separan en `.html` / `.ts` / `.css` con `src`: `<script setup>` no lo admite y el chequeo de las plantillas pierde alcance.
   - **El `<script setup>` conecta, no calcula**: props y emits, la llamada a un composable, lo que lee la plantilla y lo propio de la interaccion (foco, teclado, Reka). La logica va a `.ts` de la feature:
     - Funciones puras (columnas, consultas OData, reglas, schemas, cuerpos de la API), con su `*.test.ts` al lado. Ej.: `columnas-listado.ts`, `campos-formulario.ts`, `formulario-cuenta.ts`, `ruta.ts`.
     - Composables `useX(...)` cuando combinan estado reactivo, consultas y navegacion; reciben getters, como `useEntityList`. Ej.: `useListadoEntidad`, `useGuardarEntidad`, `useNombresUsuarios`.
@@ -213,14 +214,15 @@ src/
 - **Plantillas sin logica**: lo que se muestra se arma en `computed` (modelos de vista: filas, encabezados, campos, links y permisos ya resueltos) y la plantilla solo lo lee. No llamar desde la plantilla a funciones que formatean, arman arrays u objetos o resuelven rutas (se vuelven a ejecutar en cada render, mientras que un `computed` se guarda hasta que cambian sus dependencias), ni exponer helpers del registry como propiedades del componente. La excepcion es `v-bind="campo('nombre')"` de los formularios.
 - Enlaces activos del menu con las clases de `RouterLink` (no se calcula a mano).
 - Componentes con `<script setup lang="ts">`, `defineProps` / `defineEmits` con tipos, y estado local con `ref` / `computed`. Estado compartido: un modulo con `ref` y un `useX()` (como `useAuth`); no hace falta Pinia.
+  - Nada de efectos al importar un modulo (`window.addEventListener`, timers): se exporta una funcion que empieza a escuchar y devuelve la que deja de hacerlo, y la llama `main.ts` (`escucharPuntero`, `escucharModoDeOtrasPestanas`) o quien la necesite (`escucharOtrasPestanas` en `iniciarAuth`). Asi los tests importan los modulos sin listeners colgados.
   - El `v-model` de un control se declara con `defineModel` (no `modelValue` + `update:modelValue` a mano). Es compatible con `campo()`, que enlaza `modelValue` y `onUpdate:modelValue`.
   - Para leer props una sola vez (un formulario que arma su modelo al montarse), desestructurar `defineProps` (`const { cuenta } = defineProps<...>()`), no `props`: asi el compilador mantiene la reactividad donde se usen.
   - Las claves de `v-for` son un dato estable del elemento (id, nombre, ruta), no el indice.
-- **Chequeos**: `vue-tsc` con `strictTemplates`; `checkUnknownProps` y `checkUnknownEvents` quedan apagados porque marcan los atributos y eventos que Vue pasa al elemento raiz (`@click` en `Boton`, `autocomplete` en `CampoTexto`, eventos nativos en los componentes de Reka). oxlint suma reglas de Vue para el `<script>` (props y emits con tipos, `ref` tipados, `nextTick` como promesa; ver `.oxlintrc.json`); no revisa las plantillas, eso queda para `vue-tsc`.
-- **Reka UI para lo que necesita foco o teclado** (dialogos, menus, listas, autocompletado, acordeon, tooltip): da el comportamiento y los roles ARIA, sin estilos. Lo demas es HTML nativo (los radios de `Segmentado`, `datetime-local`).
+- **Chequeos**: `vue-tsc` con `strictTemplates`; `checkUnknownProps` y `checkUnknownEvents` quedan apagados porque marcan los atributos y eventos que Vue pasa al elemento raiz (`@click` en `BotonTexto`, `autocomplete` en `CampoTexto`, eventos nativos en los componentes de Reka). oxlint suma reglas de Vue para el `<script>` (props y emits con tipos, `ref` tipados, `nextTick` como promesa; ver `.oxlintrc.json`); no revisa las plantillas, eso queda para `vue-tsc`.
+- **Reka UI para lo que necesita foco o teclado** (dialogos, menus, listas, autocompletado, acordeon, tooltip): da el comportamiento y los roles ARIA, sin estilos. Lo demas es HTML nativo (los radios de `ControlSegmentado`, `datetime-local`).
 - **CSS**: los colores, radios y tipografias son variables de `src/styles/base.css`; no escribir colores sueltos en los componentes. Ahi estan tambien las clases compartidas (`.pila`, `.fila-extremos`, `.acciones`, `.grilla-2`, `.superficie`, `.cartel`, `.control`, `.tabla`, `.flotante`, `.opcion`, `.tenue`, `.chico`, `.solo-lector`). Lo propio de un componente va en su `<style scoped>`, salvo lo que Reka dibuja al final del `<body>` (listas y menus): ahi los estilos scoped no llegan, usar las clases de `base.css`.
-- Botones con `Boton` (`variante`, `to` si navega, `cargando` mientras se guarda) y `BotonIcono` (con `etiqueta` accesible).
-- Dialogos con `Dialogo`; para confirmar una accion destructiva, `ConfirmarDialogo`.
+- Botones con `BotonTexto` (`variante`, `to` si navega, `cargando` mientras se guarda) y `BotonIcono` (con `etiqueta` accesible).
+- Dialogos con `DialogoModal`; para confirmar una accion destructiva, `ConfirmarDialogo`.
 - **Estetica** (spec 02, "Estetica"): señaletica vial. El menu es un cartel de ruta sobre postes, los totales un cartel de distancias, y los proximos mantenimientos van sobre una ruta: ese es el elemento distintivo, lo demas es sobrio. Barlow Condensed para titulos y carteles, Barlow para el resto. Rojo, amarillo y verde solo para estados (variables `--rojo`, `--amarillo`, ...). Foco siempre visible y `prefers-reduced-motion` respetado.
 - **Modo claro / oscuro**: `src/core/color-scheme.ts` pone `color-scheme` en `<html>` y los colores usan `light-dark()`. La clave de `localStorage` sigue siendo `mantine-color-scheme-value`, para conservar la eleccion de versiones anteriores; `index.html` la aplica antes de arrancar.
 - **Iconos**: Tabler, importados de a uno (`import IconPlus from '@tabler/icons-vue/icons/IconPlus'`; el paquete entero pesa 6 MB y en desarrollo se serviria completo) y mostrados con `<IconPlus :size="18" aria-hidden="true" />`. Si un boton solo tiene icono, usar `BotonIcono`.
@@ -274,4 +276,4 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 La lista completa esta en [specs/pendientes.md](specs/pendientes.md). Los que mas afectan al trabajo con el codigo:
 
 - Las escrituras del CRUD generico se prueban con la suite `simaveh-e2e` (repositorio hermano; `npm test` levanta su propia base, API y front, sin tocar los de desarrollo). Guarda en 9 de las 33 entidades y en las cuentas; en las demas solo abre y cancela los formularios.
-- Tests: hay de la logica pura (Vitest); faltan los de componentes (con `@vue/test-utils`, sin instalar).
+- Tests: hay de la logica pura y de los componentes base (Vitest + `@vue/test-utils`); faltan los de pantallas.

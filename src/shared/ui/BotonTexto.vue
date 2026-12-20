@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
-import Giro from './Giro.vue';
+import IconoGiro from './IconoGiro.vue';
 
 /**
  * Boton, o link con aspecto de boton si recibe `to`. El icono va adentro, antes del texto.
@@ -31,7 +31,7 @@ const propio = computed(() =>
     :class="[variante, { cargando }]"
     :aria-busy="cargando || undefined"
   >
-    <Giro v-if="cargando" />
+    <IconoGiro v-if="cargando" />
     <slot />
   </component>
 </template>

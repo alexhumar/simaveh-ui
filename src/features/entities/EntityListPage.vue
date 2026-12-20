@@ -7,11 +7,11 @@ import { computed } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useAuth } from '../../core/auth/auth';
 import { entityPath, searchFieldsOf, textoNuevo, type EntityDefinition } from '../../entities/registry';
-import Boton from '../../shared/ui/Boton.vue';
-import Encabezado from '../../shared/ui/Encabezado.vue';
+import BotonTexto from '../../shared/ui/BotonTexto.vue';
+import EncabezadoPagina from '../../shared/ui/EncabezadoPagina.vue';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
 import IndicadorCarga from '../../shared/ui/IndicadorCarga.vue';
-import Paginador from '../../shared/ui/Paginador.vue';
+import PaginadorLista from '../../shared/ui/PaginadorLista.vue';
 import { TAMANIOS_PAGINA } from './data/estado-listado';
 import { useListadoEntidad } from './data/listado-entidad';
 
@@ -48,14 +48,14 @@ const nuevo = computed(() => textoNuevo(props.definition));
 
 <template>
   <div class="pila">
-    <Encabezado :titulo="definition.plural">
+    <EncabezadoPagina :titulo="definition.plural">
       <template v-if="puedeCrear" #acciones>
-        <Boton :to="rutaNueva">
+        <BotonTexto :to="rutaNueva">
           <IconPlus :size="18" aria-hidden="true" />
           {{ nuevo }}
-        </Boton>
+        </BotonTexto>
       </template>
-    </Encabezado>
+    </EncabezadoPagina>
 
     <div v-if="puedeBuscar" class="busqueda">
       <IconSearch :size="18" aria-hidden="true" />
@@ -102,10 +102,10 @@ const nuevo = computed(() => textoNuevo(props.definition));
             <td :colspan="columnas.length">
               <div class="vacio">
                 <span>{{ estado.busqueda ? 'No hay resultados para la búsqueda.' : 'Todavía no hay registros.' }}</span>
-                <Boton v-if="!estado.busqueda && puedeCrear" variante="suave" :to="rutaNueva">
+                <BotonTexto v-if="!estado.busqueda && puedeCrear" variante="suave" :to="rutaNueva">
                   <IconPlus :size="18" aria-hidden="true" />
                   {{ nuevo }}
-                </Boton>
+                </BotonTexto>
               </div>
             </td>
           </tr>
@@ -113,7 +113,7 @@ const nuevo = computed(() => textoNuevo(props.definition));
       </table>
     </div>
 
-    <Paginador
+    <PaginadorLista
       etiqueta="Paginación"
       :total="total"
       :pagina="estado.pagina"

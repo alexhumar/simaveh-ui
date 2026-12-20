@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import Giro from './Giro.vue';
+import IconoGiro from './IconoGiro.vue';
 </script>
 
 <template>
-  <div class="carga" role="progressbar" aria-label="Cargando"><Giro :tamanio="36" /></div>
+  <div class="carga" role="progressbar" aria-label="Cargando"><IconoGiro :tamanio="36" /></div>
 </template>
 
 <style scoped>

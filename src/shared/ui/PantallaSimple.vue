@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Boton from './Boton.vue';
+import BotonTexto from './BotonTexto.vue';
 
 /** Pantalla de un solo mensaje, con la salida al inicio. */
 defineProps<{ titulo: string; texto: string }>();
@@ -9,7 +9,7 @@ defineProps<{ titulo: string; texto: string }>();
   <div class="pila simple">
     <h2>{{ titulo }}</h2>
     <p class="tenue">{{ texto }}</p>
-    <Boton to="/">Volver al inicio</Boton>
+    <BotonTexto to="/">Volver al inicio</BotonTexto>
   </div>
 </template>
 

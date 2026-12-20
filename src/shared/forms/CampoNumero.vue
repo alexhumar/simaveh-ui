@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { formatearNumero, limpiarNumero, parsearNumero } from '../../lib/numero';
-import Campo from './Campo.vue';
+import CampoMarco from './CampoMarco.vue';
 
 /**
  * Numero con formato argentino (coma decimal y punto de miles). El valor es un numero o null.
@@ -43,7 +43,7 @@ function salir() {
 </script>
 
 <template>
-  <Campo v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :ayuda="ayuda" :error="error">
+  <CampoMarco v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :ayuda="ayuda" :error="error">
     <input
       v-bind="atributos"
       class="control"
@@ -53,5 +53,5 @@ function salir() {
       @input="escribir"
       @blur="salir"
     />
-  </Campo>
+  </CampoMarco>
 </template>

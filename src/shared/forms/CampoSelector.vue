@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import IconX from '@tabler/icons-vue/icons/IconX';
 import BotonIcono from '../ui/BotonIcono.vue';
-import Campo from './Campo.vue';
-import Desplegable from './Desplegable.vue';
+import CampoMarco from './CampoMarco.vue';
+import ListaDesplegable from './ListaDesplegable.vue';
 
 /** Lista desplegable de un formulario. Si se puede vaciar (`opcional`), con un boton para quitar la seleccion. */
 const modelo = defineModel<string | null>({ required: true });
@@ -18,14 +18,14 @@ const emit = defineEmits<{ salir: [] }>();
 </script>
 
 <template>
-  <Campo v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :ayuda="ayuda" :error="error">
+  <CampoMarco v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :ayuda="ayuda" :error="error">
     <div class="selector">
-      <Desplegable v-bind="atributos" v-model="modelo" :opciones="opciones" @salir="emit('salir')" />
+      <ListaDesplegable v-bind="atributos" v-model="modelo" :opciones="opciones" @salir="emit('salir')" />
       <BotonIcono v-if="opcional && modelo !== null" etiqueta="Quitar selección" @click="modelo = null">
         <IconX :size="18" aria-hidden="true" />
       </BotonIcono>
     </div>
-  </Campo>
+  </CampoMarco>
 </template>
 
 <style scoped>

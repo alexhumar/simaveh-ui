@@ -8,9 +8,9 @@ import BotonTema from '../../layout/BotonTema.vue';
 import CampoPassword from '../../shared/forms/CampoPassword.vue';
 import CampoTexto from '../../shared/forms/CampoTexto.vue';
 import { useFormulario } from '../../shared/forms/formulario';
-import Boton from '../../shared/ui/Boton.vue';
+import BotonTexto from '../../shared/ui/BotonTexto.vue';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
-import Logo from '../../shared/ui/Logo.vue';
+import LogoSimaveh from '../../shared/ui/LogoSimaveh.vue';
 
 const { cuenta, login } = useAuth();
 const route = useRoute();
@@ -47,7 +47,7 @@ watch(cuenta, (nueva) => nueva && router.replace(destinoSeguro(route.query.volve
     <div class="esquina"><BotonTema /></div>
     <div class="conjunto">
       <div class="cartel nombre">
-        <Logo :tamanio="56" />
+        <LogoSimaveh :tamanio="56" />
         <div>
           <h2>SiMaVeh</h2>
           <p>Registro de mantenimientos vehiculares</p>
@@ -57,7 +57,7 @@ watch(cuenta, (nueva) => nueva && router.replace(destinoSeguro(route.query.volve
         <CampoTexto v-bind="campo('usuario')" etiqueta="Usuario" autocomplete="username" autofocus />
         <CampoPassword v-bind="campo('password')" etiqueta="Contraseña" autocomplete="current-password" />
         <ErrorApi v-if="error !== null" :error="error" titulo="No se pudo iniciar sesión" />
-        <Boton type="submit" :cargando="enviando">Ingresar</Boton>
+        <BotonTexto type="submit" :cargando="enviando">Ingresar</BotonTexto>
       </form>
       <div class="postes" aria-hidden="true"></div>
     </div>

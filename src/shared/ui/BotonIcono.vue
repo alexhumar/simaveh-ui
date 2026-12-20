@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Giro from './Giro.vue';
+import IconoGiro from './IconoGiro.vue';
 
 /** Boton que solo muestra un icono: `etiqueta` es su nombre accesible. */
 defineProps<{ etiqueta: string; cargando?: boolean; disabled?: boolean }>();
@@ -7,7 +7,7 @@ defineProps<{ etiqueta: string; cargando?: boolean; disabled?: boolean }>();
 
 <template>
   <button type="button" class="boton-icono" :aria-label="etiqueta" :disabled="disabled || cargando">
-    <Giro v-if="cargando" />
+    <IconoGiro v-if="cargando" />
     <slot v-else />
   </button>
 </template>

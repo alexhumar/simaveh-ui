@@ -9,5 +9,11 @@ import { createApp } from 'vue';
 import App from './app/App.vue';
 import { queryClient } from './app/query-client';
 import { router } from './app/router';
+import { escucharModoDeOtrasPestanas } from './core/color-scheme';
+import { escucharPuntero } from './shared/forms/formulario';
+
+// Escuchas de toda la vida de la pagina: no se quitan.
+escucharPuntero();
+escucharModoDeOtrasPestanas();
 
 createApp(App).use(VueQueryPlugin, { queryClient }).use(router).mount('#app');

@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import type { EntitySet } from '../../api/generated/entities';
 import { useAuth } from '../../core/auth/auth';
-import Encabezado from '../../shared/ui/Encabezado.vue';
+import EncabezadoPagina from '../../shared/ui/EncabezadoPagina.vue';
 import CartelTotales from './CartelTotales.vue';
 import ProximosMantenimientos from './ProximosMantenimientos.vue';
 
@@ -27,11 +27,11 @@ const conAvisos = computed(() => permisos.value.esAdmin || cuenta.value?.usuario
 
 <template>
   <div class="pila">
-    <Encabezado titulo="Inicio">
+    <EncabezadoPagina titulo="Inicio">
       <template #descripcion>
         <p class="tenue">Hola, {{ cuenta?.usuario }}.</p>
       </template>
-    </Encabezado>
+    </EncabezadoPagina>
     <div class="inicio">
       <ProximosMantenimientos v-if="conAvisos" class="avisos" />
       <CartelTotales v-if="visibles.length" class="totales" :sets="visibles" />

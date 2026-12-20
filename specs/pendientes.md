@@ -18,6 +18,6 @@ Lo que está sin definir, sin probar o se sabe que no funciona como debería en 
 ## Sin definir
 
 - **Qué front sigue**: la 0.10.0 es una prueba conceptual en Vue. Falta decidir si reemplaza al de Angular (0.9.0, en `main`) o queda como experimento.
-- **Tests de componentes**: hay tests con Vitest de la lógica pura (`npm run test`), pero no de componentes ni de pantallas. Si se agregan, con `@vue/test-utils`.
+- **Tests de pantallas**: hay tests con Vitest de la lógica pura y de los componentes base de `shared/` (`@vue/test-utils`), pero no de las pantallas (listado, detalle, formulario, cuentas), que necesitan simular la API. Hoy las cubre la suite `simaveh-e2e`.
 - **Publicación**: dónde se publica el front, con qué URL de API y con qué CORS. El servidor que publique el front tiene que reenviar a la API también `/mantenimientos-proximos`, además de `/simaveh`, `/version` y `/auth`.
 - **Próximos mantenimientos**: si el Administrador necesita filtrar la lista del inicio (por vehículo o por estado) cuando tenga muchos vehículos, y si hace falta una vista por vehículo en el detalle del automóvil (la API ya acepta `vehiculoId`).

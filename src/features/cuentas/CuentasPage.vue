@@ -12,13 +12,13 @@ import type { Cuenta } from '../../api/generated/model/cuenta';
 import { useAuth } from '../../core/auth/auth';
 import { notificar } from '../../core/notificaciones';
 import { entityPath } from '../../entities/registry';
-import Boton from '../../shared/ui/Boton.vue';
 import BotonIcono from '../../shared/ui/BotonIcono.vue';
+import BotonTexto from '../../shared/ui/BotonTexto.vue';
 import ConfirmarDialogo from '../../shared/ui/ConfirmarDialogo.vue';
-import Encabezado from '../../shared/ui/Encabezado.vue';
+import EncabezadoPagina from '../../shared/ui/EncabezadoPagina.vue';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
 import IndicadorCarga from '../../shared/ui/IndicadorCarga.vue';
-import Insignia from '../../shared/ui/Insignia.vue';
+import InsigniaEstado from '../../shared/ui/InsigniaEstado.vue';
 import MenuAcciones, { type AccionMenu } from '../../shared/ui/MenuAcciones.vue';
 import SinAcceso from '../../shared/ui/SinAcceso.vue';
 import CuentaFormDialogo from './CuentaFormDialogo.vue';
@@ -84,14 +84,14 @@ function alEliminar() {
 <template>
   <SinAcceso v-if="!permisos.esAdmin" />
   <div v-else class="pila">
-    <Encabezado titulo="Cuentas">
+    <EncabezadoPagina titulo="Cuentas">
       <template #acciones>
-        <Boton @click="formulario = {}">
+        <BotonTexto @click="formulario = {}">
           <IconPlus :size="18" aria-hidden="true" />
           Nueva cuenta
-        </Boton>
+        </BotonTexto>
       </template>
-    </Encabezado>
+    </EncabezadoPagina>
     <ErrorApi v-if="error" :error="error" titulo="No se pudieron cargar las cuentas" />
     <IndicadorCarga v-if="isPending" />
     <div v-else class="tabla-marco">
@@ -120,8 +120,10 @@ function alEliminar() {
             </td>
             <td>
               <div class="estado">
-                <Insignia :color="c.bloqueada ? 'rojo' : 'verde'">{{ c.bloqueada ? 'Bloqueada' : 'Activa' }}</Insignia>
-                <Insignia v-if="c.debeCambiarPassword" color="amarillo">Debe cambiar contraseña</Insignia>
+                <InsigniaEstado :color="c.bloqueada ? 'rojo' : 'verde'">{{
+                  c.bloqueada ? 'Bloqueada' : 'Activa'
+                }}</InsigniaEstado>
+                <InsigniaEstado v-if="c.debeCambiarPassword" color="amarillo">Debe cambiar contraseña</InsigniaEstado>
               </div>
             </td>
             <td class="menu">

@@ -23,8 +23,8 @@ import {
 } from 'reka-ui';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { ENTITIES } from '../../entities/registry';
-import Campo from '../../shared/forms/Campo.vue';
-import Segmentado from '../../shared/forms/Segmentado.vue';
+import CampoMarco from '../../shared/forms/CampoMarco.vue';
+import ControlSegmentado from '../../shared/forms/ControlSegmentado.vue';
 import BotonIcono from '../../shared/ui/BotonIcono.vue';
 import { consultaSelector, opcionesDe } from './data/consulta-selector';
 import { useEntityList } from './data/entity-queries';
@@ -107,9 +107,9 @@ watch(opciones, async () => {
 </script>
 
 <template>
-  <Campo v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :error="error">
+  <CampoMarco v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :error="error">
     <div class="entidad">
-      <Segmentado
+      <ControlSegmentado
         v-if="sets.length > 1"
         :model-value="set"
         :opciones="opcionesSet"
@@ -152,7 +152,7 @@ watch(opciones, async () => {
         </ComboboxPortal>
       </ComboboxRoot>
     </div>
-  </Campo>
+  </CampoMarco>
 </template>
 
 <style scoped>

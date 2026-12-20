@@ -18,12 +18,12 @@ import {
   type EntityDefinition,
 } from '../../entities/registry';
 import type { EntityKey, EntityRecord } from '../../entities/types';
-import Boton from '../../shared/ui/Boton.vue';
+import BotonTexto from '../../shared/ui/BotonTexto.vue';
 import ConfirmarDialogo from '../../shared/ui/ConfirmarDialogo.vue';
-import Encabezado from '../../shared/ui/Encabezado.vue';
+import EncabezadoPagina from '../../shared/ui/EncabezadoPagina.vue';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
 import IndicadorCarga from '../../shared/ui/IndicadorCarga.vue';
-import Patente from '../../shared/ui/Patente.vue';
+import PlacaPatente from '../../shared/ui/PlacaPatente.vue';
 import RelationCollection from './RelationCollection.vue';
 import { useDeleteEntity, useEntity } from './data/entity-queries';
 import { rutaListado } from './data/estado-listado';
@@ -87,24 +87,24 @@ function alEliminar() {
   <!-- Al eliminar, la consulta se vuelve a pedir y da 404: no se muestra mientras este el dialogo. -->
   <ErrorApi v-else-if="error && !confirmando" :error="error" :titulo="`No se pudo cargar ${nombre}`" />
   <div v-else class="pila">
-    <Encabezado :migas="migas">
-      <Patente v-if="definition.tituloComo === 'patente'" :valor="titulo" grande />
+    <EncabezadoPagina :migas="migas">
+      <PlacaPatente v-if="definition.tituloComo === 'patente'" :valor="titulo" grande />
       <template v-else>{{ titulo }}</template>
       <template #acciones>
-        <Boton variante="secundario" :to="listado">
+        <BotonTexto variante="secundario" :to="listado">
           <IconArrowLeft :size="18" aria-hidden="true" />
           Volver
-        </Boton>
-        <Boton v-if="puedeModificar" :to="rutaEditar">
+        </BotonTexto>
+        <BotonTexto v-if="puedeModificar" :to="rutaEditar">
           <IconPencil :size="18" aria-hidden="true" />
           Editar
-        </Boton>
-        <Boton v-if="puedeBorrar" variante="peligro-suave" @click="confirmando = true">
+        </BotonTexto>
+        <BotonTexto v-if="puedeBorrar" variante="peligro-suave" @click="confirmando = true">
           <IconTrash :size="18" aria-hidden="true" />
           Eliminar
-        </Boton>
+        </BotonTexto>
       </template>
-    </Encabezado>
+    </EncabezadoPagina>
 
     <section class="superficie" aria-label="Datos">
       <dl>

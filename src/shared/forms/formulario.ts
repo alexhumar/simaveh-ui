@@ -20,18 +20,30 @@ function alSoltar(accion: () => void) {
   if (apretado) enEspera.push(accion);
   else accion();
 }
-window.addEventListener('pointerdown', () => (apretado = true), true);
-for (const evento of ['pointerup', 'pointercancel'])
-  window.addEventListener(
-    evento,
-    () =>
-      // Despues del click, que el navegador despacha a continuacion.
-      setTimeout(() => {
-        apretado = false;
-        for (const accion of enEspera.splice(0)) accion();
-      }),
-    true,
-  );
+
+/**
+ * Sigue el boton del mouse para `alSoltar`. Lo llama `main.ts` al arrancar; sin esto, los errores aparecen en cuanto
+ * se sale del campo. Devuelve la funcion para dejar de escuchar.
+ */
+export function escucharPuntero(): () => void {
+  const apretar = () => (apretado = true);
+  // Despues del click, que el navegador despacha a continuacion.
+  const soltar = () =>
+    setTimeout(() => {
+      apretado = false;
+      for (const accion of enEspera.splice(0)) accion();
+    });
+  window.addEventListener('pointerdown', apretar, true);
+  window.addEventListener('pointerup', soltar, true);
+  window.addEventListener('pointercancel', soltar, true);
+  return () => {
+    window.removeEventListener('pointerdown', apretar, true);
+    window.removeEventListener('pointerup', soltar, true);
+    window.removeEventListener('pointercancel', soltar, true);
+    apretado = false;
+    for (const accion of enEspera.splice(0)) accion();
+  };
+}
 
 /**
  * Formulario sobre un modelo reactivo, validado con un schema zod.

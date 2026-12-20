@@ -9,11 +9,11 @@ import { notificar } from '../../core/notificaciones';
 import { ENTITIES, displayEntity, entityPath, fieldLabel, keyOf, setOfEntity } from '../../entities/registry';
 import type { EntityKey, NavigationMeta } from '../../entities/types';
 import { getApiErrorMessages } from '../../lib/odata';
-import Boton from '../../shared/ui/Boton.vue';
 import BotonIcono from '../../shared/ui/BotonIcono.vue';
+import BotonTexto from '../../shared/ui/BotonTexto.vue';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
-import Globo from '../../shared/ui/Globo.vue';
-import Paginador from '../../shared/ui/Paginador.vue';
+import GloboAyuda from '../../shared/ui/GloboAyuda.vue';
+import PaginadorLista from '../../shared/ui/PaginadorLista.vue';
 import EntitySelect, { type EntityRef } from './EntitySelect.vue';
 import { useCollectionReference, useNavigationCollection } from './data/entity-queries';
 
@@ -93,10 +93,10 @@ function quitar(targetSet: EntitySet, targetKey: EntityKey) {
         placeholder="Buscar para agregar..."
         :excluir="clavesActuales"
       />
-      <Boton type="submit" variante="suave" :disabled="!elegida" :cargando="agregando">
+      <BotonTexto type="submit" variante="suave" :disabled="!elegida" :cargando="agregando">
         <IconPlus :size="18" aria-hidden="true" />
         Agregar
-      </Boton>
+      </BotonTexto>
     </form>
     <ErrorApi v-if="error" :error="error" />
     <p v-if="!isPending && items.length === 0" class="tenue">Sin elementos.</p>
@@ -104,7 +104,7 @@ function quitar(targetSet: EntitySet, targetKey: EntityKey) {
       <li v-for="i in items" :key="`${i.targetSet}-${i.key}`">
         <RouterLink v-if="i.ruta" :to="i.ruta">{{ i.texto }}</RouterLink>
         <template v-else>{{ i.texto }}</template>
-        <Globo v-if="canRemove && i.targetSet" texto="Quitar de la relación">
+        <GloboAyuda v-if="canRemove && i.targetSet" texto="Quitar de la relación">
           <BotonIcono
             :etiqueta="`Quitar ${i.texto}`"
             :disabled="quitando"
@@ -113,10 +113,10 @@ function quitar(targetSet: EntitySet, targetKey: EntityKey) {
           >
             <IconX :size="18" aria-hidden="true" />
           </BotonIcono>
-        </Globo>
+        </GloboAyuda>
       </li>
     </ul>
-    <Paginador v-model:pagina="pagina" class="pie" :etiqueta="`Páginas de ${titulo}`" :total="total" :tam="TAM" />
+    <PaginadorLista v-model:pagina="pagina" class="pie" :etiqueta="`Páginas de ${titulo}`" :total="total" :tam="TAM" />
   </section>
 </template>
 

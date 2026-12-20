@@ -6,14 +6,14 @@ import type { Cuenta } from '../../api/generated/model/cuenta';
 import { CuentaRolesItem } from '../../api/generated/model/cuentaRolesItem';
 import { notificar } from '../../core/notificaciones';
 import { displayEntity } from '../../entities/registry';
+import CampoInterruptor from '../../shared/forms/CampoInterruptor.vue';
 import CampoPassword from '../../shared/forms/CampoPassword.vue';
+import CampoSelector from '../../shared/forms/CampoSelector.vue';
 import CampoTexto from '../../shared/forms/CampoTexto.vue';
-import Interruptor from '../../shared/forms/Interruptor.vue';
-import Segmentado from '../../shared/forms/Segmentado.vue';
-import Selector from '../../shared/forms/Selector.vue';
+import ControlSegmentado from '../../shared/forms/ControlSegmentado.vue';
 import { useFormulario, type CampoEnlazado } from '../../shared/forms/formulario';
-import Boton from '../../shared/ui/Boton.vue';
-import Dialogo from '../../shared/ui/Dialogo.vue';
+import BotonTexto from '../../shared/ui/BotonTexto.vue';
+import DialogoModal from '../../shared/ui/DialogoModal.vue';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
 import { POLITICA_PASSWORD } from '../auth/politica-password';
 import EntitySelect from '../entities/EntitySelect.vue';
@@ -81,7 +81,11 @@ function guardar(v: CuentaForm) {
 </script>
 
 <template>
-  <Dialogo :titulo="cuenta ? `Editar cuenta ${cuenta.usuario}` : 'Nueva cuenta'" :ancho="540" @cerrar="emit('cerrar')">
+  <DialogoModal
+    :titulo="cuenta ? `Editar cuenta ${cuenta.usuario}` : 'Nueva cuenta'"
+    :ancho="540"
+    @cerrar="emit('cerrar')"
+  >
     <form class="pila" novalidate @submit.prevent="enviar">
       <CampoTexto v-if="esAlta" v-bind="campo('usuario')" etiqueta="Usuario" autocomplete="off" requerido />
       <CampoTexto v-bind="campo('email')" etiqueta="Email" type="email" />
@@ -100,9 +104,14 @@ function guardar(v: CuentaForm) {
           requerido
         />
       </template>
-      <Selector v-bind="campoRol()" etiqueta="Rol" :opciones="OPCIONES_ROL" requerido />
+      <CampoSelector v-bind="campoRol()" etiqueta="Rol" :opciones="OPCIONES_ROL" requerido />
 
-      <Segmentado v-if="requierePersona" v-bind="campo('modoPersona')" etiqueta="Persona vinculada" :opciones="MODOS" />
+      <ControlSegmentado
+        v-if="requierePersona"
+        v-bind="campo('modoPersona')"
+        etiqueta="Persona vinculada"
+        :opciones="MODOS"
+      />
       <div v-if="requierePersona && modelo.modoPersona === 'nueva'" class="persona">
         <CampoTexto v-bind="campo('nombre')" etiqueta="Nombre" requerido />
         <CampoTexto v-bind="campo('apellido')" etiqueta="Apellido" requerido />
@@ -124,14 +133,14 @@ function guardar(v: CuentaForm) {
         }}
       </p>
 
-      <Interruptor v-if="cuenta" v-bind="campo('bloqueada')" etiqueta="Bloqueada (no puede iniciar sesión)" />
+      <CampoInterruptor v-if="cuenta" v-bind="campo('bloqueada')" etiqueta="Bloqueada (no puede iniciar sesión)" />
       <ErrorApi v-if="error" :error="error" titulo="No se pudo guardar" />
       <div class="acciones">
-        <Boton variante="secundario" @click="emit('cerrar')">Cancelar</Boton>
-        <Boton type="submit" :cargando="isPending">Guardar</Boton>
+        <BotonTexto variante="secundario" @click="emit('cerrar')">Cancelar</BotonTexto>
+        <BotonTexto type="submit" :cargando="isPending">Guardar</BotonTexto>
       </div>
     </form>
-  </Dialogo>
+  </DialogoModal>
 </template>
 
 <style scoped>

@@ -3,7 +3,7 @@ import IconEye from '@tabler/icons-vue/icons/IconEye';
 import IconEyeOff from '@tabler/icons-vue/icons/IconEyeOff';
 import { ref } from 'vue';
 import BotonIcono from '../ui/BotonIcono.vue';
-import Campo from './Campo.vue';
+import CampoMarco from './CampoMarco.vue';
 
 /** Contraseña, con un boton para verla. */
 const modelo = defineModel<string>({ required: true });
@@ -19,7 +19,7 @@ const visible = ref(false);
 </script>
 
 <template>
-  <Campo v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :ayuda="ayuda" :error="error">
+  <CampoMarco v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :ayuda="ayuda" :error="error">
     <div class="control-con-boton">
       <input
         v-bind="atributos"
@@ -33,5 +33,5 @@ const visible = ref(false);
         <component :is="visible ? IconEyeOff : IconEye" :size="18" aria-hidden="true" />
       </BotonIcono>
     </div>
-  </Campo>
+  </CampoMarco>
 </template>

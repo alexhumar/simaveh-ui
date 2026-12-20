@@ -7,10 +7,10 @@ import { RouterLink, RouterView, useRoute } from 'vue-router';
 import { version as versionUi } from '../../package.json';
 import { useGetVersion } from '../api/generated/endpoints/version/version';
 import { useAuth } from '../core/auth/auth';
-import Aviso from '../shared/ui/Aviso.vue';
-import Boton from '../shared/ui/Boton.vue';
+import AvisoEstado from '../shared/ui/AvisoEstado.vue';
 import BotonIcono from '../shared/ui/BotonIcono.vue';
-import Logo from '../shared/ui/Logo.vue';
+import BotonTexto from '../shared/ui/BotonTexto.vue';
+import LogoSimaveh from '../shared/ui/LogoSimaveh.vue';
 import BotonTema from './BotonTema.vue';
 import MenuCuenta from './MenuCuenta.vue';
 import MenuNavegacion from './MenuNavegacion.vue';
@@ -43,7 +43,7 @@ const sinVinculo = computed(() => cuenta.value != null && !permisos.value.esAdmi
   <div class="aplicacion">
     <div v-if="!movil" class="lateral">
       <div class="cartel chapa">
-        <RouterLink to="/" class="marca"><Logo :tamanio="32" />SiMaVeh</RouterLink>
+        <RouterLink to="/" class="marca"><LogoSimaveh :tamanio="32" />SiMaVeh</RouterLink>
         <MenuNavegacion />
       </div>
       <div class="postes" aria-hidden="true"></div>
@@ -55,7 +55,7 @@ const sinVinculo = computed(() => cuenta.value != null && !permisos.value.esAdmi
           <BotonIcono etiqueta="Abrir menú" @click="menuAbierto = true">
             <IconMenu2 :size="22" aria-hidden="true" />
           </BotonIcono>
-          <RouterLink to="/" class="marca"><Logo :tamanio="26" />SiMaVeh</RouterLink>
+          <RouterLink to="/" class="marca"><LogoSimaveh :tamanio="26" />SiMaVeh</RouterLink>
         </template>
         <span class="version tenue chico">{{ versiones }}</span>
         <BotonTema />
@@ -63,19 +63,19 @@ const sinVinculo = computed(() => cuenta.value != null && !permisos.value.esAdmi
       </header>
 
       <main class="pila">
-        <Aviso v-if="sinVinculo" color="naranja" titulo="Cuenta sin persona vinculada">
+        <AvisoEstado v-if="sinVinculo" color="naranja" titulo="Cuenta sin persona vinculada">
           Tu cuenta no está vinculada a un Usuario del sistema, así que no vas a ver ni poder cargar vehículos, services
           ni mantenimientos. Pedile a un administrador que la vincule.
-        </Aviso>
-        <Aviso v-if="cuenta?.debeCambiarPassword" color="amarillo" titulo="Cambiá tu contraseña">
+        </AvisoEstado>
+        <AvisoEstado v-if="cuenta?.debeCambiarPassword" color="amarillo" titulo="Cambiá tu contraseña">
           <div class="fila-extremos">
             <span class="texto-aviso">
               La contraseña de esta cuenta fue asignada por un administrador (o es la inicial). Te recomendamos
               cambiarla.
             </span>
-            <Boton variante="secundario" @click="cambiandoPassword = true">Cambiar contraseña</Boton>
+            <BotonTexto variante="secundario" @click="cambiandoPassword = true">Cambiar contraseña</BotonTexto>
           </div>
-        </Aviso>
+        </AvisoEstado>
         <!-- La clave recrea la pantalla al cambiar de entidad o de registro; si solo cambia la busqueda, se reutiliza. -->
         <RouterView v-slot="{ Component }">
           <component :is="Component" :key="route.path" />

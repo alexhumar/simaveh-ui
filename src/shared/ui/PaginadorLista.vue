@@ -4,7 +4,7 @@ import IconChevronLeftPipe from '@tabler/icons-vue/icons/IconChevronLeftPipe';
 import IconChevronRight from '@tabler/icons-vue/icons/IconChevronRight';
 import IconChevronRightPipe from '@tabler/icons-vue/icons/IconChevronRightPipe';
 import { computed, useId } from 'vue';
-import Desplegable from '../forms/Desplegable.vue';
+import ListaDesplegable from '../forms/ListaDesplegable.vue';
 import BotonIcono from './BotonIcono.vue';
 
 /**
@@ -36,7 +36,7 @@ const opciones = computed(() => (props.tamanios ?? []).map((t) => ({ value: t, l
   <div role="group" :aria-label="etiqueta" class="paginador">
     <div v-if="tamanios" class="filas">
       <span :id="idFilas">Filas por página</span>
-      <Desplegable
+      <ListaDesplegable
         class="tam"
         :model-value="String(tam)"
         :opciones="opciones"

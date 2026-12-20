@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import Boton from './Boton.vue';
-import Dialogo from './Dialogo.vue';
+import BotonTexto from './BotonTexto.vue';
+import DialogoModal from './DialogoModal.vue';
 import ErrorApi from './ErrorApi.vue';
 
 /**
@@ -35,14 +35,14 @@ async function ejecutar() {
 </script>
 
 <template>
-  <Dialogo :titulo="titulo" @cerrar="emit('cerrar')">
+  <DialogoModal :titulo="titulo" @cerrar="emit('cerrar')">
     <div class="pila">
       <p><slot /></p>
       <ErrorApi v-if="error !== null" :error="error" :titulo="tituloError" />
       <div class="acciones">
-        <Boton variante="secundario" @click="emit('cerrar')">Cancelar</Boton>
-        <Boton variante="peligro" :cargando="pendiente" @click="ejecutar">{{ confirmar }}</Boton>
+        <BotonTexto variante="secundario" @click="emit('cerrar')">Cancelar</BotonTexto>
+        <BotonTexto variante="peligro" :cargando="pendiente" @click="ejecutar">{{ confirmar }}</BotonTexto>
       </div>
     </div>
-  </Dialogo>
+  </DialogoModal>
 </template>

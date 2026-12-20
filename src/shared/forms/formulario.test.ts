@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { useFormulario } from './formulario';
+import { escucharPuntero, useFormulario } from './formulario';
 
 const schema = z
   .object({
@@ -27,12 +27,21 @@ describe('useFormulario', () => {
   });
 
   it('si se sale del campo con el mouse, el error espera a que se suelte el boton', async () => {
+    const dejar = escucharPuntero();
     const { campo } = armar();
     window.dispatchEvent(new Event('pointerdown'));
     campo('nombre').onSalir();
     expect(campo('nombre').error).toBeUndefined();
     window.dispatchEvent(new Event('pointerup'));
     await vi.waitFor(() => expect(campo('nombre').error).toBe('Falta el nombre.'));
+    dejar();
+  });
+
+  it('sin escuchar el puntero, el error aparece al salir aunque el boton este apretado', () => {
+    const { campo } = armar();
+    window.dispatchEvent(new Event('pointerdown'));
+    campo('nombre').onSalir();
+    expect(campo('nombre').error).toBe('Falta el nombre.');
   });
 
   it('al enviar con errores los marca todos y no ejecuta la accion', async () => {

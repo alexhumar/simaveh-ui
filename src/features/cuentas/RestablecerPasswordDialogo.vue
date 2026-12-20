@@ -6,8 +6,8 @@ import type { Cuenta } from '../../api/generated/model/cuenta';
 import { notificar } from '../../core/notificaciones';
 import CampoPassword from '../../shared/forms/CampoPassword.vue';
 import { useFormulario } from '../../shared/forms/formulario';
-import Boton from '../../shared/ui/Boton.vue';
-import Dialogo from '../../shared/ui/Dialogo.vue';
+import BotonTexto from '../../shared/ui/BotonTexto.vue';
+import DialogoModal from '../../shared/ui/DialogoModal.vue';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
 import { POLITICA_PASSWORD } from '../auth/politica-password';
 import { refrescarCuentas } from './refrescar-cuentas';
@@ -40,7 +40,7 @@ const { campo, enviar } = useFormulario({
 </script>
 
 <template>
-  <Dialogo :titulo="`Restablecer contraseña de ${cuenta.usuario}`" @cerrar="emit('cerrar')">
+  <DialogoModal :titulo="`Restablecer contraseña de ${cuenta.usuario}`" @cerrar="emit('cerrar')">
     <form class="pila" novalidate @submit.prevent="enviar">
       <p class="tenue">La cuenta queda marcada para que el titular cambie la contraseña al ingresar.</p>
       <CampoPassword
@@ -52,9 +52,9 @@ const { campo, enviar } = useFormulario({
       <CampoPassword v-bind="campo('confirmacion')" etiqueta="Repetir contraseña" autocomplete="new-password" />
       <ErrorApi v-if="error" :error="error" titulo="No se pudo restablecer" />
       <div class="acciones">
-        <Boton variante="secundario" @click="emit('cerrar')">Cancelar</Boton>
-        <Boton type="submit" :cargando="isPending">Restablecer</Boton>
+        <BotonTexto variante="secundario" @click="emit('cerrar')">Cancelar</BotonTexto>
+        <BotonTexto type="submit" :cargando="isPending">Restablecer</BotonTexto>
       </div>
     </form>
-  </Dialogo>
+  </DialogoModal>
 </template>

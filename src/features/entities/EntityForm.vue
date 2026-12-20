@@ -5,9 +5,9 @@ import { useAuth } from '../../core/auth/auth';
 import { displayEntity, entityPath, textoNuevo, type EntityDefinition } from '../../entities/registry';
 import type { EntityKey, EntityRecord } from '../../entities/types';
 import { useFormulario, type CampoEnlazado } from '../../shared/forms/formulario';
-import Aviso from '../../shared/ui/Aviso.vue';
-import Boton from '../../shared/ui/Boton.vue';
-import Encabezado, { type Miga } from '../../shared/ui/Encabezado.vue';
+import AvisoEstado from '../../shared/ui/AvisoEstado.vue';
+import BotonTexto from '../../shared/ui/BotonTexto.vue';
+import EncabezadoPagina, { type Miga } from '../../shared/ui/EncabezadoPagina.vue';
 import ErrorApi from '../../shared/ui/ErrorApi.vue';
 import EntitySelect, { type EntityRef } from './EntitySelect.vue';
 import { controlesDe } from './controles-formulario';
@@ -77,7 +77,7 @@ const cancelar = esEdicion ? detalle(entityKey) : entityPath(definition.set);
 
 <template>
   <div class="pila formulario">
-    <Encabezado :migas="migas" :titulo="titulo" />
+    <EncabezadoPagina :migas="migas" :titulo="titulo" />
     <form class="superficie pila" novalidate @submit.prevent="enviar">
       <div v-if="controles.length > 0" class="grilla-2">
         <component
@@ -102,14 +102,14 @@ const cancelar = esEdicion ? detalle(entityKey) : entityPath(definition.set);
         </div>
       </template>
 
-      <Aviso v-if="faltantes" color="amarillo" titulo="Relaciones sin asignar">
+      <AvisoEstado v-if="faltantes" color="amarillo" titulo="Relaciones sin asignar">
         Los datos se guardaron, pero no se pudo asignar: {{ faltantes }}. Revisá y volvé a guardar.
-      </Aviso>
+      </AvisoEstado>
       <ErrorApi v-if="errorApi" :error="errorApi" titulo="No se pudo guardar" />
 
       <div class="acciones">
-        <Boton variante="secundario" :to="cancelar">Cancelar</Boton>
-        <Boton type="submit" :cargando="guardando">Guardar</Boton>
+        <BotonTexto variante="secundario" :to="cancelar">Cancelar</BotonTexto>
+        <BotonTexto type="submit" :cargando="guardando">Guardar</BotonTexto>
       </div>
     </form>
   </div>

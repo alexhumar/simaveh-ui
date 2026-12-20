@@ -22,10 +22,17 @@ function aplicar(nueva: Eleccion) {
   document.documentElement.style.colorScheme = nueva === 'auto' ? '' : nueva;
 }
 
-// Otra pestaña cambio el modo: se aplica aca tambien.
-window.addEventListener('storage', (e) => {
-  if (e.key === CLAVE) aplicar(leerEleccion());
-});
+/**
+ * Si otra pestaña cambia el modo, se aplica aca tambien. Lo llama `main.ts` al arrancar; devuelve la funcion para
+ * dejar de escuchar.
+ */
+export function escucharModoDeOtrasPestanas(): () => void {
+  const alCambiar = (e: StorageEvent) => {
+    if (e.key === CLAVE) aplicar(leerEleccion());
+  };
+  window.addEventListener('storage', alCambiar);
+  return () => window.removeEventListener('storage', alCambiar);
+}
 
 /**
  * Modo claro u oscuro. Mientras el usuario no elige, se sigue la preferencia del sistema; la eleccion queda en

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Campo from './Campo.vue';
+import CampoMarco from './CampoMarco.vue';
 
 /** Texto de una linea. Los atributos extra (autocomplete, autofocus, ...) van al <input>. */
 defineOptions({ inheritAttrs: false });
@@ -15,7 +15,7 @@ const emit = defineEmits<{ salir: [] }>();
 </script>
 
 <template>
-  <Campo v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :ayuda="ayuda" :error="error">
+  <CampoMarco v-slot="{ atributos }" :etiqueta="etiqueta" :requerido="requerido" :ayuda="ayuda" :error="error">
     <input
       v-bind="{ ...$attrs, ...atributos }"
       class="control"
@@ -23,5 +23,5 @@ const emit = defineEmits<{ salir: [] }>();
       v-model="modelo"
       @blur="emit('salir')"
     />
-  </Campo>
+  </CampoMarco>
 </template>
