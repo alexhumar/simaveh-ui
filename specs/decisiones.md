@@ -2,6 +2,15 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-20 — Filas por página desde el contrato (UI 0.12.0)
+
+La API mantiene su límite de 25 elementos por respuesta y lo publica en el contrato (`x-simaveh-tamanio-pagina`, API 0.15.0; ver `simaveh/specs/decisiones.md`). Decisión del usuario.
+
+- **El front toma el límite del contrato** (`TAMANIO_PAGINA_API`, generado). Ya no lo tiene escrito a mano en el listado ni en las tandas de Cuentas.
+- **Las filas por página siguen siendo 10 y 25**: son las opciones habituales (10, 25, 50, 100) que entran en una respuesta. Si la API sube el límite, el listado ofrece más opciones al regenerar el cliente.
+- El selector de relaciones (20 opciones) y las colecciones del detalle (10 por página) tampoco piden más que el límite.
+- La API mínima sigue siendo la 0.12.1: el límite de 25 ya regía, el contrato solo lo publica.
+
 ## 2026-12-20 — Validaciones del dominio desde el contrato (UI 0.11.0)
 
 Figuraba como pendiente: los textos obligatorios, los mínimos (`> 0`, `> 1890`), las fechas coherentes de un servicio y los plazos de la periodicidad se validaban recién en la API, al guardar.

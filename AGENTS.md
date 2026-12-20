@@ -52,12 +52,12 @@ Es la regla mas importante del repo:
 
 `npm run api:gen` produce:
 
-| Archivo generado                             | Contenido                                                                                                                                                                                                           |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/api/generated/endpoints/<set>/<set>.ts` | Funciones y `inject*` de TanStack Query para Angular por entity set (orval)                                                                                                                                         |
-| `src/api/generated/model/`                   | Tipos de las entidades (orval)                                                                                                                                                                                      |
-| `src/api/generated/entities.ts`              | `EntitySet`, `ENTITY_SETS`, `MODEL_NAMESPACE` y `ENTITY_METADATA`: campos con tipo, clave, enums, reglas de validacion, navegaciones con sus sets destino y si se pueden asignar (`scripts/gen-entity-metadata.ts`) |
-| `src/api/generated/entity-api.ts`            | `ENTITY_API`: mapa set → funciones CRUD de orval (`list`, `get`, `create`, `update`, `remove`)                                                                                                                      |
+| Archivo generado                             | Contenido                                                                                                                                                                                                                                 |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/api/generated/endpoints/<set>/<set>.ts` | Funciones y `inject*` de TanStack Query para Angular por entity set (orval)                                                                                                                                                               |
+| `src/api/generated/model/`                   | Tipos de las entidades (orval)                                                                                                                                                                                                            |
+| `src/api/generated/entities.ts`              | `EntitySet`, `ENTITY_SETS`, `MODEL_NAMESPACE`, `TAMANIO_PAGINA_API` y `ENTITY_METADATA`: campos con tipo, clave, enums, reglas de validacion, navegaciones con sus sets destino y si se pueden asignar (`scripts/gen-entity-metadata.ts`) |
+| `src/api/generated/entity-api.ts`            | `ENTITY_API`: mapa set → funciones CRUD de orval (`list`, `get`, `create`, `update`, `remove`)                                                                                                                                            |
 
 `entities.ts` y `entity-api.ts` van separados para que el menu y las rutas no carguen todo el cliente.
 
@@ -175,6 +175,7 @@ src/
 - Lista:
   - Busqueda (`src/entities/busqueda.ts`, aparte de `registry.ts` para no sumar `date-fns` al bundle inicial del menu): `contains` sobre los campos de texto propios y sobre los campos de presentacion de cada relacion simple (`displayFieldsOf`), `eq` en los numericos si el texto es un entero, y el rango del dia en los de fecha si es `dd/mm/aaaa`. Una relacion a un tipo abstracto lleva un cast por tipo concreto (`Vehiculo/<MODEL_NAMESPACE>.Automovil/Patente`): el campo puede no estar en el tipo base. `MODEL_NAMESPACE` lo emite `gen-entity-metadata.ts`. Los selectores (`EntitySelect`) usan `searchFilter` de `registry.ts`: solo texto propio e `Id`.
   - Orden por columna, paginacion y `$expand` de las relaciones simples.
+  - **Filas por pagina**: las opciones que entran en una respuesta de la API (`tamaniosPagina(TAMANIO_PAGINA_API)`, hoy 10 y 25). `TAMANIO_PAGINA_API` sale de `x-simaveh-tamanio-pagina` del contrato (el menor de todas las colecciones); con el mismo valor se limitan el selector, las colecciones del detalle y las tandas de Cuentas. **No escribir el 25 a mano**: un pedido con `$top` mayor recibe solo esa cantidad y la pagina siguiente salteria registros.
   - **El estado vive en la URL** (`injectEstadoListado`): `?q=&pagina=&tam=&orden=-Campo`. Se conserva al volver del detalle y funciona con atras/adelante.
   - `mat-paginator` cuenta las paginas desde 0 y la URL desde 1: la conversion se hace en `entity-list-page`. Sus textos (`PaginadorEs`) se proveen en `entities.routes.ts`, no en `app.config.ts`, para que el paginador no entre en el bundle inicial.
   - El input escribe la URL directo (reemplazando la entrada del historial) y la consulta aplica el texto con debounce.
@@ -251,7 +252,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.11.0** (validaciones del dominio tomadas del contrato de la API 0.14.0; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.12.0** (filas por pagina tomadas del contrato de la API 0.15.0; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.

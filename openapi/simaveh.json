@@ -2,8 +2,8 @@
   "openapi": "3.0.4",
   "info": {
     "title": "SiMaVeh API",
-    "description": "API REST OData de SiMaVeh para la administracion y el registro de mantenimientos vehiculares.\n\n- El contrato OData completo (CSDL) esta en `GET /simaveh/$metadata`.\n- Las colecciones admiten las opciones de consulta de OData indicadas en cada operacion ($filter, $select, $orderby, $top, $skip, $count y, donde corresponde, $expand).\n- Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.\n- Las operaciones `$ref` reciben en el cuerpo `{\"@odata.id\": \"<url de la entidad relacionada>\"}` y responden 501 si la navegacion no admite referencias en ese recurso.\n- Los errores de validacion se devuelven con 400 y una lista de mensajes. Los esquemas publican las reglas de los validadores: obligatoriedad (no nullable, minLength), minimos, maximos y largos, y las reglas entre campos en `x-simaveh-comparaciones` (en la propiedad) y `x-simaveh-al-menos-uno` (en la entidad).\n- Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).",
-    "version": "0.14.0"
+    "description": "API REST OData de SiMaVeh para la administracion y el registro de mantenimientos vehiculares.\n\n- El contrato OData completo (CSDL) esta en `GET /simaveh/$metadata`.\n- Las colecciones admiten las opciones de consulta de OData indicadas en cada operacion ($filter, $select, $orderby, $top, $skip, $count y, donde corresponde, $expand).\n- Las colecciones paginan desde el servidor: cada operacion indica en `x-simaveh-tamanio-pagina` el maximo de elementos por respuesta. Un `$top` mayor devuelve esa cantidad y un `@odata.nextLink` con el resto.\n- Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.\n- Las operaciones `$ref` reciben en el cuerpo `{\"@odata.id\": \"<url de la entidad relacionada>\"}` y responden 501 si la navegacion no admite referencias en ese recurso.\n- Los errores de validacion se devuelven con 400 y una lista de mensajes. Los esquemas publican las reglas de los validadores: obligatoriedad (no nullable, minLength), minimos, maximos y largos, y las reglas entre campos en `x-simaveh-comparaciones` (en la propiedad) y `x-simaveh-al-menos-uno` (en la entidad).\n- Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).",
+    "version": "0.15.0"
   },
   "servers": [
     {
@@ -131,7 +131,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -720,7 +721,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Aceites({Id})/RecomendacionesModeloVehiculo/$count": {
@@ -764,7 +766,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Aceites({Id})/ViscosidadSAEAltaTemperatura": {
@@ -1127,7 +1130,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Automoviles": {
@@ -1205,7 +1209,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -2099,7 +2104,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -2214,7 +2220,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Automoviles({Id})/Usuario": {
@@ -2466,7 +2473,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/CategoriasMarca": {
@@ -2544,7 +2552,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -2954,7 +2963,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/CategoriasMarca({Id})/Marcas/$count": {
@@ -2998,7 +3008,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/CategoriasMarca({Id})/Nombre": {
@@ -3265,7 +3276,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Direcciones": {
@@ -3343,7 +3355,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -4004,7 +4017,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/EntidadesReparadoras": {
@@ -4082,7 +4096,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -4663,7 +4678,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/EntidadesReparadoras({Id})/Reparadores/$count": {
@@ -4707,7 +4723,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/EntidadesReparadoras({Id})/ServiciosReparadores": {
@@ -4800,7 +4817,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/EntidadesReparadoras({Id})/ServiciosReparadores/$count": {
@@ -4844,7 +4862,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/EntidadesReparadoras({Id})/{navigationProperty}({IdRelacionado})/$ref": {
@@ -5089,7 +5108,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/EquipamientosAirbags": {
@@ -5154,7 +5174,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -6042,7 +6063,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Fluidos": {
@@ -6107,7 +6129,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -6633,7 +6656,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/FuentesEnergia": {
@@ -6711,7 +6735,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -7292,7 +7317,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/FuentesEnergia({Id})/RecomendacionesModeloVehiculo/$count": {
@@ -7336,7 +7362,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/FuentesEnergia({Id})/{navigationProperty}({IdRelacionado})/$ref": {
@@ -7579,7 +7606,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/GruposModelo": {
@@ -7657,7 +7685,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -8248,7 +8277,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/KitsRepuestos": {
@@ -8326,7 +8356,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -9003,7 +9034,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/KitsRepuestos({Id})/Repuestos/$count": {
@@ -9047,7 +9079,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/KitsRepuestos({Id})/{navigationProperty}({IdRelacionado})/$ref": {
@@ -9289,7 +9322,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Localidades": {
@@ -9367,7 +9401,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -10054,7 +10089,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Mantenimientos": {
@@ -10132,7 +10168,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -11037,7 +11074,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Marcas": {
@@ -11115,7 +11153,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -11525,7 +11564,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Marcas({Id})/Categorias/$count": {
@@ -11569,7 +11609,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Marcas({Id})/Nombre": {
@@ -11836,7 +11877,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/ModelosVehiculo": {
@@ -11914,7 +11956,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -12311,7 +12354,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/ModelosVehiculo({Id})/AceitesRecomendados/$count": {
@@ -12355,7 +12399,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/ModelosVehiculo({Id})/Airbags": {
@@ -12510,7 +12555,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/ModelosVehiculo({Id})/FuentesEnergiaRecomendadas/$count": {
@@ -12554,7 +12600,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/ModelosVehiculo({Id})/GrupoModelo": {
@@ -12722,7 +12769,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/ModelosVehiculo({Id})/PresionesNeumaticoRecomendadas/$count": {
@@ -12766,7 +12814,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/ModelosVehiculo({Id})/RepuestosRecomendados": {
@@ -12859,7 +12908,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/ModelosVehiculo({Id})/RepuestosRecomendados/$count": {
@@ -12903,7 +12953,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/ModelosVehiculo({Id})/TipoFuenteEnergia": {
@@ -13311,7 +13362,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Monedas": {
@@ -13376,7 +13428,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -13800,7 +13853,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Neumaticos": {
@@ -13878,7 +13932,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -15140,7 +15195,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Paises": {
@@ -15218,7 +15274,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -15724,7 +15781,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Paises({Id})/Provincias/$count": {
@@ -15768,7 +15826,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Paises({Id})/{navigationProperty}/$ref": {
@@ -15871,7 +15930,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Partidos": {
@@ -15949,7 +16009,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -16359,7 +16420,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Partidos({Id})/Localidades/$count": {
@@ -16403,7 +16465,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Partidos({Id})/Nombre": {
@@ -16748,7 +16811,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/PeriodicidadesMantenimiento": {
@@ -16826,7 +16890,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -17880,7 +17945,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Piezas": {
@@ -17958,7 +18024,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -18570,7 +18637,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/PresionesNeumatico": {
@@ -18648,7 +18716,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -19133,7 +19202,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/PresionesNeumatico({Id})/RecomendacionesModeloVehiculo/$count": {
@@ -19177,7 +19247,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/PresionesNeumatico({Id})/RuedasDelanteras": {
@@ -19706,7 +19777,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Provincias": {
@@ -19784,7 +19856,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -20365,7 +20438,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Provincias({Id})/Partidos/$count": {
@@ -20409,7 +20483,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Provincias({Id})/{navigationProperty}/$ref": {
@@ -20583,7 +20658,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Reparadores": {
@@ -20661,7 +20737,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -21167,7 +21244,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Reparadores({Id})/EntidadesReparadoras/$count": {
@@ -21211,7 +21289,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Reparadores({Id})/Nombre": {
@@ -21496,7 +21575,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Reparadores({Id})/Telefonos/$count": {
@@ -21540,7 +21620,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Reparadores({Id})/TipoDocumento": {
@@ -21846,7 +21927,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Repuestos": {
@@ -21924,7 +22006,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -22430,7 +22513,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Repuestos({Id})/Kits/$count": {
@@ -22474,7 +22558,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Repuestos({Id})/Marca": {
@@ -22642,7 +22727,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Repuestos({Id})/PeriodicidadesMantenimiento/$count": {
@@ -22686,7 +22772,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Repuestos({Id})/RecomendacionesModeloVehiculo": {
@@ -22779,7 +22866,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Repuestos({Id})/RecomendacionesModeloVehiculo/$count": {
@@ -22823,7 +22911,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Repuestos({Id})/TargetMantenimiento": {
@@ -23132,7 +23221,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/ServiciosReparadores": {
@@ -23210,7 +23300,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -23986,7 +24077,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -24101,7 +24193,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/ServiciosReparadores({Id})/MonedaMontoManoObra": {
@@ -24512,7 +24605,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Telefonos": {
@@ -24590,7 +24684,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -25186,7 +25281,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/TiposCambio": {
@@ -25264,7 +25360,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -26001,7 +26098,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/TiposDocumento": {
@@ -26066,7 +26164,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -26592,7 +26691,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/TiposEntidadReparadora": {
@@ -26657,7 +26757,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -27183,7 +27284,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/TiposFuenteEnergia": {
@@ -27248,7 +27350,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -27774,7 +27877,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/TiposTelefono": {
@@ -27839,7 +27943,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -28365,7 +28470,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/UbicacionesPieza": {
@@ -28430,7 +28536,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -28946,7 +29053,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Usuarios": {
@@ -29024,7 +29132,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -29724,7 +29833,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       },
       "post": {
         "tags": [
@@ -29839,7 +29949,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Usuarios({Id})/TipoDocumento": {
@@ -29994,7 +30105,8 @@
             "bearer": []
           }
         ],
-        "x-ms-docs-operation-type": "operation"
+        "x-ms-docs-operation-type": "operation",
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Usuarios({Id})/Vehiculos/$count": {
@@ -30038,7 +30150,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/simaveh/Usuarios({Id})/{navigationProperty}/$ref": {
@@ -30215,7 +30328,8 @@
           {
             "bearer": []
           }
-        ]
+        ],
+        "x-simaveh-tamanio-pagina": 25
       }
     },
     "/version": {

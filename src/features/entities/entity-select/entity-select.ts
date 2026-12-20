@@ -7,7 +7,10 @@ import { MatError, MatFormField, MatLabel, MatSuffix } from '@angular/material/f
 import { MatInput } from '@angular/material/input';
 import { TablerIconComponent } from '@tabler/icons-angular';
 import IconX from '@tabler/icons-angular/icons/IconX';
-import type { EntitySet } from '../../../api/generated/entities';
+import { TAMANIO_PAGINA_API, type EntitySet } from '../../../api/generated/entities';
+
+/** Opciones que muestra el selector (no mas de las que entran en una respuesta de la API). */
+const OPCIONES = Math.min(20, TAMANIO_PAGINA_API);
 import {
   ENTITIES,
   defaultSortOf,
@@ -82,7 +85,7 @@ export class EntitySelect {
       definition.fields.some((f) => f.name === n),
     );
     return {
-      $top: 20,
+      $top: OPCIONES,
       $filter: searchFilter(definition, this.busquedaAplicada()),
       $orderby: [defaultSortOf(definition)],
       $select: [...new Set([definition.key.name, ...display])],

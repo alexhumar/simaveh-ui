@@ -223,6 +223,18 @@ const tipoConNamespace = Object.keys(raw.components.schemas).find((k) => k.endsW
 const modelNamespace = tipoConNamespace?.slice(0, -(sets[0]!.type.length + 1));
 if (!modelNamespace) throw new Error(`No se pudo determinar el namespace del tipo ${sets[0]!.type}`);
 
+// 2d. Paginacion del servidor (x-simaveh-tamanio-pagina): maximo de elementos por respuesta. Cada listado lo tiene que
+//     declarar; se toma el menor de todas las colecciones, para que ningun pedido del front pierda elementos.
+const TAMANIO = 'x-simaveh-tamanio-pagina';
+for (const { set } of sets)
+  if (!(spec.paths[`${API_ROOT}${set}`]?.get?.[TAMANIO] > 0))
+    throw new Error(`${set}: el contrato no declara ${TAMANIO} en el GET de la coleccion`);
+const tamanioPagina = Math.min(
+  ...Object.values<Json>(spec.paths)
+    .map((item) => item.get?.[TAMANIO])
+    .filter((t): t is number => typeof t === 'number' && t > 0),
+);
+
 // 3. Emitir el archivo.
 const setUnion = sets.map((s) => `'${s.set}'`).join(' | ');
 const apiEntries = sets
@@ -249,6 +261,9 @@ export type EntitySet = ${setUnion};
 
 /** Namespace de los tipos del modelo, para los casts de OData (\`Navegacion/<namespace>.<Tipo>/Campo\`). */
 export const MODEL_NAMESPACE = '${modelNamespace}';
+
+/** Maximo de elementos por respuesta de las colecciones de la API (\`x-simaveh-tamanio-pagina\`): un \`$top\` mayor devuelve esta cantidad. */
+export const TAMANIO_PAGINA_API = ${tamanioPagina};
 
 export const ENTITY_SETS = ${JSON.stringify(sets.map((s) => s.set))} as const satisfies readonly EntitySet[];
 

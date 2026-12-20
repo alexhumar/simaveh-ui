@@ -46,7 +46,7 @@ Pantalla `/:slug`, común a las 33 entidades.
 
 ## Paginación
 
-- Filas por página: 10 o **25** (por defecto). No se ofrecen más porque la API devuelve a lo sumo 25 elementos por respuesta (ver [decisiones](decisiones.md)).
+- Filas por página: 10 o **25** (por defecto). No se ofrecen más porque la API devuelve a lo sumo 25 elementos por respuesta (ver [decisiones](decisiones.md)). Ese máximo sale del contrato (`x-simaveh-tamanio-pagina`): si la API lo cambia, el listado ofrece las opciones de 10, 25, 50 y 100 que entren, sin tocar el código. Un `tam` que no se ofrece, en una URL vieja o editada a mano, pasa al valor por defecto.
 - Abajo, el paginador de Material: el selector "Filas por página", el rango y el total de registros ("1 – 25 de 312"; "0 de 0" si no hay) y los botones de primera, anterior, siguiente y última página. No hay números de página.
 - Mientras se carga otra página, la tabla anterior queda visible y atenuada (no parpadea).
 

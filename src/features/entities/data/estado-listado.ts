@@ -2,12 +2,21 @@ import { computed, inject, type Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
-import type { EntitySet } from '../../../api/generated/entities';
+import { TAMANIO_PAGINA_API, type EntitySet } from '../../../api/generated/entities';
 import { defaultSortOf, entityPath, type EntityDefinition } from '../../../entities/registry';
 
-/** Hasta 25: la API devuelve a lo sumo 25 elementos por respuesta (ver specs/decisiones.md). */
-export const TAMANIOS_PAGINA = ['10', '25'];
-const TAMANIO_POR_DEFECTO = '25';
+/**
+ * Filas por pagina: las opciones habituales que entran en una respuesta de la API (`maximo`, del contrato). Una pagina
+ * mas grande mostraria solo `maximo` filas y la siguiente salteria registros (ver specs/decisiones.md).
+ */
+export function tamaniosPagina(maximo: number): string[] {
+  const opciones = [10, 25, 50, 100].filter((n) => n <= maximo);
+  return (opciones.length > 0 ? opciones : [maximo]).map(String);
+}
+
+export const TAMANIOS_PAGINA = tamaniosPagina(TAMANIO_PAGINA_API);
+/** 25 si se ofrece; si no, la mayor. */
+const TAMANIO_POR_DEFECTO = TAMANIOS_PAGINA.includes('25') ? '25' : TAMANIOS_PAGINA.at(-1)!;
 
 export interface OrdenListado {
   field: string;

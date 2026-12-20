@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
 import { TablerIconComponent } from '@tabler/icons-angular';
 import IconPlus from '@tabler/icons-angular/icons/IconPlus';
 import IconX from '@tabler/icons-angular/icons/IconX';
-import type { EntitySet } from '../../../api/generated/entities';
+import { TAMANIO_PAGINA_API, type EntitySet } from '../../../api/generated/entities';
 import { Notificaciones } from '../../../core/notificaciones';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ApiErrorAlert } from '../../../shared/ui/api-error-alert/api-error-alert';
@@ -20,7 +20,8 @@ import { getApiErrorMessages } from '../../../lib/odata';
 import { EntitySelect, type EntityRef } from '../entity-select/entity-select';
 import { injectCollectionReference, injectNavigationCollection } from '../data/entity-queries';
 
-const PAGE_SIZE = 10;
+/** No mas de los elementos que entran en una respuesta de la API. */
+const PAGE_SIZE = Math.min(10, TAMANIO_PAGINA_API);
 
 /**
  * Relacion de coleccion en el detalle: lista paginada con links, y agregar/quitar si la API lo permite.
