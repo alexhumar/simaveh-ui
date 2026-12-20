@@ -183,6 +183,12 @@ for (const [path, item] of Object.entries<Json>(spec.paths)) {
   });
 }
 
+// 2c. Namespace de los tipos del modelo (el transform lo quita de los nombres): hace falta para los casts de OData
+//     en un $filter sobre una navegacion a un tipo abstracto (ej. Vehiculo/SiMaVeh.Domain.Models.Automovil/Patente).
+const tipoConNamespace = Object.keys(raw.components.schemas).find((k) => k.endsWith(`.${sets[0]!.type}`));
+const modelNamespace = tipoConNamespace?.slice(0, -(sets[0]!.type.length + 1));
+if (!modelNamespace) throw new Error(`No se pudo determinar el namespace del tipo ${sets[0]!.type}`);
+
 // 3. Emitir el archivo.
 const setUnion = sets.map((s) => `'${s.set}'`).join(' | ');
 const apiEntries = sets
@@ -206,6 +212,9 @@ const header = `/**
 const metadataFile = `${header}import type { EntityMeta } from '../../entities/types';
 
 export type EntitySet = ${setUnion};
+
+/** Namespace de los tipos del modelo, para los casts de OData (\`Navegacion/<namespace>.<Tipo>/Campo\`). */
+export const MODEL_NAMESPACE = '${modelNamespace}';
 
 export const ENTITY_SETS = ${JSON.stringify(sets.map((s) => s.set))} as const satisfies readonly EntitySet[];
 

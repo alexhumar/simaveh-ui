@@ -26,9 +26,15 @@ Pantalla `/:slug`, común a las 33 entidades.
 ## Búsqueda
 
 - Un cuadro "Buscar..." (con ícono de lupa) filtra mientras se escribe (se aplica 300 ms después de la última tecla).
-- Busca el texto, **sin distinguir mayúsculas**, en los campos de texto de la entidad (o en los que defina la configuración). Una fila aparece si **alguno** de esos campos contiene el texto.
-- Si el texto es un **número entero** y la clave de la entidad es numérica, además busca por `Id` igual a ese número. Así, las entidades sin campos de texto (por ejemplo, Presiones de neumático) se pueden buscar por Id: el cuadro dice "Buscar por Id...", y un texto no numérico no da resultados.
-- No se busca por los campos numéricos, de fecha ni de relaciones (ej. un servicio no se busca por la patente de su vehículo).
+- Una fila aparece si **alguno** de estos campos coincide:
+  - **Texto**, sin distinguir mayúsculas: los campos de texto de la entidad (o los que defina la configuración) contienen lo buscado.
+  - **Relaciones**: el texto de la columna de cada relación simple contiene lo buscado. Es el texto con que se muestra la entidad relacionada ([09](09-presentacion-por-entidad.md#representación-de-una-entidad)): un servicio se encuentra por la patente de su vehículo, un grupo de modelo por el nombre de su marca, un mantenimiento por el código del repuesto o el nombre del kit.
+  - **Números**: si lo buscado es un número entero, con o sin puntos de miles (`1500` o `1.500`), los campos numéricos, incluidos el `Id` y los decimales, iguales a ese número. También los números de las columnas de relaciones (ej. el número de calle de una dirección).
+  - **Fechas**: si lo buscado es una fecha `dd/mm/aaaa` (también `d/m/aaaa`), los campos de fecha de ese día, de 00:00 a 24:00 en la hora local. También las fechas de las columnas de relaciones (ej. un mantenimiento por la fecha de inicio de su servicio). Una fecha inválida (`31/02/2026`) solo se busca como texto.
+- No se busca por enums ni booleanos, ni por números con decimales (`15,5`).
+- El cuadro dice "Buscar...". Una entidad sin texto donde buscar diría "Buscar por número o fecha..." (o "Buscar por Id..." si solo tiene la clave), pero hoy todas tienen texto propio o en alguna relación.
+- Cada cuenta encuentra solo lo que ve: la búsqueda por relaciones respeta la propiedad (un Usuario no encuentra servicios por la patente de un vehículo ajeno).
+- Los **selectores** del formulario ([07](07-formulario.md#relaciones-simples)) buscan solo en el texto propio y por `Id`: la opción muestra solo el texto de la entidad, y un resultado encontrado por una relación no mostraría lo buscado.
 - Las comillas simples del texto se escapan: buscar `O'Higgins` funciona.
 - Sin resultados: "No hay resultados para la búsqueda.". Lista vacía sin búsqueda: "Todavía no hay registros." y, si la cuenta puede crear, el botón "Nuevo …" / "Nueva …" debajo.
 

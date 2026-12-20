@@ -6,6 +6,9 @@ import type { EntityMeta } from '../../entities/types';
 
 export type EntitySet = 'Aceites' | 'Automoviles' | 'CategoriasMarca' | 'Direcciones' | 'EntidadesReparadoras' | 'EquipamientosAirbags' | 'Fluidos' | 'FuentesEnergia' | 'GruposModelo' | 'KitsRepuestos' | 'Localidades' | 'Mantenimientos' | 'Marcas' | 'ModelosVehiculo' | 'Monedas' | 'Neumaticos' | 'Paises' | 'Partidos' | 'PeriodicidadesMantenimiento' | 'Piezas' | 'PresionesNeumatico' | 'Provincias' | 'Reparadores' | 'Repuestos' | 'ServiciosReparadores' | 'Telefonos' | 'TiposCambio' | 'TiposDocumento' | 'TiposEntidadReparadora' | 'TiposFuenteEnergia' | 'TiposTelefono' | 'UbicacionesPieza' | 'Usuarios';
 
+/** Namespace de los tipos del modelo, para los casts de OData (`Navegacion/<namespace>.<Tipo>/Campo`). */
+export const MODEL_NAMESPACE = 'SiMaVeh.Domain.Models';
+
 export const ENTITY_SETS = ["Aceites","Automoviles","CategoriasMarca","Direcciones","EntidadesReparadoras","EquipamientosAirbags","Fluidos","FuentesEnergia","GruposModelo","KitsRepuestos","Localidades","Mantenimientos","Marcas","ModelosVehiculo","Monedas","Neumaticos","Paises","Partidos","PeriodicidadesMantenimiento","Piezas","PresionesNeumatico","Provincias","Reparadores","Repuestos","ServiciosReparadores","Telefonos","TiposCambio","TiposDocumento","TiposEntidadReparadora","TiposFuenteEnergia","TiposTelefono","UbicacionesPieza","Usuarios"] as const satisfies readonly EntitySet[];
 
 export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {

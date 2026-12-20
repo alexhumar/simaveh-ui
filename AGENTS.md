@@ -25,7 +25,7 @@ Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres 
 | `npm run api:sync`  | Descarga el contrato desde la API (requiere la API levantada)        |
 | `npm run api:gen`   | Genera `src/api/generated/` (orval + metadata de entidades)          |
 
-**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, odata, http, estado del listado, fechas, numeros, patente); todavia no hay tests de componentes. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
+**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, busqueda del listado, odata, http, estado del listado, fechas, numeros, patente); todavia no hay tests de componentes. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
 
 ## Specs
 
@@ -52,12 +52,12 @@ Es la regla mas importante del repo:
 
 `npm run api:gen` produce:
 
-| Archivo generado                             | Contenido                                                                                                                                                                  |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/api/generated/endpoints/<set>/<set>.ts` | Funciones y `inject*` de TanStack Query para Angular por entity set (orval)                                                                                                |
-| `src/api/generated/model/`                   | Tipos de las entidades (orval)                                                                                                                                             |
-| `src/api/generated/entities.ts`              | `EntitySet`, `ENTITY_SETS` y `ENTITY_METADATA`: campos con tipo, clave, enums, navegaciones con sus sets destino y si se pueden asignar (`scripts/gen-entity-metadata.ts`) |
-| `src/api/generated/entity-api.ts`            | `ENTITY_API`: mapa set → funciones CRUD de orval (`list`, `get`, `create`, `update`, `remove`)                                                                             |
+| Archivo generado                             | Contenido                                                                                                                                                                                     |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/api/generated/endpoints/<set>/<set>.ts` | Funciones y `inject*` de TanStack Query para Angular por entity set (orval)                                                                                                                   |
+| `src/api/generated/model/`                   | Tipos de las entidades (orval)                                                                                                                                                                |
+| `src/api/generated/entities.ts`              | `EntitySet`, `ENTITY_SETS`, `MODEL_NAMESPACE` y `ENTITY_METADATA`: campos con tipo, clave, enums, navegaciones con sus sets destino y si se pueden asignar (`scripts/gen-entity-metadata.ts`) |
+| `src/api/generated/entity-api.ts`            | `ENTITY_API`: mapa set → funciones CRUD de orval (`list`, `get`, `create`, `update`, `remove`)                                                                                                |
 
 `entities.ts` y `entity-api.ts` van separados para que el menu y las rutas no carguen todo el cliente.
 
@@ -173,7 +173,7 @@ src/
   - `FIELD_LABELS`: etiquetas que no salen bien al separar el PascalCase. Las demas se humanizan con tildes (diccionario `WORDS` en registry).
   - `satisfies Record<EntitySet, EntityConfig>` hace que falle la compilacion si aparece un entity set nuevo sin configurar.
 - Lista:
-  - Busqueda: `contains` sobre los campos de texto, o `Id eq n` si el texto es numerico.
+  - Busqueda (`src/entities/busqueda.ts`, aparte de `registry.ts` para no sumar `date-fns` al bundle inicial del menu): `contains` sobre los campos de texto propios y sobre los campos de presentacion de cada relacion simple (`displayFieldsOf`), `eq` en los numericos si el texto es un entero, y el rango del dia en los de fecha si es `dd/mm/aaaa`. Una relacion a un tipo abstracto lleva un cast por tipo concreto (`Vehiculo/<MODEL_NAMESPACE>.Automovil/Patente`): el campo puede no estar en el tipo base. `MODEL_NAMESPACE` lo emite `gen-entity-metadata.ts`. Los selectores (`EntitySelect`) usan `searchFilter` de `registry.ts`: solo texto propio e `Id`.
   - Orden por columna, paginacion y `$expand` de las relaciones simples.
   - **El estado vive en la URL** (`injectEstadoListado`): `?q=&pagina=&tam=&orden=-Campo`. Se conserva al volver del detalle y funciona con atras/adelante.
   - `mat-paginator` cuenta las paginas desde 0 y la URL desde 1: la conversion se hace en `entity-list-page`. Sus textos (`PaginadorEs`) se proveen en `entities.routes.ts`, no en `app.config.ts`, para que el paginador no entre en el bundle inicial.
@@ -251,7 +251,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.9.0** (rediseño con Material nativo; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.10.0** (busqueda por relaciones, numeros y fechas; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.

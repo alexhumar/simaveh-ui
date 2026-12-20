@@ -2,6 +2,15 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-20 — Búsqueda por relaciones, números y fechas (UI 0.10.0)
+
+Figuraba como pendiente: el listado no buscaba por campos de entidades relacionadas (ej. servicios por patente) ni por números o fechas.
+
+- **Por relaciones, en el texto de cada columna** (elegido por el usuario), en lugar de configurar entidad por entidad en qué relaciones buscar. Se usan los mismos campos con que se muestra la entidad relacionada, así lo que se ve en la columna es lo que se puede buscar, y una entidad nueva queda cubierta sin configurarla.
+- **Números enteros y fechas** (elegido por el usuario). Un entero busca igualdad también en los decimales, porque varios campos que se cargan como enteros son decimales en el contrato (`Kilometraje`). Los números con decimales no se buscan: habría que acertar el valor exacto. Una fecha busca el día completo en la hora local, la misma con que se guardan.
+- **Solo en el listado** (elegido por el usuario). Los selectores del formulario muestran solo el texto de cada opción: si encontraran por una relación, aparecerían opciones que no contienen lo escrito.
+- **No hizo falta cambiar la API**: ya acepta en `$filter` rutas por navegación y casts a los tipos concretos (`Vehiculo/SiMaVeh.Domain.Models.Automovil/Patente`), necesarios porque la patente no está en el tipo abstracto `Vehiculo`. La suite `simaveh-e2e` lo verifica contra PostgreSQL.
+
 ## 2026-12-20 — Las relaciones simples no se vacían
 
 - **Una relación simple asignada solo se reemplaza, por diseño** (decisión del usuario, de dominio: ver `simaveh/specs/decisiones.md`). Ya no es un pendiente. El formulario conserva el comportamiento de la 0.9.0: en la edición, una relación asignada es obligatoria y no tiene botón para quitar la selección.
