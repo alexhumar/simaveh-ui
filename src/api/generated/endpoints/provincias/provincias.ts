@@ -119,7 +119,7 @@ export const getListProvinciaQueryKey = (params?: ListProvinciaParams) => {
 
 export const getListProvinciaQueryOptions = <
   TData = Awaited<ReturnType<typeof listProvincia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListProvinciaParams,
@@ -143,10 +143,13 @@ export const getListProvinciaQueryOptions = <
 };
 
 export type ListProvinciaQueryResult = NonNullable<Awaited<ReturnType<typeof listProvincia>>>;
-export type ListProvinciaQueryError = void | ErrorResponse;
+export type ListProvinciaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Provincias */
-export function injectListProvincia<TData = Awaited<ReturnType<typeof listProvincia>>, TError = void | ErrorResponse>(
+export function injectListProvincia<
+  TData = Awaited<ReturnType<typeof listProvincia>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListProvinciaParams | (() => ListProvinciaParams | undefined),
   options?:
     | {
@@ -276,7 +279,7 @@ export const getGetProvinciaQueryKey = (id: number, params?: GetProvinciaParams)
 
 export const getGetProvinciaQueryOptions = <
   TData = Awaited<ReturnType<typeof getProvincia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -301,10 +304,13 @@ export const getGetProvinciaQueryOptions = <
 };
 
 export type GetProvinciaQueryResult = NonNullable<Awaited<ReturnType<typeof getProvincia>>>;
-export type GetProvinciaQueryError = void | ErrorResponse;
+export type GetProvinciaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Provincias by key */
-export function injectGetProvincia<TData = Awaited<ReturnType<typeof getProvincia>>, TError = void | ErrorResponse>(
+export function injectGetProvincia<
+  TData = Awaited<ReturnType<typeof getProvincia>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetProvinciaParams | (() => GetProvinciaParams | undefined),
   options?:
@@ -584,7 +590,7 @@ export const getProvinciasGetPaisQueryKey = (id: number, params?: ProvinciasGetP
 
 export const getProvinciasGetPaisQueryOptions = <
   TData = Awaited<ReturnType<typeof provinciasGetPais>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -609,12 +615,12 @@ export const getProvinciasGetPaisQueryOptions = <
 };
 
 export type ProvinciasGetPaisQueryResult = NonNullable<Awaited<ReturnType<typeof provinciasGetPais>>>;
-export type ProvinciasGetPaisQueryError = void | ErrorResponse;
+export type ProvinciasGetPaisQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Pais from Provincias */
 export function injectProvinciasGetPais<
   TData = Awaited<ReturnType<typeof provinciasGetPais>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: ProvinciasGetPaisParams | (() => ProvinciasGetPaisParams | undefined),
@@ -665,7 +671,7 @@ export const getProvinciasListPartidosQueryKey = (id: number, params?: Provincia
 
 export const getProvinciasListPartidosQueryOptions = <
   TData = Awaited<ReturnType<typeof provinciasListPartidos>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -690,12 +696,12 @@ export const getProvinciasListPartidosQueryOptions = <
 };
 
 export type ProvinciasListPartidosQueryResult = NonNullable<Awaited<ReturnType<typeof provinciasListPartidos>>>;
-export type ProvinciasListPartidosQueryError = void | ErrorResponse;
+export type ProvinciasListPartidosQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Partidos from Provincias */
 export function injectProvinciasListPartidos<
   TData = Awaited<ReturnType<typeof provinciasListPartidos>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: ProvinciasListPartidosParams | (() => ProvinciasListPartidosParams | undefined),
@@ -744,7 +750,7 @@ export const provinciasUpdateRef = (
 
 export const getProvinciasUpdateRefMutationKey = () => ['provinciasUpdateRef'] as const;
 
-export const getProvinciasUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getProvinciasUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -782,11 +788,11 @@ export const getProvinciasUpdateRefMutationOptions = <TError = void, TContext = 
 
 export type ProvinciasUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof provinciasUpdateRef>>>;
 export type ProvinciasUpdateRefMutationBody = ReferenceUpdate;
-export type ProvinciasUpdateRefMutationError = void;
+export type ProvinciasUpdateRefMutationError = ErroresValidacion | void;
 export type ProvinciasUpdateRefMutationVariables = { id: number; navigationProperty: 'Pais'; data: ReferenceUpdate };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Provincia. */
-export const injectProvinciasUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectProvinciasUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof provinciasUpdateRef>>,
     TError,
@@ -826,7 +832,7 @@ export const provinciasCreateRef = (
 
 export const getProvinciasCreateRefMutationKey = () => ['provinciasCreateRef'] as const;
 
-export const getProvinciasCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getProvinciasCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -864,7 +870,7 @@ export const getProvinciasCreateRefMutationOptions = <TError = void, TContext = 
 
 export type ProvinciasCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof provinciasCreateRef>>>;
 export type ProvinciasCreateRefMutationBody = ReferenceCreate;
-export type ProvinciasCreateRefMutationError = void;
+export type ProvinciasCreateRefMutationError = ErroresValidacion | void;
 export type ProvinciasCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'Partidos';
@@ -872,7 +878,7 @@ export type ProvinciasCreateRefMutationVariables = {
 };
 
 /** @summary Agrega una entidad existente a una coleccion de Provincia. */
-export const injectProvinciasCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectProvinciasCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof provinciasCreateRef>>,
     TError,

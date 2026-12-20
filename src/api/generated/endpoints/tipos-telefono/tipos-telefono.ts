@@ -113,7 +113,7 @@ export const getListTipoTelefonoQueryKey = (params?: ListTipoTelefonoParams) => 
 
 export const getListTipoTelefonoQueryOptions = <
   TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListTipoTelefonoParams,
@@ -137,12 +137,12 @@ export const getListTipoTelefonoQueryOptions = <
 };
 
 export type ListTipoTelefonoQueryResult = NonNullable<Awaited<ReturnType<typeof listTipoTelefono>>>;
-export type ListTipoTelefonoQueryError = void | ErrorResponse;
+export type ListTipoTelefonoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from TiposTelefono */
 export function injectListTipoTelefono<
   TData = Awaited<ReturnType<typeof listTipoTelefono>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListTipoTelefonoParams | (() => ListTipoTelefonoParams | undefined),
   options?:
@@ -277,7 +277,7 @@ export const getGetTipoTelefonoQueryKey = (id: number, params?: GetTipoTelefonoP
 
 export const getGetTipoTelefonoQueryOptions = <
   TData = Awaited<ReturnType<typeof getTipoTelefono>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -302,12 +302,12 @@ export const getGetTipoTelefonoQueryOptions = <
 };
 
 export type GetTipoTelefonoQueryResult = NonNullable<Awaited<ReturnType<typeof getTipoTelefono>>>;
-export type GetTipoTelefonoQueryError = void | ErrorResponse;
+export type GetTipoTelefonoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from TiposTelefono by key */
 export function injectGetTipoTelefono<
   TData = Awaited<ReturnType<typeof getTipoTelefono>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: GetTipoTelefonoParams | (() => GetTipoTelefonoParams | undefined),

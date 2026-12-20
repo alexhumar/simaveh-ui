@@ -3,6 +3,6 @@
  */
 
 /**
- * Mensajes de error de validacion de la entidad.
+ * Mensajes de error del pedido: el formato de todos los errores con cuerpo de la API (400, 409 y 500).
  */
 export type ErroresValidacion = string[];

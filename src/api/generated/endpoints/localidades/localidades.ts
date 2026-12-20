@@ -116,7 +116,7 @@ export const getListLocalidadQueryKey = (params?: ListLocalidadParams) => {
 
 export const getListLocalidadQueryOptions = <
   TData = Awaited<ReturnType<typeof listLocalidad>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListLocalidadParams,
@@ -140,10 +140,13 @@ export const getListLocalidadQueryOptions = <
 };
 
 export type ListLocalidadQueryResult = NonNullable<Awaited<ReturnType<typeof listLocalidad>>>;
-export type ListLocalidadQueryError = void | ErrorResponse;
+export type ListLocalidadQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Localidades */
-export function injectListLocalidad<TData = Awaited<ReturnType<typeof listLocalidad>>, TError = void | ErrorResponse>(
+export function injectListLocalidad<
+  TData = Awaited<ReturnType<typeof listLocalidad>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListLocalidadParams | (() => ListLocalidadParams | undefined),
   options?:
     | {
@@ -273,7 +276,7 @@ export const getGetLocalidadQueryKey = (id: number, params?: GetLocalidadParams)
 
 export const getGetLocalidadQueryOptions = <
   TData = Awaited<ReturnType<typeof getLocalidad>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -298,10 +301,13 @@ export const getGetLocalidadQueryOptions = <
 };
 
 export type GetLocalidadQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalidad>>>;
-export type GetLocalidadQueryError = void | ErrorResponse;
+export type GetLocalidadQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Localidades by key */
-export function injectGetLocalidad<TData = Awaited<ReturnType<typeof getLocalidad>>, TError = void | ErrorResponse>(
+export function injectGetLocalidad<
+  TData = Awaited<ReturnType<typeof getLocalidad>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetLocalidadParams | (() => GetLocalidadParams | undefined),
   options?:
@@ -581,7 +587,7 @@ export const getLocalidadesGetPartidoQueryKey = (id: number, params?: Localidade
 
 export const getLocalidadesGetPartidoQueryOptions = <
   TData = Awaited<ReturnType<typeof localidadesGetPartido>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -606,12 +612,12 @@ export const getLocalidadesGetPartidoQueryOptions = <
 };
 
 export type LocalidadesGetPartidoQueryResult = NonNullable<Awaited<ReturnType<typeof localidadesGetPartido>>>;
-export type LocalidadesGetPartidoQueryError = void | ErrorResponse;
+export type LocalidadesGetPartidoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Partido from Localidades */
 export function injectLocalidadesGetPartido<
   TData = Awaited<ReturnType<typeof localidadesGetPartido>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: LocalidadesGetPartidoParams | (() => LocalidadesGetPartidoParams | undefined),
@@ -660,7 +666,7 @@ export const localidadesUpdateRef = (
 
 export const getLocalidadesUpdateRefMutationKey = () => ['localidadesUpdateRef'] as const;
 
-export const getLocalidadesUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getLocalidadesUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -698,7 +704,7 @@ export const getLocalidadesUpdateRefMutationOptions = <TError = void, TContext =
 
 export type LocalidadesUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof localidadesUpdateRef>>>;
 export type LocalidadesUpdateRefMutationBody = ReferenceUpdate;
-export type LocalidadesUpdateRefMutationError = void;
+export type LocalidadesUpdateRefMutationError = ErroresValidacion | void;
 export type LocalidadesUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'Partido';
@@ -706,7 +712,7 @@ export type LocalidadesUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Localidad. */
-export const injectLocalidadesUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectLocalidadesUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof localidadesUpdateRef>>,
     TError,

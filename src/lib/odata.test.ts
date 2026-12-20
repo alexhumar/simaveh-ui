@@ -19,15 +19,16 @@ describe('literales y filtros', () => {
 });
 
 describe('getApiErrorMessages', () => {
-  it('400 de validacion con { value: string[] } (lo que responde la API)', () => {
+  it('400 con string[] (lo que responde la API y declara el contrato)', () => {
+    expect(getApiErrorMessages(errorHttp(400, ['A', 'B']))).toEqual(['A', 'B']);
+    expect(getApiErrorMessages(errorHttp(409, ['En uso']))).toEqual(['En uso']);
+  });
+
+  it('400 con { value: string[] } (API anterior a la 0.16.0)', () => {
     expect(getApiErrorMessages(errorHttp(400, { '@odata.context': 'x', value: ['A', 'B'] }))).toEqual(['A', 'B']);
   });
 
-  it('400 con string[] (lo que declara el contrato)', () => {
-    expect(getApiErrorMessages(errorHttp(400, ['Solo uno']))).toEqual(['Solo uno']);
-  });
-
-  it('error OData', () => {
+  it('error OData (API anterior a la 0.16.0)', () => {
     expect(getApiErrorMessages(errorHttp(500, { error: { message: 'Falla' } }))).toEqual(['Falla']);
   });
 

@@ -114,7 +114,10 @@ export const getListPaisQueryKey = (params?: ListPaisParams) => {
   return [`/simaveh/Paises`, ...(params ? [params] : [])] as const;
 };
 
-export const getListPaisQueryOptions = <TData = Awaited<ReturnType<typeof listPais>>, TError = void | ErrorResponse>(
+export const getListPaisQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPais>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   http: HttpClient,
   params?: ListPaisParams,
   options?: {
@@ -136,10 +139,13 @@ export const getListPaisQueryOptions = <TData = Awaited<ReturnType<typeof listPa
 };
 
 export type ListPaisQueryResult = NonNullable<Awaited<ReturnType<typeof listPais>>>;
-export type ListPaisQueryError = void | ErrorResponse;
+export type ListPaisQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Paises */
-export function injectListPais<TData = Awaited<ReturnType<typeof listPais>>, TError = void | ErrorResponse>(
+export function injectListPais<
+  TData = Awaited<ReturnType<typeof listPais>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListPaisParams | (() => ListPaisParams | undefined),
   options?:
     | {
@@ -237,7 +243,10 @@ export const getGetPaisQueryKey = (id: number, params?: GetPaisParams) => {
   return [`/simaveh/Paises(${id})`, ...(params ? [params] : [])] as const;
 };
 
-export const getGetPaisQueryOptions = <TData = Awaited<ReturnType<typeof getPais>>, TError = void | ErrorResponse>(
+export const getGetPaisQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPais>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   http: HttpClient,
   id: number,
   params?: GetPaisParams,
@@ -260,10 +269,13 @@ export const getGetPaisQueryOptions = <TData = Awaited<ReturnType<typeof getPais
 };
 
 export type GetPaisQueryResult = NonNullable<Awaited<ReturnType<typeof getPais>>>;
-export type GetPaisQueryError = void | ErrorResponse;
+export type GetPaisQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Paises by key */
-export function injectGetPais<TData = Awaited<ReturnType<typeof getPais>>, TError = void | ErrorResponse>(
+export function injectGetPais<
+  TData = Awaited<ReturnType<typeof getPais>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetPaisParams | (() => GetPaisParams | undefined),
   options?:
@@ -505,7 +517,7 @@ export const getPaisesListProvinciasQueryKey = (id: number, params?: PaisesListP
 
 export const getPaisesListProvinciasQueryOptions = <
   TData = Awaited<ReturnType<typeof paisesListProvincias>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -530,12 +542,12 @@ export const getPaisesListProvinciasQueryOptions = <
 };
 
 export type PaisesListProvinciasQueryResult = NonNullable<Awaited<ReturnType<typeof paisesListProvincias>>>;
-export type PaisesListProvinciasQueryError = void | ErrorResponse;
+export type PaisesListProvinciasQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Provincias from Paises */
 export function injectPaisesListProvincias<
   TData = Awaited<ReturnType<typeof paisesListProvincias>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: PaisesListProvinciasParams | (() => PaisesListProvinciasParams | undefined),
@@ -584,7 +596,7 @@ export const paisesCreateRef = (
 
 export const getPaisesCreateRefMutationKey = () => ['paisesCreateRef'] as const;
 
-export const getPaisesCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getPaisesCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -621,11 +633,11 @@ export const getPaisesCreateRefMutationOptions = <TError = void, TContext = unkn
 
 export type PaisesCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof paisesCreateRef>>>;
 export type PaisesCreateRefMutationBody = ReferenceCreate;
-export type PaisesCreateRefMutationError = void;
+export type PaisesCreateRefMutationError = ErroresValidacion | void;
 export type PaisesCreateRefMutationVariables = { id: number; navigationProperty: 'Provincias'; data: ReferenceCreate };
 
 /** @summary Agrega una entidad existente a una coleccion de Pais. */
-export const injectPaisesCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectPaisesCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof paisesCreateRef>>,
     TError,

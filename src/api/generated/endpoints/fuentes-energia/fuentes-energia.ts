@@ -119,7 +119,7 @@ export const getListFuenteEnergiaQueryKey = (params?: ListFuenteEnergiaParams) =
 
 export const getListFuenteEnergiaQueryOptions = <
   TData = Awaited<ReturnType<typeof listFuenteEnergia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListFuenteEnergiaParams,
@@ -143,12 +143,12 @@ export const getListFuenteEnergiaQueryOptions = <
 };
 
 export type ListFuenteEnergiaQueryResult = NonNullable<Awaited<ReturnType<typeof listFuenteEnergia>>>;
-export type ListFuenteEnergiaQueryError = void | ErrorResponse;
+export type ListFuenteEnergiaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from FuentesEnergia */
 export function injectListFuenteEnergia<
   TData = Awaited<ReturnType<typeof listFuenteEnergia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListFuenteEnergiaParams | (() => ListFuenteEnergiaParams | undefined),
   options?:
@@ -283,7 +283,7 @@ export const getGetFuenteEnergiaQueryKey = (id: number, params?: GetFuenteEnergi
 
 export const getGetFuenteEnergiaQueryOptions = <
   TData = Awaited<ReturnType<typeof getFuenteEnergia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -308,12 +308,12 @@ export const getGetFuenteEnergiaQueryOptions = <
 };
 
 export type GetFuenteEnergiaQueryResult = NonNullable<Awaited<ReturnType<typeof getFuenteEnergia>>>;
-export type GetFuenteEnergiaQueryError = void | ErrorResponse;
+export type GetFuenteEnergiaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from FuentesEnergia by key */
 export function injectGetFuenteEnergia<
   TData = Awaited<ReturnType<typeof getFuenteEnergia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: GetFuenteEnergiaParams | (() => GetFuenteEnergiaParams | undefined),
@@ -599,7 +599,7 @@ export const getFuentesEnergiaGetMarcaQueryKey = (id: number, params?: FuentesEn
 
 export const getFuentesEnergiaGetMarcaQueryOptions = <
   TData = Awaited<ReturnType<typeof fuentesEnergiaGetMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -624,12 +624,12 @@ export const getFuentesEnergiaGetMarcaQueryOptions = <
 };
 
 export type FuentesEnergiaGetMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof fuentesEnergiaGetMarca>>>;
-export type FuentesEnergiaGetMarcaQueryError = void | ErrorResponse;
+export type FuentesEnergiaGetMarcaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Marca from FuentesEnergia */
 export function injectFuentesEnergiaGetMarca<
   TData = Awaited<ReturnType<typeof fuentesEnergiaGetMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: FuentesEnergiaGetMarcaParams | (() => FuentesEnergiaGetMarcaParams | undefined),
@@ -683,7 +683,7 @@ export const getFuentesEnergiaListRecomendacionesModeloVehiculoQueryKey = (
 
 export const getFuentesEnergiaListRecomendacionesModeloVehiculoQueryOptions = <
   TData = Awaited<ReturnType<typeof fuentesEnergiaListRecomendacionesModeloVehiculo>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -713,12 +713,12 @@ export const getFuentesEnergiaListRecomendacionesModeloVehiculoQueryOptions = <
 export type FuentesEnergiaListRecomendacionesModeloVehiculoQueryResult = NonNullable<
   Awaited<ReturnType<typeof fuentesEnergiaListRecomendacionesModeloVehiculo>>
 >;
-export type FuentesEnergiaListRecomendacionesModeloVehiculoQueryError = void | ErrorResponse;
+export type FuentesEnergiaListRecomendacionesModeloVehiculoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get RecomendacionesModeloVehiculo from FuentesEnergia */
 export function injectFuentesEnergiaListRecomendacionesModeloVehiculo<
   TData = Awaited<ReturnType<typeof fuentesEnergiaListRecomendacionesModeloVehiculo>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?:
@@ -853,7 +853,7 @@ export const fuentesEnergiaUpdateRef = (
 
 export const getFuentesEnergiaUpdateRefMutationKey = () => ['fuentesEnergiaUpdateRef'] as const;
 
-export const getFuentesEnergiaUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getFuentesEnergiaUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -891,7 +891,7 @@ export const getFuentesEnergiaUpdateRefMutationOptions = <TError = void, TContex
 
 export type FuentesEnergiaUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof fuentesEnergiaUpdateRef>>>;
 export type FuentesEnergiaUpdateRefMutationBody = ReferenceUpdate;
-export type FuentesEnergiaUpdateRefMutationError = void;
+export type FuentesEnergiaUpdateRefMutationError = ErroresValidacion | void;
 export type FuentesEnergiaUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'Marca' | 'TipoFuenteEnergia';
@@ -899,7 +899,7 @@ export type FuentesEnergiaUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de FuenteEnergia. */
-export const injectFuentesEnergiaUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectFuentesEnergiaUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof fuentesEnergiaUpdateRef>>,
     TError,
@@ -939,7 +939,7 @@ export const fuentesEnergiaCreateRef = (
 
 export const getFuentesEnergiaCreateRefMutationKey = () => ['fuentesEnergiaCreateRef'] as const;
 
-export const getFuentesEnergiaCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getFuentesEnergiaCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -977,7 +977,7 @@ export const getFuentesEnergiaCreateRefMutationOptions = <TError = void, TContex
 
 export type FuentesEnergiaCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof fuentesEnergiaCreateRef>>>;
 export type FuentesEnergiaCreateRefMutationBody = ReferenceCreate;
-export type FuentesEnergiaCreateRefMutationError = void;
+export type FuentesEnergiaCreateRefMutationError = ErroresValidacion | void;
 export type FuentesEnergiaCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'RecomendacionesModeloVehiculo';
@@ -985,7 +985,7 @@ export type FuentesEnergiaCreateRefMutationVariables = {
 };
 
 /** @summary Agrega una entidad existente a una coleccion de FuenteEnergia. */
-export const injectFuentesEnergiaCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectFuentesEnergiaCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof fuentesEnergiaCreateRef>>,
     TError,

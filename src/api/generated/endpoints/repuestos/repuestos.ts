@@ -125,7 +125,7 @@ export const getListRepuestoQueryKey = (params?: ListRepuestoParams) => {
 
 export const getListRepuestoQueryOptions = <
   TData = Awaited<ReturnType<typeof listRepuesto>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListRepuestoParams,
@@ -149,10 +149,13 @@ export const getListRepuestoQueryOptions = <
 };
 
 export type ListRepuestoQueryResult = NonNullable<Awaited<ReturnType<typeof listRepuesto>>>;
-export type ListRepuestoQueryError = void | ErrorResponse;
+export type ListRepuestoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Repuestos */
-export function injectListRepuesto<TData = Awaited<ReturnType<typeof listRepuesto>>, TError = void | ErrorResponse>(
+export function injectListRepuesto<
+  TData = Awaited<ReturnType<typeof listRepuesto>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListRepuestoParams | (() => ListRepuestoParams | undefined),
   options?:
     | {
@@ -279,7 +282,7 @@ export const getGetRepuestoQueryKey = (id: number, params?: GetRepuestoParams) =
 
 export const getGetRepuestoQueryOptions = <
   TData = Awaited<ReturnType<typeof getRepuesto>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -304,10 +307,13 @@ export const getGetRepuestoQueryOptions = <
 };
 
 export type GetRepuestoQueryResult = NonNullable<Awaited<ReturnType<typeof getRepuesto>>>;
-export type GetRepuestoQueryError = void | ErrorResponse;
+export type GetRepuestoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Repuestos by key */
-export function injectGetRepuesto<TData = Awaited<ReturnType<typeof getRepuesto>>, TError = void | ErrorResponse>(
+export function injectGetRepuesto<
+  TData = Awaited<ReturnType<typeof getRepuesto>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetRepuestoParams | (() => GetRepuestoParams | undefined),
   options?:
@@ -583,7 +589,7 @@ export const getRepuestosListKitsQueryKey = (id: number, params?: RepuestosListK
 
 export const getRepuestosListKitsQueryOptions = <
   TData = Awaited<ReturnType<typeof repuestosListKits>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -608,12 +614,12 @@ export const getRepuestosListKitsQueryOptions = <
 };
 
 export type RepuestosListKitsQueryResult = NonNullable<Awaited<ReturnType<typeof repuestosListKits>>>;
-export type RepuestosListKitsQueryError = void | ErrorResponse;
+export type RepuestosListKitsQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Kits from Repuestos */
 export function injectRepuestosListKits<
   TData = Awaited<ReturnType<typeof repuestosListKits>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: RepuestosListKitsParams | (() => RepuestosListKitsParams | undefined),
@@ -664,7 +670,7 @@ export const getRepuestosGetMarcaQueryKey = (id: number, params?: RepuestosGetMa
 
 export const getRepuestosGetMarcaQueryOptions = <
   TData = Awaited<ReturnType<typeof repuestosGetMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -689,12 +695,12 @@ export const getRepuestosGetMarcaQueryOptions = <
 };
 
 export type RepuestosGetMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof repuestosGetMarca>>>;
-export type RepuestosGetMarcaQueryError = void | ErrorResponse;
+export type RepuestosGetMarcaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Marca from Repuestos */
 export function injectRepuestosGetMarca<
   TData = Awaited<ReturnType<typeof repuestosGetMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: RepuestosGetMarcaParams | (() => RepuestosGetMarcaParams | undefined),
@@ -748,7 +754,7 @@ export const getRepuestosListPeriodicidadesMantenimientoQueryKey = (
 
 export const getRepuestosListPeriodicidadesMantenimientoQueryOptions = <
   TData = Awaited<ReturnType<typeof repuestosListPeriodicidadesMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -777,12 +783,12 @@ export const getRepuestosListPeriodicidadesMantenimientoQueryOptions = <
 export type RepuestosListPeriodicidadesMantenimientoQueryResult = NonNullable<
   Awaited<ReturnType<typeof repuestosListPeriodicidadesMantenimiento>>
 >;
-export type RepuestosListPeriodicidadesMantenimientoQueryError = void | ErrorResponse;
+export type RepuestosListPeriodicidadesMantenimientoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get PeriodicidadesMantenimiento from Repuestos */
 export function injectRepuestosListPeriodicidadesMantenimiento<
   TData = Awaited<ReturnType<typeof repuestosListPeriodicidadesMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?:
@@ -841,7 +847,7 @@ export const getRepuestosListRecomendacionesModeloVehiculoQueryKey = (
 
 export const getRepuestosListRecomendacionesModeloVehiculoQueryOptions = <
   TData = Awaited<ReturnType<typeof repuestosListRecomendacionesModeloVehiculo>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -870,12 +876,12 @@ export const getRepuestosListRecomendacionesModeloVehiculoQueryOptions = <
 export type RepuestosListRecomendacionesModeloVehiculoQueryResult = NonNullable<
   Awaited<ReturnType<typeof repuestosListRecomendacionesModeloVehiculo>>
 >;
-export type RepuestosListRecomendacionesModeloVehiculoQueryError = void | ErrorResponse;
+export type RepuestosListRecomendacionesModeloVehiculoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get RecomendacionesModeloVehiculo from Repuestos */
 export function injectRepuestosListRecomendacionesModeloVehiculo<
   TData = Awaited<ReturnType<typeof repuestosListRecomendacionesModeloVehiculo>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?:
@@ -935,7 +941,7 @@ export const getRepuestosGetTargetMantenimientoQueryKey = (
 
 export const getRepuestosGetTargetMantenimientoQueryOptions = <
   TData = Awaited<ReturnType<typeof repuestosGetTargetMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -962,12 +968,12 @@ export const getRepuestosGetTargetMantenimientoQueryOptions = <
 export type RepuestosGetTargetMantenimientoQueryResult = NonNullable<
   Awaited<ReturnType<typeof repuestosGetTargetMantenimiento>>
 >;
-export type RepuestosGetTargetMantenimientoQueryError = void | ErrorResponse;
+export type RepuestosGetTargetMantenimientoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get TargetMantenimiento from Repuestos */
 export function injectRepuestosGetTargetMantenimiento<
   TData = Awaited<ReturnType<typeof repuestosGetTargetMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: RepuestosGetTargetMantenimientoParams | (() => RepuestosGetTargetMantenimientoParams | undefined),
@@ -1096,7 +1102,7 @@ export const repuestosUpdateRef = (
 
 export const getRepuestosUpdateRefMutationKey = () => ['repuestosUpdateRef'] as const;
 
-export const getRepuestosUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getRepuestosUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -1134,7 +1140,7 @@ export const getRepuestosUpdateRefMutationOptions = <TError = void, TContext = u
 
 export type RepuestosUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof repuestosUpdateRef>>>;
 export type RepuestosUpdateRefMutationBody = ReferenceUpdate;
-export type RepuestosUpdateRefMutationError = void;
+export type RepuestosUpdateRefMutationError = ErroresValidacion | void;
 export type RepuestosUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'Marca' | 'TargetMantenimiento';
@@ -1142,7 +1148,7 @@ export type RepuestosUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Repuesto. */
-export const injectRepuestosUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectRepuestosUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof repuestosUpdateRef>>,
     TError,
@@ -1182,7 +1188,7 @@ export const repuestosCreateRef = (
 
 export const getRepuestosCreateRefMutationKey = () => ['repuestosCreateRef'] as const;
 
-export const getRepuestosCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getRepuestosCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -1220,7 +1226,7 @@ export const getRepuestosCreateRefMutationOptions = <TError = void, TContext = u
 
 export type RepuestosCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof repuestosCreateRef>>>;
 export type RepuestosCreateRefMutationBody = ReferenceCreate;
-export type RepuestosCreateRefMutationError = void;
+export type RepuestosCreateRefMutationError = ErroresValidacion | void;
 export type RepuestosCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'Kits' | 'PeriodicidadesMantenimiento' | 'RecomendacionesModeloVehiculo';
@@ -1228,7 +1234,7 @@ export type RepuestosCreateRefMutationVariables = {
 };
 
 /** @summary Agrega una entidad existente a una coleccion de Repuesto. */
-export const injectRepuestosCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectRepuestosCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof repuestosCreateRef>>,
     TError,

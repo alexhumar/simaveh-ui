@@ -113,7 +113,10 @@ export const getListKitQueryKey = (params?: ListKitParams) => {
   return [`/simaveh/KitsRepuestos`, ...(params ? [params] : [])] as const;
 };
 
-export const getListKitQueryOptions = <TData = Awaited<ReturnType<typeof listKit>>, TError = void | ErrorResponse>(
+export const getListKitQueryOptions = <
+  TData = Awaited<ReturnType<typeof listKit>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   http: HttpClient,
   params?: ListKitParams,
   options?: {
@@ -135,10 +138,13 @@ export const getListKitQueryOptions = <TData = Awaited<ReturnType<typeof listKit
 };
 
 export type ListKitQueryResult = NonNullable<Awaited<ReturnType<typeof listKit>>>;
-export type ListKitQueryError = void | ErrorResponse;
+export type ListKitQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from KitsRepuestos */
-export function injectListKit<TData = Awaited<ReturnType<typeof listKit>>, TError = void | ErrorResponse>(
+export function injectListKit<
+  TData = Awaited<ReturnType<typeof listKit>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListKitParams | (() => ListKitParams | undefined),
   options?:
     | {
@@ -242,7 +248,10 @@ export const getGetKitQueryKey = (id: number, params?: GetKitParams) => {
   return [`/simaveh/KitsRepuestos(${id})`, ...(params ? [params] : [])] as const;
 };
 
-export const getGetKitQueryOptions = <TData = Awaited<ReturnType<typeof getKit>>, TError = void | ErrorResponse>(
+export const getGetKitQueryOptions = <
+  TData = Awaited<ReturnType<typeof getKit>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   http: HttpClient,
   id: number,
   params?: GetKitParams,
@@ -265,10 +274,13 @@ export const getGetKitQueryOptions = <TData = Awaited<ReturnType<typeof getKit>>
 };
 
 export type GetKitQueryResult = NonNullable<Awaited<ReturnType<typeof getKit>>>;
-export type GetKitQueryError = void | ErrorResponse;
+export type GetKitQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from KitsRepuestos by key */
-export function injectGetKit<TData = Awaited<ReturnType<typeof getKit>>, TError = void | ErrorResponse>(
+export function injectGetKit<
+  TData = Awaited<ReturnType<typeof getKit>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetKitParams | (() => GetKitParams | undefined),
   options?:
@@ -493,7 +505,7 @@ export const getKitsRepuestosGetMarcaQueryKey = (id: number, params?: KitsRepues
 
 export const getKitsRepuestosGetMarcaQueryOptions = <
   TData = Awaited<ReturnType<typeof kitsRepuestosGetMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -518,12 +530,12 @@ export const getKitsRepuestosGetMarcaQueryOptions = <
 };
 
 export type KitsRepuestosGetMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof kitsRepuestosGetMarca>>>;
-export type KitsRepuestosGetMarcaQueryError = void | ErrorResponse;
+export type KitsRepuestosGetMarcaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Marca from KitsRepuestos */
 export function injectKitsRepuestosGetMarca<
   TData = Awaited<ReturnType<typeof kitsRepuestosGetMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: KitsRepuestosGetMarcaParams | (() => KitsRepuestosGetMarcaParams | undefined),
@@ -574,7 +586,7 @@ export const getKitsRepuestosListRepuestosQueryKey = (id: number, params?: KitsR
 
 export const getKitsRepuestosListRepuestosQueryOptions = <
   TData = Awaited<ReturnType<typeof kitsRepuestosListRepuestos>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -599,12 +611,12 @@ export const getKitsRepuestosListRepuestosQueryOptions = <
 };
 
 export type KitsRepuestosListRepuestosQueryResult = NonNullable<Awaited<ReturnType<typeof kitsRepuestosListRepuestos>>>;
-export type KitsRepuestosListRepuestosQueryError = void | ErrorResponse;
+export type KitsRepuestosListRepuestosQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Repuestos from KitsRepuestos */
 export function injectKitsRepuestosListRepuestos<
   TData = Awaited<ReturnType<typeof kitsRepuestosListRepuestos>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: KitsRepuestosListRepuestosParams | (() => KitsRepuestosListRepuestosParams | undefined),
@@ -733,7 +745,7 @@ export const kitsRepuestosUpdateRef = (
 
 export const getKitsRepuestosUpdateRefMutationKey = () => ['kitsRepuestosUpdateRef'] as const;
 
-export const getKitsRepuestosUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getKitsRepuestosUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -771,7 +783,7 @@ export const getKitsRepuestosUpdateRefMutationOptions = <TError = void, TContext
 
 export type KitsRepuestosUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof kitsRepuestosUpdateRef>>>;
 export type KitsRepuestosUpdateRefMutationBody = ReferenceUpdate;
-export type KitsRepuestosUpdateRefMutationError = void;
+export type KitsRepuestosUpdateRefMutationError = ErroresValidacion | void;
 export type KitsRepuestosUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'Marca';
@@ -779,7 +791,7 @@ export type KitsRepuestosUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Kit. */
-export const injectKitsRepuestosUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectKitsRepuestosUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof kitsRepuestosUpdateRef>>,
     TError,
@@ -819,7 +831,7 @@ export const kitsRepuestosCreateRef = (
 
 export const getKitsRepuestosCreateRefMutationKey = () => ['kitsRepuestosCreateRef'] as const;
 
-export const getKitsRepuestosCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getKitsRepuestosCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -857,7 +869,7 @@ export const getKitsRepuestosCreateRefMutationOptions = <TError = void, TContext
 
 export type KitsRepuestosCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof kitsRepuestosCreateRef>>>;
 export type KitsRepuestosCreateRefMutationBody = ReferenceCreate;
-export type KitsRepuestosCreateRefMutationError = void;
+export type KitsRepuestosCreateRefMutationError = ErroresValidacion | void;
 export type KitsRepuestosCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'Repuestos';
@@ -865,7 +877,7 @@ export type KitsRepuestosCreateRefMutationVariables = {
 };
 
 /** @summary Agrega una entidad existente a una coleccion de Kit. */
-export const injectKitsRepuestosCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectKitsRepuestosCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof kitsRepuestosCreateRef>>,
     TError,

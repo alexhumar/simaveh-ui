@@ -22,7 +22,7 @@
 ## Header
 
 - Botón de menú (solo en pantallas chicas), el logo (un cartel vial con una ruta) y el título **SiMaVeh**, que llevan al inicio. El mismo logo es el ícono de la pestaña.
-- Versiones: `UI v0.12.0 · API v0.15.0` (se oculta en pantallas muy chicas).
+- Versiones: `UI v0.12.1 · API v0.16.0` (se oculta en pantallas muy chicas).
 - Alternador de **modo claro / oscuro** ([abajo](#tema-claro-y-oscuro)).
 - **Menú de la cuenta**: muestra el usuario y su rol, e incluye "Cambiar contraseña" y "Cerrar sesión", con íconos.
 

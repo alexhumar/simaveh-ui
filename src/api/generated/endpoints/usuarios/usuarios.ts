@@ -122,7 +122,7 @@ export const getListUsuarioQueryKey = (params?: ListUsuarioParams) => {
 
 export const getListUsuarioQueryOptions = <
   TData = Awaited<ReturnType<typeof listUsuario>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListUsuarioParams,
@@ -146,10 +146,13 @@ export const getListUsuarioQueryOptions = <
 };
 
 export type ListUsuarioQueryResult = NonNullable<Awaited<ReturnType<typeof listUsuario>>>;
-export type ListUsuarioQueryError = void | ErrorResponse;
+export type ListUsuarioQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Usuarios */
-export function injectListUsuario<TData = Awaited<ReturnType<typeof listUsuario>>, TError = void | ErrorResponse>(
+export function injectListUsuario<
+  TData = Awaited<ReturnType<typeof listUsuario>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListUsuarioParams | (() => ListUsuarioParams | undefined),
   options?:
     | {
@@ -267,7 +270,7 @@ export const getGetUsuarioQueryKey = (id: number, params?: GetUsuarioParams) => 
 
 export const getGetUsuarioQueryOptions = <
   TData = Awaited<ReturnType<typeof getUsuario>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -292,10 +295,13 @@ export const getGetUsuarioQueryOptions = <
 };
 
 export type GetUsuarioQueryResult = NonNullable<Awaited<ReturnType<typeof getUsuario>>>;
-export type GetUsuarioQueryError = void | ErrorResponse;
+export type GetUsuarioQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Usuarios by key */
-export function injectGetUsuario<TData = Awaited<ReturnType<typeof getUsuario>>, TError = void | ErrorResponse>(
+export function injectGetUsuario<
+  TData = Awaited<ReturnType<typeof getUsuario>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetUsuarioParams | (() => GetUsuarioParams | undefined),
   options?:
@@ -571,7 +577,7 @@ export const getUsuariosListTelefonosQueryKey = (id: number, params?: UsuariosLi
 
 export const getUsuariosListTelefonosQueryOptions = <
   TData = Awaited<ReturnType<typeof usuariosListTelefonos>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -596,12 +602,12 @@ export const getUsuariosListTelefonosQueryOptions = <
 };
 
 export type UsuariosListTelefonosQueryResult = NonNullable<Awaited<ReturnType<typeof usuariosListTelefonos>>>;
-export type UsuariosListTelefonosQueryError = void | ErrorResponse;
+export type UsuariosListTelefonosQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Telefonos from Usuarios */
 export function injectUsuariosListTelefonos<
   TData = Awaited<ReturnType<typeof usuariosListTelefonos>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: UsuariosListTelefonosParams | (() => UsuariosListTelefonosParams | undefined),
@@ -733,7 +739,7 @@ export const getUsuariosGetTipoDocumentoQueryKey = (id: number, params?: Usuario
 
 export const getUsuariosGetTipoDocumentoQueryOptions = <
   TData = Awaited<ReturnType<typeof usuariosGetTipoDocumento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -758,12 +764,12 @@ export const getUsuariosGetTipoDocumentoQueryOptions = <
 };
 
 export type UsuariosGetTipoDocumentoQueryResult = NonNullable<Awaited<ReturnType<typeof usuariosGetTipoDocumento>>>;
-export type UsuariosGetTipoDocumentoQueryError = void | ErrorResponse;
+export type UsuariosGetTipoDocumentoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get TipoDocumento from Usuarios */
 export function injectUsuariosGetTipoDocumento<
   TData = Awaited<ReturnType<typeof usuariosGetTipoDocumento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: UsuariosGetTipoDocumentoParams | (() => UsuariosGetTipoDocumentoParams | undefined),
@@ -814,7 +820,7 @@ export const getUsuariosListVehiculosQueryKey = (id: number, params?: UsuariosLi
 
 export const getUsuariosListVehiculosQueryOptions = <
   TData = Awaited<ReturnType<typeof usuariosListVehiculos>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -839,12 +845,12 @@ export const getUsuariosListVehiculosQueryOptions = <
 };
 
 export type UsuariosListVehiculosQueryResult = NonNullable<Awaited<ReturnType<typeof usuariosListVehiculos>>>;
-export type UsuariosListVehiculosQueryError = void | ErrorResponse;
+export type UsuariosListVehiculosQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Vehiculos from Usuarios */
 export function injectUsuariosListVehiculos<
   TData = Awaited<ReturnType<typeof usuariosListVehiculos>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: UsuariosListVehiculosParams | (() => UsuariosListVehiculosParams | undefined),
@@ -893,7 +899,7 @@ export const usuariosUpdateRef = (
 
 export const getUsuariosUpdateRefMutationKey = () => ['usuariosUpdateRef'] as const;
 
-export const getUsuariosUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getUsuariosUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -931,7 +937,7 @@ export const getUsuariosUpdateRefMutationOptions = <TError = void, TContext = un
 
 export type UsuariosUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof usuariosUpdateRef>>>;
 export type UsuariosUpdateRefMutationBody = ReferenceUpdate;
-export type UsuariosUpdateRefMutationError = void;
+export type UsuariosUpdateRefMutationError = ErroresValidacion | void;
 export type UsuariosUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'TipoDocumento';
@@ -939,7 +945,7 @@ export type UsuariosUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Usuario. */
-export const injectUsuariosUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectUsuariosUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof usuariosUpdateRef>>,
     TError,
@@ -979,7 +985,7 @@ export const usuariosCreateRef = (
 
 export const getUsuariosCreateRefMutationKey = () => ['usuariosCreateRef'] as const;
 
-export const getUsuariosCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getUsuariosCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -1017,7 +1023,7 @@ export const getUsuariosCreateRefMutationOptions = <TError = void, TContext = un
 
 export type UsuariosCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof usuariosCreateRef>>>;
 export type UsuariosCreateRefMutationBody = ReferenceCreate;
-export type UsuariosCreateRefMutationError = void;
+export type UsuariosCreateRefMutationError = ErroresValidacion | void;
 export type UsuariosCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'Telefonos' | 'Vehiculos';
@@ -1025,7 +1031,7 @@ export type UsuariosCreateRefMutationVariables = {
 };
 
 /** @summary Agrega una entidad existente a una coleccion de Usuario. */
-export const injectUsuariosCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectUsuariosCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof usuariosCreateRef>>,
     TError,

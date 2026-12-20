@@ -117,7 +117,7 @@ export const getListTipoCambioQueryKey = (params?: ListTipoCambioParams) => {
 
 export const getListTipoCambioQueryOptions = <
   TData = Awaited<ReturnType<typeof listTipoCambio>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListTipoCambioParams,
@@ -141,10 +141,13 @@ export const getListTipoCambioQueryOptions = <
 };
 
 export type ListTipoCambioQueryResult = NonNullable<Awaited<ReturnType<typeof listTipoCambio>>>;
-export type ListTipoCambioQueryError = void | ErrorResponse;
+export type ListTipoCambioQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from TiposCambio */
-export function injectListTipoCambio<TData = Awaited<ReturnType<typeof listTipoCambio>>, TError = void | ErrorResponse>(
+export function injectListTipoCambio<
+  TData = Awaited<ReturnType<typeof listTipoCambio>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListTipoCambioParams | (() => ListTipoCambioParams | undefined),
   options?:
     | {
@@ -278,7 +281,7 @@ export const getGetTipoCambioQueryKey = (id: number, params?: GetTipoCambioParam
 
 export const getGetTipoCambioQueryOptions = <
   TData = Awaited<ReturnType<typeof getTipoCambio>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -303,10 +306,13 @@ export const getGetTipoCambioQueryOptions = <
 };
 
 export type GetTipoCambioQueryResult = NonNullable<Awaited<ReturnType<typeof getTipoCambio>>>;
-export type GetTipoCambioQueryError = void | ErrorResponse;
+export type GetTipoCambioQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from TiposCambio by key */
-export function injectGetTipoCambio<TData = Awaited<ReturnType<typeof getTipoCambio>>, TError = void | ErrorResponse>(
+export function injectGetTipoCambio<
+  TData = Awaited<ReturnType<typeof getTipoCambio>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetTipoCambioParams | (() => GetTipoCambioParams | undefined),
   options?:
@@ -591,7 +597,7 @@ export const getTiposCambioGetMonedaDestinoQueryKey = (id: number, params?: Tipo
 
 export const getTiposCambioGetMonedaDestinoQueryOptions = <
   TData = Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -618,12 +624,12 @@ export const getTiposCambioGetMonedaDestinoQueryOptions = <
 export type TiposCambioGetMonedaDestinoQueryResult = NonNullable<
   Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>
 >;
-export type TiposCambioGetMonedaDestinoQueryError = void | ErrorResponse;
+export type TiposCambioGetMonedaDestinoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get MonedaDestino from TiposCambio */
 export function injectTiposCambioGetMonedaDestino<
   TData = Awaited<ReturnType<typeof tiposCambioGetMonedaDestino>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: TiposCambioGetMonedaDestinoParams | (() => TiposCambioGetMonedaDestinoParams | undefined),
@@ -674,7 +680,7 @@ export const getTiposCambioGetMonedaOrigenQueryKey = (id: number, params?: Tipos
 
 export const getTiposCambioGetMonedaOrigenQueryOptions = <
   TData = Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -699,12 +705,12 @@ export const getTiposCambioGetMonedaOrigenQueryOptions = <
 };
 
 export type TiposCambioGetMonedaOrigenQueryResult = NonNullable<Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>>;
-export type TiposCambioGetMonedaOrigenQueryError = void | ErrorResponse;
+export type TiposCambioGetMonedaOrigenQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get MonedaOrigen from TiposCambio */
 export function injectTiposCambioGetMonedaOrigen<
   TData = Awaited<ReturnType<typeof tiposCambioGetMonedaOrigen>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: TiposCambioGetMonedaOrigenParams | (() => TiposCambioGetMonedaOrigenParams | undefined),
@@ -753,7 +759,7 @@ export const tiposCambioUpdateRef = (
 
 export const getTiposCambioUpdateRefMutationKey = () => ['tiposCambioUpdateRef'] as const;
 
-export const getTiposCambioUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getTiposCambioUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -791,7 +797,7 @@ export const getTiposCambioUpdateRefMutationOptions = <TError = void, TContext =
 
 export type TiposCambioUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof tiposCambioUpdateRef>>>;
 export type TiposCambioUpdateRefMutationBody = ReferenceUpdate;
-export type TiposCambioUpdateRefMutationError = void;
+export type TiposCambioUpdateRefMutationError = ErroresValidacion | void;
 export type TiposCambioUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'MonedaDestino' | 'MonedaOrigen';
@@ -799,7 +805,7 @@ export type TiposCambioUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de TipoCambio. */
-export const injectTiposCambioUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectTiposCambioUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof tiposCambioUpdateRef>>,
     TError,

@@ -116,7 +116,7 @@ export const getListNeumaticoQueryKey = (params?: ListNeumaticoParams) => {
 
 export const getListNeumaticoQueryOptions = <
   TData = Awaited<ReturnType<typeof listNeumatico>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListNeumaticoParams,
@@ -140,10 +140,13 @@ export const getListNeumaticoQueryOptions = <
 };
 
 export type ListNeumaticoQueryResult = NonNullable<Awaited<ReturnType<typeof listNeumatico>>>;
-export type ListNeumaticoQueryError = void | ErrorResponse;
+export type ListNeumaticoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Neumaticos */
-export function injectListNeumatico<TData = Awaited<ReturnType<typeof listNeumatico>>, TError = void | ErrorResponse>(
+export function injectListNeumatico<
+  TData = Awaited<ReturnType<typeof listNeumatico>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListNeumaticoParams | (() => ListNeumaticoParams | undefined),
   options?:
     | {
@@ -273,7 +276,7 @@ export const getGetNeumaticoQueryKey = (id: number, params?: GetNeumaticoParams)
 
 export const getGetNeumaticoQueryOptions = <
   TData = Awaited<ReturnType<typeof getNeumatico>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -298,10 +301,13 @@ export const getGetNeumaticoQueryOptions = <
 };
 
 export type GetNeumaticoQueryResult = NonNullable<Awaited<ReturnType<typeof getNeumatico>>>;
-export type GetNeumaticoQueryError = void | ErrorResponse;
+export type GetNeumaticoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Neumaticos by key */
-export function injectGetNeumatico<TData = Awaited<ReturnType<typeof getNeumatico>>, TError = void | ErrorResponse>(
+export function injectGetNeumatico<
+  TData = Awaited<ReturnType<typeof getNeumatico>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetNeumaticoParams | (() => GetNeumaticoParams | undefined),
   options?:
@@ -581,7 +587,7 @@ export const getNeumaticosGetMarcaQueryKey = (id: number, params?: NeumaticosGet
 
 export const getNeumaticosGetMarcaQueryOptions = <
   TData = Awaited<ReturnType<typeof neumaticosGetMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -606,12 +612,12 @@ export const getNeumaticosGetMarcaQueryOptions = <
 };
 
 export type NeumaticosGetMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof neumaticosGetMarca>>>;
-export type NeumaticosGetMarcaQueryError = void | ErrorResponse;
+export type NeumaticosGetMarcaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Marca from Neumaticos */
 export function injectNeumaticosGetMarca<
   TData = Awaited<ReturnType<typeof neumaticosGetMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: NeumaticosGetMarcaParams | (() => NeumaticosGetMarcaParams | undefined),
@@ -660,7 +666,7 @@ export const neumaticosUpdateRef = (
 
 export const getNeumaticosUpdateRefMutationKey = () => ['neumaticosUpdateRef'] as const;
 
-export const getNeumaticosUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getNeumaticosUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -698,11 +704,11 @@ export const getNeumaticosUpdateRefMutationOptions = <TError = void, TContext = 
 
 export type NeumaticosUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof neumaticosUpdateRef>>>;
 export type NeumaticosUpdateRefMutationBody = ReferenceUpdate;
-export type NeumaticosUpdateRefMutationError = void;
+export type NeumaticosUpdateRefMutationError = ErroresValidacion | void;
 export type NeumaticosUpdateRefMutationVariables = { id: number; navigationProperty: 'Marca'; data: ReferenceUpdate };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Neumatico. */
-export const injectNeumaticosUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectNeumaticosUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof neumaticosUpdateRef>>,
     TError,

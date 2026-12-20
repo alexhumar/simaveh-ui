@@ -114,7 +114,10 @@ export const getListMarcaQueryKey = (params?: ListMarcaParams) => {
   return [`/simaveh/Marcas`, ...(params ? [params] : [])] as const;
 };
 
-export const getListMarcaQueryOptions = <TData = Awaited<ReturnType<typeof listMarca>>, TError = void | ErrorResponse>(
+export const getListMarcaQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMarca>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   http: HttpClient,
   params?: ListMarcaParams,
   options?: {
@@ -136,10 +139,13 @@ export const getListMarcaQueryOptions = <TData = Awaited<ReturnType<typeof listM
 };
 
 export type ListMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof listMarca>>>;
-export type ListMarcaQueryError = void | ErrorResponse;
+export type ListMarcaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Marcas */
-export function injectListMarca<TData = Awaited<ReturnType<typeof listMarca>>, TError = void | ErrorResponse>(
+export function injectListMarca<
+  TData = Awaited<ReturnType<typeof listMarca>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListMarcaParams | (() => ListMarcaParams | undefined),
   options?:
     | {
@@ -239,7 +245,10 @@ export const getGetMarcaQueryKey = (id: number, params?: GetMarcaParams) => {
   return [`/simaveh/Marcas(${id})`, ...(params ? [params] : [])] as const;
 };
 
-export const getGetMarcaQueryOptions = <TData = Awaited<ReturnType<typeof getMarca>>, TError = void | ErrorResponse>(
+export const getGetMarcaQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMarca>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   http: HttpClient,
   id: number,
   params?: GetMarcaParams,
@@ -263,10 +272,13 @@ export const getGetMarcaQueryOptions = <TData = Awaited<ReturnType<typeof getMar
 };
 
 export type GetMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof getMarca>>>;
-export type GetMarcaQueryError = void | ErrorResponse;
+export type GetMarcaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Marcas by key */
-export function injectGetMarca<TData = Awaited<ReturnType<typeof getMarca>>, TError = void | ErrorResponse>(
+export function injectGetMarca<
+  TData = Awaited<ReturnType<typeof getMarca>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetMarcaParams | (() => GetMarcaParams | undefined),
   options?:
@@ -512,7 +524,7 @@ export const getMarcasListCategoriasQueryKey = (id: number, params?: MarcasListC
 
 export const getMarcasListCategoriasQueryOptions = <
   TData = Awaited<ReturnType<typeof marcasListCategorias>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -537,12 +549,12 @@ export const getMarcasListCategoriasQueryOptions = <
 };
 
 export type MarcasListCategoriasQueryResult = NonNullable<Awaited<ReturnType<typeof marcasListCategorias>>>;
-export type MarcasListCategoriasQueryError = void | ErrorResponse;
+export type MarcasListCategoriasQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Categorias from Marcas */
 export function injectMarcasListCategorias<
   TData = Awaited<ReturnType<typeof marcasListCategorias>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: MarcasListCategoriasParams | (() => MarcasListCategoriasParams | undefined),
@@ -666,7 +678,7 @@ export const marcasCreateRef = (
 
 export const getMarcasCreateRefMutationKey = () => ['marcasCreateRef'] as const;
 
-export const getMarcasCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getMarcasCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -703,11 +715,11 @@ export const getMarcasCreateRefMutationOptions = <TError = void, TContext = unkn
 
 export type MarcasCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof marcasCreateRef>>>;
 export type MarcasCreateRefMutationBody = ReferenceCreate;
-export type MarcasCreateRefMutationError = void;
+export type MarcasCreateRefMutationError = ErroresValidacion | void;
 export type MarcasCreateRefMutationVariables = { id: number; navigationProperty: 'Categorias'; data: ReferenceCreate };
 
 /** @summary Agrega una entidad existente a una coleccion de Marca. */
-export const injectMarcasCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectMarcasCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof marcasCreateRef>>,
     TError,

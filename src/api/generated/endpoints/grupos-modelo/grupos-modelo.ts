@@ -116,7 +116,7 @@ export const getListGrupoModeloQueryKey = (params?: ListGrupoModeloParams) => {
 
 export const getListGrupoModeloQueryOptions = <
   TData = Awaited<ReturnType<typeof listGrupoModelo>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListGrupoModeloParams,
@@ -140,12 +140,12 @@ export const getListGrupoModeloQueryOptions = <
 };
 
 export type ListGrupoModeloQueryResult = NonNullable<Awaited<ReturnType<typeof listGrupoModelo>>>;
-export type ListGrupoModeloQueryError = void | ErrorResponse;
+export type ListGrupoModeloQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from GruposModelo */
 export function injectListGrupoModelo<
   TData = Awaited<ReturnType<typeof listGrupoModelo>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListGrupoModeloParams | (() => ListGrupoModeloParams | undefined),
   options?:
@@ -280,7 +280,7 @@ export const getGetGrupoModeloQueryKey = (id: number, params?: GetGrupoModeloPar
 
 export const getGetGrupoModeloQueryOptions = <
   TData = Awaited<ReturnType<typeof getGrupoModelo>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -305,10 +305,13 @@ export const getGetGrupoModeloQueryOptions = <
 };
 
 export type GetGrupoModeloQueryResult = NonNullable<Awaited<ReturnType<typeof getGrupoModelo>>>;
-export type GetGrupoModeloQueryError = void | ErrorResponse;
+export type GetGrupoModeloQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from GruposModelo by key */
-export function injectGetGrupoModelo<TData = Awaited<ReturnType<typeof getGrupoModelo>>, TError = void | ErrorResponse>(
+export function injectGetGrupoModelo<
+  TData = Awaited<ReturnType<typeof getGrupoModelo>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetGrupoModeloParams | (() => GetGrupoModeloParams | undefined),
   options?:
@@ -593,7 +596,7 @@ export const getGruposModeloGetMarcaQueryKey = (id: number, params?: GruposModel
 
 export const getGruposModeloGetMarcaQueryOptions = <
   TData = Awaited<ReturnType<typeof gruposModeloGetMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -618,12 +621,12 @@ export const getGruposModeloGetMarcaQueryOptions = <
 };
 
 export type GruposModeloGetMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof gruposModeloGetMarca>>>;
-export type GruposModeloGetMarcaQueryError = void | ErrorResponse;
+export type GruposModeloGetMarcaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Marca from GruposModelo */
 export function injectGruposModeloGetMarca<
   TData = Awaited<ReturnType<typeof gruposModeloGetMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: GruposModeloGetMarcaParams | (() => GruposModeloGetMarcaParams | undefined),
@@ -672,7 +675,7 @@ export const gruposModeloUpdateRef = (
 
 export const getGruposModeloUpdateRefMutationKey = () => ['gruposModeloUpdateRef'] as const;
 
-export const getGruposModeloUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getGruposModeloUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -710,11 +713,11 @@ export const getGruposModeloUpdateRefMutationOptions = <TError = void, TContext 
 
 export type GruposModeloUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof gruposModeloUpdateRef>>>;
 export type GruposModeloUpdateRefMutationBody = ReferenceUpdate;
-export type GruposModeloUpdateRefMutationError = void;
+export type GruposModeloUpdateRefMutationError = ErroresValidacion | void;
 export type GruposModeloUpdateRefMutationVariables = { id: number; navigationProperty: 'Marca'; data: ReferenceUpdate };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de GrupoModelo. */
-export const injectGruposModeloUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectGruposModeloUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof gruposModeloUpdateRef>>,
     TError,

@@ -120,7 +120,7 @@ export const getListAutomovilQueryKey = (params?: ListAutomovilParams) => {
 
 export const getListAutomovilQueryOptions = <
   TData = Awaited<ReturnType<typeof listAutomovil>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListAutomovilParams,
@@ -144,10 +144,13 @@ export const getListAutomovilQueryOptions = <
 };
 
 export type ListAutomovilQueryResult = NonNullable<Awaited<ReturnType<typeof listAutomovil>>>;
-export type ListAutomovilQueryError = void | ErrorResponse;
+export type ListAutomovilQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Automoviles */
-export function injectListAutomovil<TData = Awaited<ReturnType<typeof listAutomovil>>, TError = void | ErrorResponse>(
+export function injectListAutomovil<
+  TData = Awaited<ReturnType<typeof listAutomovil>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListAutomovilParams | (() => ListAutomovilParams | undefined),
   options?:
     | {
@@ -277,7 +280,7 @@ export const getGetAutomovilQueryKey = (id: number, params?: GetAutomovilParams)
 
 export const getGetAutomovilQueryOptions = <
   TData = Awaited<ReturnType<typeof getAutomovil>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -302,10 +305,13 @@ export const getGetAutomovilQueryOptions = <
 };
 
 export type GetAutomovilQueryResult = NonNullable<Awaited<ReturnType<typeof getAutomovil>>>;
-export type GetAutomovilQueryError = void | ErrorResponse;
+export type GetAutomovilQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Automoviles by key */
-export function injectGetAutomovil<TData = Awaited<ReturnType<typeof getAutomovil>>, TError = void | ErrorResponse>(
+export function injectGetAutomovil<
+  TData = Awaited<ReturnType<typeof getAutomovil>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetAutomovilParams | (() => GetAutomovilParams | undefined),
   options?:
@@ -588,7 +594,7 @@ export const getAutomovilesListServiciosReparadoresQueryKey = (
 
 export const getAutomovilesListServiciosReparadoresQueryOptions = <
   TData = Awaited<ReturnType<typeof automovilesListServiciosReparadores>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -615,12 +621,12 @@ export const getAutomovilesListServiciosReparadoresQueryOptions = <
 export type AutomovilesListServiciosReparadoresQueryResult = NonNullable<
   Awaited<ReturnType<typeof automovilesListServiciosReparadores>>
 >;
-export type AutomovilesListServiciosReparadoresQueryError = void | ErrorResponse;
+export type AutomovilesListServiciosReparadoresQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get ServiciosReparadores from Automoviles */
 export function injectAutomovilesListServiciosReparadores<
   TData = Awaited<ReturnType<typeof automovilesListServiciosReparadores>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: AutomovilesListServiciosReparadoresParams | (() => AutomovilesListServiciosReparadoresParams | undefined),
@@ -768,7 +774,7 @@ export const getAutomovilesGetUsuarioQueryKey = (id: number, params?: Automovile
 
 export const getAutomovilesGetUsuarioQueryOptions = <
   TData = Awaited<ReturnType<typeof automovilesGetUsuario>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -793,12 +799,12 @@ export const getAutomovilesGetUsuarioQueryOptions = <
 };
 
 export type AutomovilesGetUsuarioQueryResult = NonNullable<Awaited<ReturnType<typeof automovilesGetUsuario>>>;
-export type AutomovilesGetUsuarioQueryError = void | ErrorResponse;
+export type AutomovilesGetUsuarioQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Usuario from Automoviles */
 export function injectAutomovilesGetUsuario<
   TData = Awaited<ReturnType<typeof automovilesGetUsuario>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: AutomovilesGetUsuarioParams | (() => AutomovilesGetUsuarioParams | undefined),
@@ -847,7 +853,7 @@ export const automovilesUpdateRef = (
 
 export const getAutomovilesUpdateRefMutationKey = () => ['automovilesUpdateRef'] as const;
 
-export const getAutomovilesUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getAutomovilesUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -885,7 +891,7 @@ export const getAutomovilesUpdateRefMutationOptions = <TError = void, TContext =
 
 export type AutomovilesUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof automovilesUpdateRef>>>;
 export type AutomovilesUpdateRefMutationBody = ReferenceUpdate;
-export type AutomovilesUpdateRefMutationError = void;
+export type AutomovilesUpdateRefMutationError = ErroresValidacion | void;
 export type AutomovilesUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'ModeloVehiculo' | 'Usuario';
@@ -893,7 +899,7 @@ export type AutomovilesUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Automovil. */
-export const injectAutomovilesUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectAutomovilesUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof automovilesUpdateRef>>,
     TError,
@@ -933,7 +939,7 @@ export const automovilesCreateRef = (
 
 export const getAutomovilesCreateRefMutationKey = () => ['automovilesCreateRef'] as const;
 
-export const getAutomovilesCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getAutomovilesCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -971,7 +977,7 @@ export const getAutomovilesCreateRefMutationOptions = <TError = void, TContext =
 
 export type AutomovilesCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof automovilesCreateRef>>>;
 export type AutomovilesCreateRefMutationBody = ReferenceCreate;
-export type AutomovilesCreateRefMutationError = void;
+export type AutomovilesCreateRefMutationError = ErroresValidacion | void;
 export type AutomovilesCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'ServiciosReparadores';
@@ -979,7 +985,7 @@ export type AutomovilesCreateRefMutationVariables = {
 };
 
 /** @summary Agrega una entidad existente a una coleccion de Automovil. */
-export const injectAutomovilesCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectAutomovilesCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof automovilesCreateRef>>,
     TError,
