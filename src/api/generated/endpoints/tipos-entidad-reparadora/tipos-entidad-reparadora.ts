@@ -118,7 +118,7 @@ export const getListTipoEntidadReparadoraQueryKey = (params?: ListTipoEntidadRep
 
 export const getListTipoEntidadReparadoraQueryOptions = <
   TData = Awaited<ReturnType<typeof listTipoEntidadReparadora>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListTipoEntidadReparadoraParams,
@@ -142,12 +142,12 @@ export const getListTipoEntidadReparadoraQueryOptions = <
 };
 
 export type ListTipoEntidadReparadoraQueryResult = NonNullable<Awaited<ReturnType<typeof listTipoEntidadReparadora>>>;
-export type ListTipoEntidadReparadoraQueryError = void | ErrorResponse;
+export type ListTipoEntidadReparadoraQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from TiposEntidadReparadora */
 export function injectListTipoEntidadReparadora<
   TData = Awaited<ReturnType<typeof listTipoEntidadReparadora>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListTipoEntidadReparadoraParams | (() => ListTipoEntidadReparadoraParams | undefined),
   options?:
@@ -284,7 +284,7 @@ export const getGetTipoEntidadReparadoraQueryKey = (id: number, params?: GetTipo
 
 export const getGetTipoEntidadReparadoraQueryOptions = <
   TData = Awaited<ReturnType<typeof getTipoEntidadReparadora>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -309,12 +309,12 @@ export const getGetTipoEntidadReparadoraQueryOptions = <
 };
 
 export type GetTipoEntidadReparadoraQueryResult = NonNullable<Awaited<ReturnType<typeof getTipoEntidadReparadora>>>;
-export type GetTipoEntidadReparadoraQueryError = void | ErrorResponse;
+export type GetTipoEntidadReparadoraQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from TiposEntidadReparadora by key */
 export function injectGetTipoEntidadReparadora<
   TData = Awaited<ReturnType<typeof getTipoEntidadReparadora>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: GetTipoEntidadReparadoraParams | (() => GetTipoEntidadReparadoraParams | undefined),

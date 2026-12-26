@@ -5,7 +5,9 @@ import type { ModeloVehiculo } from './modeloVehiculo';
 import type { Neumatico } from './neumatico';
 
 export interface PresionNeumatico {
+  /** @exclusiveMinimum 0 */
   RuedasDelanteras?: number;
+  /** @exclusiveMinimum 0 */
   RuedasTraseras?: number;
   VehiculoCargado?: boolean;
   Id?: number;

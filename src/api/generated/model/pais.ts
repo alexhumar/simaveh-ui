@@ -4,8 +4,8 @@
 import type { Provincia } from './provincia';
 
 export interface Pais {
-  /** @nullable */
-  Nombre?: string | null;
+  /** @minLength 1 */
+  Nombre?: string;
   Id?: number;
   Provincias?: Provincia[];
 }

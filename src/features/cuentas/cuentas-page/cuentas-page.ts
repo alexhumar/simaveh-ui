@@ -28,9 +28,10 @@ import type { EntityRecord } from '../../../entities/types';
 import { CuentaFormDialog } from '../cuenta-form-dialog/cuenta-form-dialog';
 import { RestablecerPasswordDialog } from '../restablecer-password-dialog/restablecer-password-dialog';
 import { refrescarCuentas } from '../refrescar-cuentas';
+import { TAMANIO_PAGINA_API } from '../../../api/generated/entities';
 
-/** La API devuelve a lo sumo 25 elementos por respuesta: los ids se piden en tandas de ese tamaño. */
-const TANDA = 25;
+/** La API devuelve a lo sumo TAMANIO_PAGINA_API elementos por respuesta: los ids se piden en tandas de ese tamaño. */
+const TANDA = TAMANIO_PAGINA_API;
 
 /** Administración de cuentas de acceso (solo administradores; la API lo exige igual). */
 @Component({

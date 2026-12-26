@@ -119,7 +119,7 @@ export const getListPartidoQueryKey = (params?: ListPartidoParams) => {
 
 export const getListPartidoQueryOptions = <
   TData = Awaited<ReturnType<typeof listPartido>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListPartidoParams,
@@ -143,10 +143,13 @@ export const getListPartidoQueryOptions = <
 };
 
 export type ListPartidoQueryResult = NonNullable<Awaited<ReturnType<typeof listPartido>>>;
-export type ListPartidoQueryError = void | ErrorResponse;
+export type ListPartidoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Partidos */
-export function injectListPartido<TData = Awaited<ReturnType<typeof listPartido>>, TError = void | ErrorResponse>(
+export function injectListPartido<
+  TData = Awaited<ReturnType<typeof listPartido>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListPartidoParams | (() => ListPartidoParams | undefined),
   options?:
     | {
@@ -264,7 +267,7 @@ export const getGetPartidoQueryKey = (id: number, params?: GetPartidoParams) => 
 
 export const getGetPartidoQueryOptions = <
   TData = Awaited<ReturnType<typeof getPartido>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -289,10 +292,13 @@ export const getGetPartidoQueryOptions = <
 };
 
 export type GetPartidoQueryResult = NonNullable<Awaited<ReturnType<typeof getPartido>>>;
-export type GetPartidoQueryError = void | ErrorResponse;
+export type GetPartidoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Partidos by key */
-export function injectGetPartido<TData = Awaited<ReturnType<typeof getPartido>>, TError = void | ErrorResponse>(
+export function injectGetPartido<
+  TData = Awaited<ReturnType<typeof getPartido>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetPartidoParams | (() => GetPartidoParams | undefined),
   options?:
@@ -568,7 +574,7 @@ export const getPartidosListLocalidadesQueryKey = (id: number, params?: Partidos
 
 export const getPartidosListLocalidadesQueryOptions = <
   TData = Awaited<ReturnType<typeof partidosListLocalidades>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -593,12 +599,12 @@ export const getPartidosListLocalidadesQueryOptions = <
 };
 
 export type PartidosListLocalidadesQueryResult = NonNullable<Awaited<ReturnType<typeof partidosListLocalidades>>>;
-export type PartidosListLocalidadesQueryError = void | ErrorResponse;
+export type PartidosListLocalidadesQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Localidades from Partidos */
 export function injectPartidosListLocalidades<
   TData = Awaited<ReturnType<typeof partidosListLocalidades>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: PartidosListLocalidadesParams | (() => PartidosListLocalidadesParams | undefined),
@@ -649,7 +655,7 @@ export const getPartidosGetProvinciaQueryKey = (id: number, params?: PartidosGet
 
 export const getPartidosGetProvinciaQueryOptions = <
   TData = Awaited<ReturnType<typeof partidosGetProvincia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -674,12 +680,12 @@ export const getPartidosGetProvinciaQueryOptions = <
 };
 
 export type PartidosGetProvinciaQueryResult = NonNullable<Awaited<ReturnType<typeof partidosGetProvincia>>>;
-export type PartidosGetProvinciaQueryError = void | ErrorResponse;
+export type PartidosGetProvinciaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Provincia from Partidos */
 export function injectPartidosGetProvincia<
   TData = Awaited<ReturnType<typeof partidosGetProvincia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: PartidosGetProvinciaParams | (() => PartidosGetProvinciaParams | undefined),
@@ -728,7 +734,7 @@ export const partidosUpdateRef = (
 
 export const getPartidosUpdateRefMutationKey = () => ['partidosUpdateRef'] as const;
 
-export const getPartidosUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getPartidosUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -766,11 +772,11 @@ export const getPartidosUpdateRefMutationOptions = <TError = void, TContext = un
 
 export type PartidosUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof partidosUpdateRef>>>;
 export type PartidosUpdateRefMutationBody = ReferenceUpdate;
-export type PartidosUpdateRefMutationError = void;
+export type PartidosUpdateRefMutationError = ErroresValidacion | void;
 export type PartidosUpdateRefMutationVariables = { id: number; navigationProperty: 'Provincia'; data: ReferenceUpdate };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Partido. */
-export const injectPartidosUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectPartidosUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof partidosUpdateRef>>,
     TError,
@@ -810,7 +816,7 @@ export const partidosCreateRef = (
 
 export const getPartidosCreateRefMutationKey = () => ['partidosCreateRef'] as const;
 
-export const getPartidosCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getPartidosCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -848,7 +854,7 @@ export const getPartidosCreateRefMutationOptions = <TError = void, TContext = un
 
 export type PartidosCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof partidosCreateRef>>>;
 export type PartidosCreateRefMutationBody = ReferenceCreate;
-export type PartidosCreateRefMutationError = void;
+export type PartidosCreateRefMutationError = ErroresValidacion | void;
 export type PartidosCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'Localidades';
@@ -856,7 +862,7 @@ export type PartidosCreateRefMutationVariables = {
 };
 
 /** @summary Agrega una entidad existente a una coleccion de Partido. */
-export const injectPartidosCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectPartidosCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof partidosCreateRef>>,
     TError,

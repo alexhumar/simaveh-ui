@@ -6,10 +6,11 @@ import type { ServicioReparador } from './servicioReparador';
 import type { Usuario } from './usuario';
 
 export interface Vehiculo {
+  /** @minimum 0 */
   Kilometraje?: number;
   /**
-   * @minimum -2147483648
    * @maximum 2147483647
+   * @exclusiveMinimum 1890
    */
   AnioFabricacion?: number;
   Id?: number;

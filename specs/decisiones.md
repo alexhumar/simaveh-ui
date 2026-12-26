@@ -2,6 +2,37 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-20 — Filas por página desde el contrato (UI 0.12.0)
+
+La API mantiene su límite de 25 elementos por respuesta y lo publica en el contrato (`x-simaveh-tamanio-pagina`, API 0.15.0; ver `simaveh/specs/decisiones.md`). Decisión del usuario.
+
+- **El front toma el límite del contrato** (`TAMANIO_PAGINA_API`, generado). Ya no lo tiene escrito a mano en el listado ni en las tandas de Cuentas.
+- **Las filas por página siguen siendo 10 y 25**: son las opciones habituales (10, 25, 50, 100) que entran en una respuesta. Si la API sube el límite, el listado ofrece más opciones al regenerar el cliente.
+- El selector de relaciones (20 opciones) y las colecciones del detalle (10 por página) tampoco piden más que el límite.
+- La API mínima sigue siendo la 0.12.1: el límite de 25 ya regía, el contrato solo lo publica.
+
+## 2026-12-20 — Validaciones del dominio desde el contrato (UI 0.11.0)
+
+Figuraba como pendiente: los textos obligatorios, los mínimos (`> 0`, `> 1890`), las fechas coherentes de un servicio y los plazos de la periodicidad se validaban recién en la API, al guardar.
+
+- **Las reglas salen del contrato, derivadas de los validadores de la API** (decisión del usuario; ver `simaveh/specs/decisiones.md`, API 0.14.0). El front no tiene reglas escritas a mano por entidad: el generador de metadata las lee del contrato, igual que los tipos y los permisos.
+- **Las dos reglas entre campos también vienen del contrato** (decisión del usuario), como extensiones de la API (`x-simaveh-comparaciones`, `x-simaveh-al-menos-uno`). El formulario las aplica fuera del schema zod, para que se vean aunque otros campos tengan errores.
+- **Los mensajes son del front**, con las etiquetas de los campos (ej. "No puede ser anterior a «Fecha inicio»."). Los de la API usan los nombres de las propiedades y no llevan tildes.
+- **La API mínima sigue siendo la 0.12.1**: el contrato 0.14.0 solo publica reglas que la API ya validaba, así que con una API anterior el comportamiento es el mismo.
+
+## 2026-12-20 — Búsqueda por relaciones, números y fechas (UI 0.10.0)
+
+Figuraba como pendiente: el listado no buscaba por campos de entidades relacionadas (ej. servicios por patente) ni por números o fechas.
+
+- **Por relaciones, en el texto de cada columna** (elegido por el usuario), en lugar de configurar entidad por entidad en qué relaciones buscar. Se usan los mismos campos con que se muestra la entidad relacionada, así lo que se ve en la columna es lo que se puede buscar, y una entidad nueva queda cubierta sin configurarla.
+- **Números enteros y fechas** (elegido por el usuario). Un entero busca igualdad también en los decimales, porque varios campos que se cargan como enteros son decimales en el contrato (`Kilometraje`). Los números con decimales no se buscan: habría que acertar el valor exacto. Una fecha busca el día completo en la hora local, la misma con que se guardan.
+- **Solo en el listado** (elegido por el usuario). Los selectores del formulario muestran solo el texto de cada opción: si encontraran por una relación, aparecerían opciones que no contienen lo escrito.
+- **No hizo falta cambiar la API**: ya acepta en `$filter` rutas por navegación y casts a los tipos concretos (`Vehiculo/SiMaVeh.Domain.Models.Automovil/Patente`), necesarios porque la patente no está en el tipo abstracto `Vehiculo`. La suite `simaveh-e2e` lo verifica contra PostgreSQL.
+
+## 2026-12-20 — Las relaciones simples no se vacían
+
+- **Una relación simple asignada solo se reemplaza, por diseño** (decisión del usuario, de dominio: ver `simaveh/specs/decisiones.md`). Ya no es un pendiente. El formulario conserva el comportamiento de la 0.9.0: en la edición, una relación asignada es obligatoria y no tiene botón para quitar la selección.
+
 ## 2026-12-19 — Rediseño con Material nativo (UI 0.9.0)
 
 Planteo del usuario: la migración a Angular había conservado el diseño pensado para React y Mantine, y para imitarlo hacían falta controles propios. Esos controles eran la parte más frágil (de ahí salieron los defectos D-005 y D-006 de `simaveh-e2e`). Se rediseñó a partir de lo que Material ya resuelve, para tener menos lógica propia.

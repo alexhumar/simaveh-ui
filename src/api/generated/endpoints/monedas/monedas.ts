@@ -113,7 +113,7 @@ export const getListMonedaQueryKey = (params?: ListMonedaParams) => {
 
 export const getListMonedaQueryOptions = <
   TData = Awaited<ReturnType<typeof listMoneda>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListMonedaParams,
@@ -137,10 +137,13 @@ export const getListMonedaQueryOptions = <
 };
 
 export type ListMonedaQueryResult = NonNullable<Awaited<ReturnType<typeof listMoneda>>>;
-export type ListMonedaQueryError = void | ErrorResponse;
+export type ListMonedaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Monedas */
-export function injectListMoneda<TData = Awaited<ReturnType<typeof listMoneda>>, TError = void | ErrorResponse>(
+export function injectListMoneda<
+  TData = Awaited<ReturnType<typeof listMoneda>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListMonedaParams | (() => ListMonedaParams | undefined),
   options?:
     | {
@@ -245,7 +248,10 @@ export const getGetMonedaQueryKey = (id: string, params?: GetMonedaParams) => {
   return [`/simaveh/Monedas('${id}')`, ...(params ? [params] : [])] as const;
 };
 
-export const getGetMonedaQueryOptions = <TData = Awaited<ReturnType<typeof getMoneda>>, TError = void | ErrorResponse>(
+export const getGetMonedaQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMoneda>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   http: HttpClient,
   id: string,
   params?: GetMonedaParams,
@@ -269,10 +275,13 @@ export const getGetMonedaQueryOptions = <TData = Awaited<ReturnType<typeof getMo
 };
 
 export type GetMonedaQueryResult = NonNullable<Awaited<ReturnType<typeof getMoneda>>>;
-export type GetMonedaQueryError = void | ErrorResponse;
+export type GetMonedaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Monedas by key */
-export function injectGetMoneda<TData = Awaited<ReturnType<typeof getMoneda>>, TError = void | ErrorResponse>(
+export function injectGetMoneda<
+  TData = Awaited<ReturnType<typeof getMoneda>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: string | (() => string),
   params?: GetMonedaParams | (() => GetMonedaParams | undefined),
   options?:

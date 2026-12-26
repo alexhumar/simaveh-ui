@@ -118,7 +118,7 @@ export const getListUbicacionPiezaQueryKey = (params?: ListUbicacionPiezaParams)
 
 export const getListUbicacionPiezaQueryOptions = <
   TData = Awaited<ReturnType<typeof listUbicacionPieza>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListUbicacionPiezaParams,
@@ -142,12 +142,12 @@ export const getListUbicacionPiezaQueryOptions = <
 };
 
 export type ListUbicacionPiezaQueryResult = NonNullable<Awaited<ReturnType<typeof listUbicacionPieza>>>;
-export type ListUbicacionPiezaQueryError = void | ErrorResponse;
+export type ListUbicacionPiezaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from UbicacionesPieza */
 export function injectListUbicacionPieza<
   TData = Awaited<ReturnType<typeof listUbicacionPieza>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListUbicacionPiezaParams | (() => ListUbicacionPiezaParams | undefined),
   options?:
@@ -282,7 +282,7 @@ export const getGetUbicacionPiezaQueryKey = (id: string, params?: GetUbicacionPi
 
 export const getGetUbicacionPiezaQueryOptions = <
   TData = Awaited<ReturnType<typeof getUbicacionPieza>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: string,
@@ -307,12 +307,12 @@ export const getGetUbicacionPiezaQueryOptions = <
 };
 
 export type GetUbicacionPiezaQueryResult = NonNullable<Awaited<ReturnType<typeof getUbicacionPieza>>>;
-export type GetUbicacionPiezaQueryError = void | ErrorResponse;
+export type GetUbicacionPiezaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from UbicacionesPieza by key */
 export function injectGetUbicacionPieza<
   TData = Awaited<ReturnType<typeof getUbicacionPieza>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: string | (() => string),
   params?: GetUbicacionPiezaParams | (() => GetUbicacionPiezaParams | undefined),

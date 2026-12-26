@@ -4,11 +4,11 @@
 import type { Localidad } from './localidad';
 
 export interface Direccion {
-  /** @nullable */
-  Calle?: string | null;
+  /** @minLength 1 */
+  Calle?: string;
   /**
-   * @minimum -2147483648
    * @maximum 2147483647
+   * @exclusiveMinimum 0
    */
   NumeroCalle?: number;
   Id?: number;

@@ -7,8 +7,8 @@ import type { ServicioReparador } from './servicioReparador';
 import type { TipoEntidadReparadora } from './tipoEntidadReparadora';
 
 export interface EntidadReparadora {
-  /** @nullable */
-  Nombre?: string | null;
+  /** @minLength 1 */
+  Nombre?: string;
   Id?: number;
   TipoEntidadReparadora?: TipoEntidadReparadora | null;
   ServiciosReparadores?: ServicioReparador[];

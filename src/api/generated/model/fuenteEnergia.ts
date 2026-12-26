@@ -6,8 +6,8 @@ import type { ModeloVehiculo } from './modeloVehiculo';
 import type { TipoFuenteEnergia } from './tipoFuenteEnergia';
 
 export interface FuenteEnergia {
-  /** @nullable */
-  Nombre?: string | null;
+  /** @minLength 1 */
+  Nombre?: string;
   Id?: number;
   Marca?: Marca | null;
   TipoFuenteEnergia?: TipoFuenteEnergia | null;
