@@ -112,7 +112,10 @@ export const getListPiezaQueryKey = (params?: ListPiezaParams) => {
   return [`/simaveh/Piezas`, ...(params ? [params] : [])] as const;
 };
 
-export const getListPiezaQueryOptions = <TData = Awaited<ReturnType<typeof listPieza>>, TError = void | ErrorResponse>(
+export const getListPiezaQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPieza>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   http: HttpClient,
   params?: ListPiezaParams,
   options?: {
@@ -134,10 +137,13 @@ export const getListPiezaQueryOptions = <TData = Awaited<ReturnType<typeof listP
 };
 
 export type ListPiezaQueryResult = NonNullable<Awaited<ReturnType<typeof listPieza>>>;
-export type ListPiezaQueryError = void | ErrorResponse;
+export type ListPiezaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Piezas */
-export function injectListPieza<TData = Awaited<ReturnType<typeof listPieza>>, TError = void | ErrorResponse>(
+export function injectListPieza<
+  TData = Awaited<ReturnType<typeof listPieza>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListPiezaParams | (() => ListPiezaParams | undefined),
   options?:
     | {
@@ -237,7 +243,10 @@ export const getGetPiezaQueryKey = (id: number, params?: GetPiezaParams) => {
   return [`/simaveh/Piezas(${id})`, ...(params ? [params] : [])] as const;
 };
 
-export const getGetPiezaQueryOptions = <TData = Awaited<ReturnType<typeof getPieza>>, TError = void | ErrorResponse>(
+export const getGetPiezaQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPieza>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   http: HttpClient,
   id: number,
   params?: GetPiezaParams,
@@ -261,10 +270,13 @@ export const getGetPiezaQueryOptions = <TData = Awaited<ReturnType<typeof getPie
 };
 
 export type GetPiezaQueryResult = NonNullable<Awaited<ReturnType<typeof getPieza>>>;
-export type GetPiezaQueryError = void | ErrorResponse;
+export type GetPiezaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Piezas by key */
-export function injectGetPieza<TData = Awaited<ReturnType<typeof getPieza>>, TError = void | ErrorResponse>(
+export function injectGetPieza<
+  TData = Awaited<ReturnType<typeof getPieza>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetPiezaParams | (() => GetPiezaParams | undefined),
   options?:
@@ -508,7 +520,7 @@ export const piezasUpdateRef = (
 
 export const getPiezasUpdateRefMutationKey = () => ['piezasUpdateRef'] as const;
 
-export const getPiezasUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getPiezasUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -545,7 +557,7 @@ export const getPiezasUpdateRefMutationOptions = <TError = void, TContext = unkn
 
 export type PiezasUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof piezasUpdateRef>>>;
 export type PiezasUpdateRefMutationBody = ReferenceUpdate;
-export type PiezasUpdateRefMutationError = void;
+export type PiezasUpdateRefMutationError = ErroresValidacion | void;
 export type PiezasUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'UbicacionPieza';
@@ -553,7 +565,7 @@ export type PiezasUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Pieza. */
-export const injectPiezasUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectPiezasUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof piezasUpdateRef>>,
     TError,

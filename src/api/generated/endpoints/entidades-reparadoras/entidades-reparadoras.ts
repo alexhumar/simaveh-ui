@@ -126,7 +126,7 @@ export const getListEntidadReparadoraQueryKey = (params?: ListEntidadReparadoraP
 
 export const getListEntidadReparadoraQueryOptions = <
   TData = Awaited<ReturnType<typeof listEntidadReparadora>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListEntidadReparadoraParams,
@@ -150,12 +150,12 @@ export const getListEntidadReparadoraQueryOptions = <
 };
 
 export type ListEntidadReparadoraQueryResult = NonNullable<Awaited<ReturnType<typeof listEntidadReparadora>>>;
-export type ListEntidadReparadoraQueryError = void | ErrorResponse;
+export type ListEntidadReparadoraQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from EntidadesReparadoras */
 export function injectListEntidadReparadora<
   TData = Awaited<ReturnType<typeof listEntidadReparadora>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListEntidadReparadoraParams | (() => ListEntidadReparadoraParams | undefined),
   options?:
@@ -290,7 +290,7 @@ export const getGetEntidadReparadoraQueryKey = (id: number, params?: GetEntidadR
 
 export const getGetEntidadReparadoraQueryOptions = <
   TData = Awaited<ReturnType<typeof getEntidadReparadora>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -315,12 +315,12 @@ export const getGetEntidadReparadoraQueryOptions = <
 };
 
 export type GetEntidadReparadoraQueryResult = NonNullable<Awaited<ReturnType<typeof getEntidadReparadora>>>;
-export type GetEntidadReparadoraQueryError = void | ErrorResponse;
+export type GetEntidadReparadoraQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from EntidadesReparadoras by key */
 export function injectGetEntidadReparadora<
   TData = Awaited<ReturnType<typeof getEntidadReparadora>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: GetEntidadReparadoraParams | (() => GetEntidadReparadoraParams | undefined),
@@ -613,7 +613,7 @@ export const getEntidadesReparadorasGetDireccionQueryKey = (
 
 export const getEntidadesReparadorasGetDireccionQueryOptions = <
   TData = Awaited<ReturnType<typeof entidadesReparadorasGetDireccion>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -640,12 +640,12 @@ export const getEntidadesReparadorasGetDireccionQueryOptions = <
 export type EntidadesReparadorasGetDireccionQueryResult = NonNullable<
   Awaited<ReturnType<typeof entidadesReparadorasGetDireccion>>
 >;
-export type EntidadesReparadorasGetDireccionQueryError = void | ErrorResponse;
+export type EntidadesReparadorasGetDireccionQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Direccion from EntidadesReparadoras */
 export function injectEntidadesReparadorasGetDireccion<
   TData = Awaited<ReturnType<typeof entidadesReparadorasGetDireccion>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: EntidadesReparadorasGetDireccionParams | (() => EntidadesReparadorasGetDireccionParams | undefined),
@@ -703,7 +703,7 @@ export const getEntidadesReparadorasListReparadoresQueryKey = (
 
 export const getEntidadesReparadorasListReparadoresQueryOptions = <
   TData = Awaited<ReturnType<typeof entidadesReparadorasListReparadores>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -730,12 +730,12 @@ export const getEntidadesReparadorasListReparadoresQueryOptions = <
 export type EntidadesReparadorasListReparadoresQueryResult = NonNullable<
   Awaited<ReturnType<typeof entidadesReparadorasListReparadores>>
 >;
-export type EntidadesReparadorasListReparadoresQueryError = void | ErrorResponse;
+export type EntidadesReparadorasListReparadoresQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Reparadores from EntidadesReparadoras */
 export function injectEntidadesReparadorasListReparadores<
   TData = Awaited<ReturnType<typeof entidadesReparadorasListReparadores>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: EntidadesReparadorasListReparadoresParams | (() => EntidadesReparadorasListReparadoresParams | undefined),
@@ -793,7 +793,7 @@ export const getEntidadesReparadorasListServiciosReparadoresQueryKey = (
 
 export const getEntidadesReparadorasListServiciosReparadoresQueryOptions = <
   TData = Awaited<ReturnType<typeof entidadesReparadorasListServiciosReparadores>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -823,12 +823,12 @@ export const getEntidadesReparadorasListServiciosReparadoresQueryOptions = <
 export type EntidadesReparadorasListServiciosReparadoresQueryResult = NonNullable<
   Awaited<ReturnType<typeof entidadesReparadorasListServiciosReparadores>>
 >;
-export type EntidadesReparadorasListServiciosReparadoresQueryError = void | ErrorResponse;
+export type EntidadesReparadorasListServiciosReparadoresQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get ServiciosReparadores from EntidadesReparadoras */
 export function injectEntidadesReparadorasListServiciosReparadores<
   TData = Awaited<ReturnType<typeof entidadesReparadorasListServiciosReparadores>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?:
@@ -969,7 +969,7 @@ export const entidadesReparadorasUpdateRef = (
 
 export const getEntidadesReparadorasUpdateRefMutationKey = () => ['entidadesReparadorasUpdateRef'] as const;
 
-export const getEntidadesReparadorasUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getEntidadesReparadorasUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -1009,7 +1009,7 @@ export type EntidadesReparadorasUpdateRefMutationResult = NonNullable<
   Awaited<ReturnType<typeof entidadesReparadorasUpdateRef>>
 >;
 export type EntidadesReparadorasUpdateRefMutationBody = ReferenceUpdate;
-export type EntidadesReparadorasUpdateRefMutationError = void;
+export type EntidadesReparadorasUpdateRefMutationError = ErroresValidacion | void;
 export type EntidadesReparadorasUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'Direccion' | 'TipoEntidadReparadora';
@@ -1017,7 +1017,7 @@ export type EntidadesReparadorasUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de EntidadReparadora. */
-export const injectEntidadesReparadorasUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectEntidadesReparadorasUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof entidadesReparadorasUpdateRef>>,
     TError,
@@ -1057,7 +1057,7 @@ export const entidadesReparadorasCreateRef = (
 
 export const getEntidadesReparadorasCreateRefMutationKey = () => ['entidadesReparadorasCreateRef'] as const;
 
-export const getEntidadesReparadorasCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getEntidadesReparadorasCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -1097,7 +1097,7 @@ export type EntidadesReparadorasCreateRefMutationResult = NonNullable<
   Awaited<ReturnType<typeof entidadesReparadorasCreateRef>>
 >;
 export type EntidadesReparadorasCreateRefMutationBody = ReferenceCreate;
-export type EntidadesReparadorasCreateRefMutationError = void;
+export type EntidadesReparadorasCreateRefMutationError = ErroresValidacion | void;
 export type EntidadesReparadorasCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'Reparadores' | 'ServiciosReparadores';
@@ -1105,7 +1105,7 @@ export type EntidadesReparadorasCreateRefMutationVariables = {
 };
 
 /** @summary Agrega una entidad existente a una coleccion de EntidadReparadora. */
-export const injectEntidadesReparadorasCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectEntidadesReparadorasCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof entidadesReparadorasCreateRef>>,
     TError,

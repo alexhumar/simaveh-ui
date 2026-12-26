@@ -113,7 +113,7 @@ export const getListTipoDocumentoQueryKey = (params?: ListTipoDocumentoParams) =
 
 export const getListTipoDocumentoQueryOptions = <
   TData = Awaited<ReturnType<typeof listTipoDocumento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListTipoDocumentoParams,
@@ -137,12 +137,12 @@ export const getListTipoDocumentoQueryOptions = <
 };
 
 export type ListTipoDocumentoQueryResult = NonNullable<Awaited<ReturnType<typeof listTipoDocumento>>>;
-export type ListTipoDocumentoQueryError = void | ErrorResponse;
+export type ListTipoDocumentoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from TiposDocumento */
 export function injectListTipoDocumento<
   TData = Awaited<ReturnType<typeof listTipoDocumento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListTipoDocumentoParams | (() => ListTipoDocumentoParams | undefined),
   options?:
@@ -277,7 +277,7 @@ export const getGetTipoDocumentoQueryKey = (id: number, params?: GetTipoDocument
 
 export const getGetTipoDocumentoQueryOptions = <
   TData = Awaited<ReturnType<typeof getTipoDocumento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -302,12 +302,12 @@ export const getGetTipoDocumentoQueryOptions = <
 };
 
 export type GetTipoDocumentoQueryResult = NonNullable<Awaited<ReturnType<typeof getTipoDocumento>>>;
-export type GetTipoDocumentoQueryError = void | ErrorResponse;
+export type GetTipoDocumentoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from TiposDocumento by key */
 export function injectGetTipoDocumento<
   TData = Awaited<ReturnType<typeof getTipoDocumento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: GetTipoDocumentoParams | (() => GetTipoDocumentoParams | undefined),

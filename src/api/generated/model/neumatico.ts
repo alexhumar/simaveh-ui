@@ -6,8 +6,8 @@ import type { Marca } from './marca';
 import type { TipoVehiculoNeumatico } from './tipoVehiculoNeumatico';
 
 export interface Neumatico {
-  /** @nullable */
-  Modelo?: string | null;
+  /** @minLength 1 */
+  Modelo?: string;
   Tipo?: TipoVehiculoNeumatico;
   ConstruccionCarcasa?: ConstruccionCarcasaNeumatico;
   /**
@@ -17,22 +17,22 @@ export interface Neumatico {
    */
   RelacionAnchoAlto?: number | null;
   /**
-   * @minimum -2147483648
    * @maximum 2147483647
+   * @exclusiveMinimum 0
    */
   DiametroLLanta?: number;
   /**
-   * @minimum -2147483648
    * @maximum 2147483647
+   * @exclusiveMinimum 0
    */
   AnchuraSeccionalNominal?: number;
   /**
-   * @minimum -2147483648
    * @maximum 2147483647
+   * @exclusiveMinimum 0
    */
   IndiceCarga?: number;
-  /** @nullable */
-  IndiceVelocidad?: string | null;
+  /** @minLength 1 */
+  IndiceVelocidad?: string;
   Id?: number;
   Marca?: Marca | null;
 }

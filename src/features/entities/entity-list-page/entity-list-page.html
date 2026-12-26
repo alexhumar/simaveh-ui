@@ -9,14 +9,14 @@
     }
   </app-page-header>
 
-  @if (canSearch()) {
+  @if (placeholderBusqueda(); as placeholder) {
     <!-- Sin lugar reservado para errores: la busqueda no los tiene. -->
     <mat-form-field subscriptSizing="dynamic">
       <tabler-icon matPrefix class="prefijo" [icon]="IconSearch" [size]="18" aria-hidden="true" />
       <input
         matInput
         type="search"
-        [placeholder]="hayCamposDeTexto() ? 'Buscar...' : 'Buscar por Id...'"
+        [placeholder]="placeholder"
         [value]="estado().busqueda"
         (input)="listado.setBusqueda($any($event.target).value)"
         [attr.aria-label]="'Buscar ' + def.plural.toLowerCase()"

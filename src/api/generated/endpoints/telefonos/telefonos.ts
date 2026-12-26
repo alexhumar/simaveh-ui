@@ -116,7 +116,7 @@ export const getListTelefonoQueryKey = (params?: ListTelefonoParams) => {
 
 export const getListTelefonoQueryOptions = <
   TData = Awaited<ReturnType<typeof listTelefono>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListTelefonoParams,
@@ -140,10 +140,13 @@ export const getListTelefonoQueryOptions = <
 };
 
 export type ListTelefonoQueryResult = NonNullable<Awaited<ReturnType<typeof listTelefono>>>;
-export type ListTelefonoQueryError = void | ErrorResponse;
+export type ListTelefonoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Telefonos */
-export function injectListTelefono<TData = Awaited<ReturnType<typeof listTelefono>>, TError = void | ErrorResponse>(
+export function injectListTelefono<
+  TData = Awaited<ReturnType<typeof listTelefono>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListTelefonoParams | (() => ListTelefonoParams | undefined),
   options?:
     | {
@@ -270,7 +273,7 @@ export const getGetTelefonoQueryKey = (id: number, params?: GetTelefonoParams) =
 
 export const getGetTelefonoQueryOptions = <
   TData = Awaited<ReturnType<typeof getTelefono>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -295,10 +298,13 @@ export const getGetTelefonoQueryOptions = <
 };
 
 export type GetTelefonoQueryResult = NonNullable<Awaited<ReturnType<typeof getTelefono>>>;
-export type GetTelefonoQueryError = void | ErrorResponse;
+export type GetTelefonoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Telefonos by key */
-export function injectGetTelefono<TData = Awaited<ReturnType<typeof getTelefono>>, TError = void | ErrorResponse>(
+export function injectGetTelefono<
+  TData = Awaited<ReturnType<typeof getTelefono>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetTelefonoParams | (() => GetTelefonoParams | undefined),
   options?:
@@ -574,7 +580,7 @@ export const getTelefonosGetPersonaQueryKey = (id: number, params?: TelefonosGet
 
 export const getTelefonosGetPersonaQueryOptions = <
   TData = Awaited<ReturnType<typeof telefonosGetPersona>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -599,12 +605,12 @@ export const getTelefonosGetPersonaQueryOptions = <
 };
 
 export type TelefonosGetPersonaQueryResult = NonNullable<Awaited<ReturnType<typeof telefonosGetPersona>>>;
-export type TelefonosGetPersonaQueryError = void | ErrorResponse;
+export type TelefonosGetPersonaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Persona from Telefonos */
 export function injectTelefonosGetPersona<
   TData = Awaited<ReturnType<typeof telefonosGetPersona>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: TelefonosGetPersonaParams | (() => TelefonosGetPersonaParams | undefined),
@@ -653,7 +659,7 @@ export const telefonosUpdateRef = (
 
 export const getTelefonosUpdateRefMutationKey = () => ['telefonosUpdateRef'] as const;
 
-export const getTelefonosUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getTelefonosUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -691,7 +697,7 @@ export const getTelefonosUpdateRefMutationOptions = <TError = void, TContext = u
 
 export type TelefonosUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof telefonosUpdateRef>>>;
 export type TelefonosUpdateRefMutationBody = ReferenceUpdate;
-export type TelefonosUpdateRefMutationError = void;
+export type TelefonosUpdateRefMutationError = ErroresValidacion | void;
 export type TelefonosUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'Persona' | 'TipoTelefono';
@@ -699,7 +705,7 @@ export type TelefonosUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Telefono. */
-export const injectTelefonosUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectTelefonosUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof telefonosUpdateRef>>,
     TError,

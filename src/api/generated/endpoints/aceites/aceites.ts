@@ -116,7 +116,7 @@ export const getListAceiteQueryKey = (params?: ListAceiteParams) => {
 
 export const getListAceiteQueryOptions = <
   TData = Awaited<ReturnType<typeof listAceite>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListAceiteParams,
@@ -140,10 +140,13 @@ export const getListAceiteQueryOptions = <
 };
 
 export type ListAceiteQueryResult = NonNullable<Awaited<ReturnType<typeof listAceite>>>;
-export type ListAceiteQueryError = void | ErrorResponse;
+export type ListAceiteQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Aceites */
-export function injectListAceite<TData = Awaited<ReturnType<typeof listAceite>>, TError = void | ErrorResponse>(
+export function injectListAceite<
+  TData = Awaited<ReturnType<typeof listAceite>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListAceiteParams | (() => ListAceiteParams | undefined),
   options?:
     | {
@@ -243,7 +246,10 @@ export const getGetAceiteQueryKey = (id: number, params?: GetAceiteParams) => {
   return [`/simaveh/Aceites(${id})`, ...(params ? [params] : [])] as const;
 };
 
-export const getGetAceiteQueryOptions = <TData = Awaited<ReturnType<typeof getAceite>>, TError = void | ErrorResponse>(
+export const getGetAceiteQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAceite>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   http: HttpClient,
   id: number,
   params?: GetAceiteParams,
@@ -267,10 +273,13 @@ export const getGetAceiteQueryOptions = <TData = Awaited<ReturnType<typeof getAc
 };
 
 export type GetAceiteQueryResult = NonNullable<Awaited<ReturnType<typeof getAceite>>>;
-export type GetAceiteQueryError = void | ErrorResponse;
+export type GetAceiteQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Aceites by key */
-export function injectGetAceite<TData = Awaited<ReturnType<typeof getAceite>>, TError = void | ErrorResponse>(
+export function injectGetAceite<
+  TData = Awaited<ReturnType<typeof getAceite>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetAceiteParams | (() => GetAceiteParams | undefined),
   options?:
@@ -529,7 +538,7 @@ export const getAceitesListRecomendacionesModeloVehiculoQueryKey = (
 
 export const getAceitesListRecomendacionesModeloVehiculoQueryOptions = <
   TData = Awaited<ReturnType<typeof aceitesListRecomendacionesModeloVehiculo>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -558,12 +567,12 @@ export const getAceitesListRecomendacionesModeloVehiculoQueryOptions = <
 export type AceitesListRecomendacionesModeloVehiculoQueryResult = NonNullable<
   Awaited<ReturnType<typeof aceitesListRecomendacionesModeloVehiculo>>
 >;
-export type AceitesListRecomendacionesModeloVehiculoQueryError = void | ErrorResponse;
+export type AceitesListRecomendacionesModeloVehiculoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get RecomendacionesModeloVehiculo from Aceites */
 export function injectAceitesListRecomendacionesModeloVehiculo<
   TData = Awaited<ReturnType<typeof aceitesListRecomendacionesModeloVehiculo>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?:
@@ -697,7 +706,7 @@ export const aceitesCreateRef = (
 
 export const getAceitesCreateRefMutationKey = () => ['aceitesCreateRef'] as const;
 
-export const getAceitesCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getAceitesCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -735,7 +744,7 @@ export const getAceitesCreateRefMutationOptions = <TError = void, TContext = unk
 
 export type AceitesCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof aceitesCreateRef>>>;
 export type AceitesCreateRefMutationBody = ReferenceCreate;
-export type AceitesCreateRefMutationError = void;
+export type AceitesCreateRefMutationError = ErroresValidacion | void;
 export type AceitesCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'RecomendacionesModeloVehiculo';
@@ -743,7 +752,7 @@ export type AceitesCreateRefMutationVariables = {
 };
 
 /** @summary Agrega una entidad existente a una coleccion de Aceite. */
-export const injectAceitesCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectAceitesCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof aceitesCreateRef>>,
     TError,

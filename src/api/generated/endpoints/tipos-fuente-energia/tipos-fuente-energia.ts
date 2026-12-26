@@ -118,7 +118,7 @@ export const getListTipoFuenteEnergiaQueryKey = (params?: ListTipoFuenteEnergiaP
 
 export const getListTipoFuenteEnergiaQueryOptions = <
   TData = Awaited<ReturnType<typeof listTipoFuenteEnergia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListTipoFuenteEnergiaParams,
@@ -142,12 +142,12 @@ export const getListTipoFuenteEnergiaQueryOptions = <
 };
 
 export type ListTipoFuenteEnergiaQueryResult = NonNullable<Awaited<ReturnType<typeof listTipoFuenteEnergia>>>;
-export type ListTipoFuenteEnergiaQueryError = void | ErrorResponse;
+export type ListTipoFuenteEnergiaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from TiposFuenteEnergia */
 export function injectListTipoFuenteEnergia<
   TData = Awaited<ReturnType<typeof listTipoFuenteEnergia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListTipoFuenteEnergiaParams | (() => ListTipoFuenteEnergiaParams | undefined),
   options?:
@@ -282,7 +282,7 @@ export const getGetTipoFuenteEnergiaQueryKey = (id: number, params?: GetTipoFuen
 
 export const getGetTipoFuenteEnergiaQueryOptions = <
   TData = Awaited<ReturnType<typeof getTipoFuenteEnergia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -307,12 +307,12 @@ export const getGetTipoFuenteEnergiaQueryOptions = <
 };
 
 export type GetTipoFuenteEnergiaQueryResult = NonNullable<Awaited<ReturnType<typeof getTipoFuenteEnergia>>>;
-export type GetTipoFuenteEnergiaQueryError = void | ErrorResponse;
+export type GetTipoFuenteEnergiaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from TiposFuenteEnergia by key */
 export function injectGetTipoFuenteEnergia<
   TData = Awaited<ReturnType<typeof getTipoFuenteEnergia>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: GetTipoFuenteEnergiaParams | (() => GetTipoFuenteEnergiaParams | undefined),

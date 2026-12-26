@@ -24,8 +24,9 @@ export function invalidateEntitySet(queryClient: QueryClient, entitySet: string)
 
 /**
  * Extrae mensajes legibles de un error de la API.
- * - 400 de validacion: la API responde `{ value: string[] }` (el contrato declara `string[]`; se aceptan ambos).
- * - Errores OData: `{ error: { message } }`.
+ * - Errores con cuerpo (400, 409, 429, 500): `string[]`, como declara el contrato (API 0.16.0 o posterior).
+ * - Compatibilidad con la API anterior a la 0.16.0: el 400 de las rutas OData llegaba como `{ value: string[] }` y
+ *   el de una opcion de consulta invalida como error de OData, `{ error: { message } }`.
  * - Sin respuesta de la API (status 0): no se pudo conectar.
  */
 export function getApiErrorMessages(error: unknown): string[] {

@@ -123,7 +123,7 @@ export const getListPeriodicidadMantenimientoQueryKey = (params?: ListPeriodicid
 
 export const getListPeriodicidadMantenimientoQueryOptions = <
   TData = Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListPeriodicidadMantenimientoParams,
@@ -149,12 +149,12 @@ export const getListPeriodicidadMantenimientoQueryOptions = <
 export type ListPeriodicidadMantenimientoQueryResult = NonNullable<
   Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>
 >;
-export type ListPeriodicidadMantenimientoQueryError = void | ErrorResponse;
+export type ListPeriodicidadMantenimientoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from PeriodicidadesMantenimiento */
 export function injectListPeriodicidadMantenimiento<
   TData = Awaited<ReturnType<typeof listPeriodicidadMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListPeriodicidadMantenimientoParams | (() => ListPeriodicidadMantenimientoParams | undefined),
   options?:
@@ -294,7 +294,7 @@ export const getGetPeriodicidadMantenimientoQueryKey = (id: number, params?: Get
 
 export const getGetPeriodicidadMantenimientoQueryOptions = <
   TData = Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -321,12 +321,12 @@ export const getGetPeriodicidadMantenimientoQueryOptions = <
 export type GetPeriodicidadMantenimientoQueryResult = NonNullable<
   Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>
 >;
-export type GetPeriodicidadMantenimientoQueryError = void | ErrorResponse;
+export type GetPeriodicidadMantenimientoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from PeriodicidadesMantenimiento by key */
 export function injectGetPeriodicidadMantenimiento<
   TData = Awaited<ReturnType<typeof getPeriodicidadMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: GetPeriodicidadMantenimientoParams | (() => GetPeriodicidadMantenimientoParams | undefined),
@@ -640,7 +640,7 @@ export const getPeriodicidadesMantenimientoGetModeloVehiculoQueryKey = (
 
 export const getPeriodicidadesMantenimientoGetModeloVehiculoQueryOptions = <
   TData = Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -670,12 +670,12 @@ export const getPeriodicidadesMantenimientoGetModeloVehiculoQueryOptions = <
 export type PeriodicidadesMantenimientoGetModeloVehiculoQueryResult = NonNullable<
   Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>
 >;
-export type PeriodicidadesMantenimientoGetModeloVehiculoQueryError = void | ErrorResponse;
+export type PeriodicidadesMantenimientoGetModeloVehiculoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get ModeloVehiculo from PeriodicidadesMantenimiento */
 export function injectPeriodicidadesMantenimientoGetModeloVehiculo<
   TData = Awaited<ReturnType<typeof periodicidadesMantenimientoGetModeloVehiculo>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?:
@@ -735,7 +735,7 @@ export const getPeriodicidadesMantenimientoGetRepuestoQueryKey = (
 
 export const getPeriodicidadesMantenimientoGetRepuestoQueryOptions = <
   TData = Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -764,12 +764,12 @@ export const getPeriodicidadesMantenimientoGetRepuestoQueryOptions = <
 export type PeriodicidadesMantenimientoGetRepuestoQueryResult = NonNullable<
   Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>
 >;
-export type PeriodicidadesMantenimientoGetRepuestoQueryError = void | ErrorResponse;
+export type PeriodicidadesMantenimientoGetRepuestoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Repuesto from PeriodicidadesMantenimiento */
 export function injectPeriodicidadesMantenimientoGetRepuesto<
   TData = Awaited<ReturnType<typeof periodicidadesMantenimientoGetRepuesto>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?:
@@ -824,7 +824,10 @@ export const periodicidadesMantenimientoUpdateRef = (
 export const getPeriodicidadesMantenimientoUpdateRefMutationKey = () =>
   ['periodicidadesMantenimientoUpdateRef'] as const;
 
-export const getPeriodicidadesMantenimientoUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getPeriodicidadesMantenimientoUpdateRefMutationOptions = <
+  TError = ErroresValidacion | void,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -864,7 +867,7 @@ export type PeriodicidadesMantenimientoUpdateRefMutationResult = NonNullable<
   Awaited<ReturnType<typeof periodicidadesMantenimientoUpdateRef>>
 >;
 export type PeriodicidadesMantenimientoUpdateRefMutationBody = ReferenceUpdate;
-export type PeriodicidadesMantenimientoUpdateRefMutationError = void;
+export type PeriodicidadesMantenimientoUpdateRefMutationError = ErroresValidacion | void;
 export type PeriodicidadesMantenimientoUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'ModeloVehiculo' | 'Repuesto';
@@ -872,7 +875,10 @@ export type PeriodicidadesMantenimientoUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de PeriodicidadMantenimiento. */
-export const injectPeriodicidadesMantenimientoUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectPeriodicidadesMantenimientoUpdateRef = <
+  TError = ErroresValidacion | void,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof periodicidadesMantenimientoUpdateRef>>,
     TError,

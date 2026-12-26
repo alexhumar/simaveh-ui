@@ -115,7 +115,7 @@ export const getListDireccionQueryKey = (params?: ListDireccionParams) => {
 
 export const getListDireccionQueryOptions = <
   TData = Awaited<ReturnType<typeof listDireccion>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListDireccionParams,
@@ -139,10 +139,13 @@ export const getListDireccionQueryOptions = <
 };
 
 export type ListDireccionQueryResult = NonNullable<Awaited<ReturnType<typeof listDireccion>>>;
-export type ListDireccionQueryError = void | ErrorResponse;
+export type ListDireccionQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Direcciones */
-export function injectListDireccion<TData = Awaited<ReturnType<typeof listDireccion>>, TError = void | ErrorResponse>(
+export function injectListDireccion<
+  TData = Awaited<ReturnType<typeof listDireccion>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListDireccionParams | (() => ListDireccionParams | undefined),
   options?:
     | {
@@ -272,7 +275,7 @@ export const getGetDireccionQueryKey = (id: number, params?: GetDireccionParams)
 
 export const getGetDireccionQueryOptions = <
   TData = Awaited<ReturnType<typeof getDireccion>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -297,10 +300,13 @@ export const getGetDireccionQueryOptions = <
 };
 
 export type GetDireccionQueryResult = NonNullable<Awaited<ReturnType<typeof getDireccion>>>;
-export type GetDireccionQueryError = void | ErrorResponse;
+export type GetDireccionQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Direcciones by key */
-export function injectGetDireccion<TData = Awaited<ReturnType<typeof getDireccion>>, TError = void | ErrorResponse>(
+export function injectGetDireccion<
+  TData = Awaited<ReturnType<typeof getDireccion>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetDireccionParams | (() => GetDireccionParams | undefined),
   options?:
@@ -647,7 +653,7 @@ export const direccionesUpdateRef = (
 
 export const getDireccionesUpdateRefMutationKey = () => ['direccionesUpdateRef'] as const;
 
-export const getDireccionesUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getDireccionesUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -685,7 +691,7 @@ export const getDireccionesUpdateRefMutationOptions = <TError = void, TContext =
 
 export type DireccionesUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof direccionesUpdateRef>>>;
 export type DireccionesUpdateRefMutationBody = ReferenceUpdate;
-export type DireccionesUpdateRefMutationError = void;
+export type DireccionesUpdateRefMutationError = ErroresValidacion | void;
 export type DireccionesUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'Localidad';
@@ -693,7 +699,7 @@ export type DireccionesUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Direccion. */
-export const injectDireccionesUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectDireccionesUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof direccionesUpdateRef>>,
     TError,

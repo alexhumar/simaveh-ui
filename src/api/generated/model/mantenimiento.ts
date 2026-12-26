@@ -9,6 +9,7 @@ import type { ServicioReparador } from './servicioReparador';
 
 export interface Mantenimiento {
   Accion?: AccionMantenimiento;
+  /** @minimum 0 */
   MontoRecambio?: number;
   Id?: number;
   Recambio?: Recambio | null;

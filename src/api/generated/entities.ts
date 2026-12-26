@@ -6,6 +6,12 @@ import type { EntityMeta } from '../../entities/types';
 
 export type EntitySet = 'Aceites' | 'Automoviles' | 'CategoriasMarca' | 'Direcciones' | 'EntidadesReparadoras' | 'EquipamientosAirbags' | 'Fluidos' | 'FuentesEnergia' | 'GruposModelo' | 'KitsRepuestos' | 'Localidades' | 'Mantenimientos' | 'Marcas' | 'ModelosVehiculo' | 'Monedas' | 'Neumaticos' | 'Paises' | 'Partidos' | 'PeriodicidadesMantenimiento' | 'Piezas' | 'PresionesNeumatico' | 'Provincias' | 'Reparadores' | 'Repuestos' | 'ServiciosReparadores' | 'Telefonos' | 'TiposCambio' | 'TiposDocumento' | 'TiposEntidadReparadora' | 'TiposFuenteEnergia' | 'TiposTelefono' | 'UbicacionesPieza' | 'Usuarios';
 
+/** Namespace de los tipos del modelo, para los casts de OData (`Navegacion/<namespace>.<Tipo>/Campo`). */
+export const MODEL_NAMESPACE = 'SiMaVeh.Domain.Models';
+
+/** Maximo de elementos por respuesta de las colecciones de la API (`x-simaveh-tamanio-pagina`): un `$top` mayor devuelve esta cantidad. */
+export const TAMANIO_PAGINA_API = 25;
+
 export const ENTITY_SETS = ["Aceites","Automoviles","CategoriasMarca","Direcciones","EntidadesReparadoras","EquipamientosAirbags","Fluidos","FuentesEnergia","GruposModelo","KitsRepuestos","Localidades","Mantenimientos","Marcas","ModelosVehiculo","Monedas","Neumaticos","Paises","Partidos","PeriodicidadesMantenimiento","Piezas","PresionesNeumatico","Provincias","Reparadores","Repuestos","ServiciosReparadores","Telefonos","TiposCambio","TiposDocumento","TiposEntidadReparadora","TiposFuenteEnergia","TiposTelefono","UbicacionesPieza","Usuarios"] as const satisfies readonly EntitySet[];
 
 export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
@@ -19,13 +25,15 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Descripcion",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -36,17 +44,18 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "name": "ViscosidadSAEBajaTemperatura",
         "nullable": false,
         "kind": "integer",
-        "min": -2147483648,
+        "min": 0,
         "max": 2147483647
       },
       {
         "name": "ViscosidadSAEAltaTemperatura",
         "nullable": false,
         "kind": "integer",
-        "min": -2147483648,
+        "min": 0,
         "max": 2147483647
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "RecomendacionesModeloVehiculo",
@@ -82,13 +91,15 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       {
         "name": "Kilometraje",
         "nullable": false,
-        "kind": "decimal"
+        "kind": "decimal",
+        "min": 0
       },
       {
         "name": "AnioFabricacion",
         "nullable": false,
         "kind": "integer",
-        "min": -2147483648,
+        "min": 1890,
+        "minExclusive": true,
         "max": 2147483647
       },
       {
@@ -98,13 +109,15 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       },
       {
         "name": "Patente",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "NumeroChasis",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "CodigoColorPintura",
@@ -112,6 +125,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "string"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "ModeloVehiculo",
@@ -171,8 +185,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -180,6 +195,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Marcas",
@@ -214,14 +230,16 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Calle",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "NumeroCalle",
         "nullable": false,
         "kind": "integer",
-        "min": -2147483648,
+        "min": 0,
+        "minExclusive": true,
         "max": 2147483647
       },
       {
@@ -230,6 +248,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Localidad",
@@ -264,8 +283,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -273,6 +293,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "TipoEntidadReparadora",
@@ -398,6 +419,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         ]
       }
     ],
+    "alMenosUno": [],
     "navigations": [],
     "rolesAlta": [
       "Administrador"
@@ -420,13 +442,15 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Descripcion",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -434,6 +458,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [],
     "rolesAlta": [
       "Administrador"
@@ -456,8 +481,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -465,6 +491,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Marca",
@@ -521,8 +548,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -530,6 +558,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Marca",
@@ -578,6 +607,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "string"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Marca",
@@ -623,13 +653,15 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "CPA",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -637,6 +669,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Partido",
@@ -681,7 +714,8 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       {
         "name": "MontoRecambio",
         "nullable": false,
-        "kind": "decimal"
+        "kind": "decimal",
+        "min": 0
       },
       {
         "name": "Id",
@@ -689,6 +723,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Recambio",
@@ -769,8 +804,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -778,6 +814,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Categorias",
@@ -812,8 +849,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Version",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -821,6 +859,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "GrupoModelo",
@@ -921,8 +960,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -930,6 +970,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "string"
       }
     ],
+    "alMenosUno": [],
     "navigations": [],
     "rolesAlta": [
       "Administrador"
@@ -952,8 +993,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Modelo",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Tipo",
@@ -987,27 +1029,31 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "name": "DiametroLLanta",
         "nullable": false,
         "kind": "integer",
-        "min": -2147483648,
+        "min": 0,
+        "minExclusive": true,
         "max": 2147483647
       },
       {
         "name": "AnchuraSeccionalNominal",
         "nullable": false,
         "kind": "integer",
-        "min": -2147483648,
+        "min": 0,
+        "minExclusive": true,
         "max": 2147483647
       },
       {
         "name": "IndiceCarga",
         "nullable": false,
         "kind": "integer",
-        "min": -2147483648,
+        "min": 0,
+        "minExclusive": true,
         "max": 2147483647
       },
       {
         "name": "IndiceVelocidad",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -1015,6 +1061,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Marca",
@@ -1049,8 +1096,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -1058,6 +1106,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Provincias",
@@ -1092,8 +1141,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -1101,6 +1151,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Provincia",
@@ -1147,27 +1198,32 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       {
         "name": "Kilometros",
         "nullable": true,
-        "kind": "integer"
+        "kind": "integer",
+        "min": 0,
+        "minExclusive": true
       },
       {
         "name": "Dias",
         "nullable": true,
         "kind": "integer",
-        "min": -2147483648,
+        "min": 0,
+        "minExclusive": true,
         "max": 2147483647
       },
       {
         "name": "Meses",
         "nullable": true,
         "kind": "integer",
-        "min": -2147483648,
+        "min": 0,
+        "minExclusive": true,
         "max": 2147483647
       },
       {
         "name": "Anios",
         "nullable": true,
         "kind": "integer",
-        "min": -2147483648,
+        "min": 0,
+        "minExclusive": true,
         "max": 2147483647
       },
       {
@@ -1179,6 +1235,17 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "name": "Id",
         "nullable": false,
         "kind": "integer"
+      }
+    ],
+    "alMenosUno": [
+      {
+        "campos": [
+          "Kilometros",
+          "Dias",
+          "Meses",
+          "Anios"
+        ],
+        "nombre": "Plazos"
       }
     ],
     "navigations": [
@@ -1226,13 +1293,15 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Descripcion",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -1240,6 +1309,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "UbicacionPieza",
@@ -1275,12 +1345,16 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       {
         "name": "RuedasDelanteras",
         "nullable": false,
-        "kind": "decimal"
+        "kind": "decimal",
+        "min": 0,
+        "minExclusive": true
       },
       {
         "name": "RuedasTraseras",
         "nullable": false,
-        "kind": "decimal"
+        "kind": "decimal",
+        "min": 0,
+        "minExclusive": true
       },
       {
         "name": "VehiculoCargado",
@@ -1293,6 +1367,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Neumatico",
@@ -1338,8 +1413,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -1347,6 +1423,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Pais",
@@ -1392,18 +1469,21 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Apellido",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "NumeroDocumento",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -1411,6 +1491,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "TipoDocumento",
@@ -1472,10 +1553,12 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       },
       {
         "name": "CodigoIdentificador",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Marca",
@@ -1557,12 +1640,24 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       {
         "name": "FechaInicio",
         "nullable": false,
-        "kind": "datetime"
+        "kind": "datetime",
+        "comparaciones": [
+          {
+            "operador": "menorOIgual",
+            "campo": "FechaFin"
+          }
+        ]
       },
       {
         "name": "FechaFin",
         "nullable": false,
-        "kind": "datetime"
+        "kind": "datetime",
+        "comparaciones": [
+          {
+            "operador": "mayorOIgual",
+            "campo": "FechaInicio"
+          }
+        ]
       },
       {
         "name": "MontoManoObra",
@@ -1572,7 +1667,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       {
         "name": "KilometrajeVehiculo",
         "nullable": false,
-        "kind": "decimal"
+        "kind": "decimal",
+        "min": 0,
+        "minExclusive": true
       },
       {
         "name": "Id",
@@ -1580,6 +1677,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "Mantenimientos",
@@ -1661,7 +1759,8 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "name": "Numero",
         "nullable": false,
         "kind": "integer",
-        "min": -2147483648,
+        "min": 0,
+        "minExclusive": true,
         "max": 2147483647
       },
       {
@@ -1670,6 +1769,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "TipoTelefono",
@@ -1729,7 +1829,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       {
         "name": "CoeficienteCambio",
         "nullable": false,
-        "kind": "decimal"
+        "kind": "decimal",
+        "min": 0,
+        "minExclusive": true
       },
       {
         "name": "Fecha",
@@ -1742,6 +1844,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "MonedaOrigen",
@@ -1787,13 +1890,15 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Descripcion",
         "nullable": true,
-        "kind": "string"
+        "kind": "string",
+        "maxLength": 100
       },
       {
         "name": "Id",
@@ -1801,6 +1906,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [],
     "rolesAlta": [
       "Administrador"
@@ -1823,13 +1929,15 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Descripcion",
         "nullable": true,
-        "kind": "string"
+        "kind": "string",
+        "maxLength": 100
       },
       {
         "name": "Id",
@@ -1837,6 +1945,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [],
     "rolesAlta": [
       "Administrador"
@@ -1859,13 +1968,15 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Descripcion",
         "nullable": true,
-        "kind": "string"
+        "kind": "string",
+        "maxLength": 100
       },
       {
         "name": "Id",
@@ -1873,6 +1984,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [],
     "rolesAlta": [
       "Administrador"
@@ -1895,13 +2007,15 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Descripcion",
         "nullable": true,
-        "kind": "string"
+        "kind": "string",
+        "maxLength": 100
       },
       {
         "name": "Id",
@@ -1909,6 +2023,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [],
     "rolesAlta": [
       "Administrador"
@@ -1945,6 +2060,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "boolean"
       }
     ],
+    "alMenosUno": [],
     "navigations": [],
     "rolesAlta": [
       "Administrador"
@@ -1967,18 +2083,21 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     "fields": [
       {
         "name": "Nombre",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Apellido",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "NumeroDocumento",
-        "nullable": true,
-        "kind": "string"
+        "nullable": false,
+        "kind": "string",
+        "minLength": 1
       },
       {
         "name": "Id",
@@ -1986,6 +2105,7 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "kind": "integer"
       }
     ],
+    "alMenosUno": [],
     "navigations": [
       {
         "name": "TipoDocumento",
