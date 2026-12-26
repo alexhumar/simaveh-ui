@@ -6,12 +6,12 @@ import type { TargetMantenimiento } from './targetMantenimiento';
 
 export type Aceite = TargetMantenimiento & {
   /**
-   * @minimum -2147483648
+   * @minimum 0
    * @maximum 2147483647
    */
   ViscosidadSAEBajaTemperatura?: number;
   /**
-   * @minimum -2147483648
+   * @minimum 0
    * @maximum 2147483647
    */
   ViscosidadSAEAltaTemperatura?: number;

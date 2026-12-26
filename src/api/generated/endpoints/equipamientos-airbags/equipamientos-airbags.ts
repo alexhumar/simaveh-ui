@@ -118,7 +118,7 @@ export const getListEquipamientoAirbagsQueryKey = (params?: ListEquipamientoAirb
 
 export const getListEquipamientoAirbagsQueryOptions = <
   TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListEquipamientoAirbagsParams,
@@ -142,12 +142,12 @@ export const getListEquipamientoAirbagsQueryOptions = <
 };
 
 export type ListEquipamientoAirbagsQueryResult = NonNullable<Awaited<ReturnType<typeof listEquipamientoAirbags>>>;
-export type ListEquipamientoAirbagsQueryError = void | ErrorResponse;
+export type ListEquipamientoAirbagsQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from EquipamientosAirbags */
 export function injectListEquipamientoAirbags<
   TData = Awaited<ReturnType<typeof listEquipamientoAirbags>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListEquipamientoAirbagsParams | (() => ListEquipamientoAirbagsParams | undefined),
   options?:
@@ -284,7 +284,7 @@ export const getGetEquipamientoAirbagsQueryKey = (id: string, params?: GetEquipa
 
 export const getGetEquipamientoAirbagsQueryOptions = <
   TData = Awaited<ReturnType<typeof getEquipamientoAirbags>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: string,
@@ -309,12 +309,12 @@ export const getGetEquipamientoAirbagsQueryOptions = <
 };
 
 export type GetEquipamientoAirbagsQueryResult = NonNullable<Awaited<ReturnType<typeof getEquipamientoAirbags>>>;
-export type GetEquipamientoAirbagsQueryError = void | ErrorResponse;
+export type GetEquipamientoAirbagsQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from EquipamientosAirbags by key */
 export function injectGetEquipamientoAirbags<
   TData = Awaited<ReturnType<typeof getEquipamientoAirbags>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: string | (() => string),
   params?: GetEquipamientoAirbagsParams | (() => GetEquipamientoAirbagsParams | undefined),

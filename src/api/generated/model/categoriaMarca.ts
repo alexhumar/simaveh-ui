@@ -4,8 +4,8 @@
 import type { Marca } from './marca';
 
 export interface CategoriaMarca {
-  /** @nullable */
-  Nombre?: string | null;
+  /** @minLength 1 */
+  Nombre?: string;
   Id?: number;
   Marcas?: Marca[];
 }

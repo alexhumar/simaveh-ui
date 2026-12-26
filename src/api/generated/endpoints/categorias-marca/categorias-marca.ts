@@ -116,7 +116,7 @@ export const getListCategoriaMarcaQueryKey = (params?: ListCategoriaMarcaParams)
 
 export const getListCategoriaMarcaQueryOptions = <
   TData = Awaited<ReturnType<typeof listCategoriaMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListCategoriaMarcaParams,
@@ -140,12 +140,12 @@ export const getListCategoriaMarcaQueryOptions = <
 };
 
 export type ListCategoriaMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof listCategoriaMarca>>>;
-export type ListCategoriaMarcaQueryError = void | ErrorResponse;
+export type ListCategoriaMarcaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from CategoriasMarca */
 export function injectListCategoriaMarca<
   TData = Awaited<ReturnType<typeof listCategoriaMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListCategoriaMarcaParams | (() => ListCategoriaMarcaParams | undefined),
   options?:
@@ -280,7 +280,7 @@ export const getGetCategoriaMarcaQueryKey = (id: number, params?: GetCategoriaMa
 
 export const getGetCategoriaMarcaQueryOptions = <
   TData = Awaited<ReturnType<typeof getCategoriaMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -305,12 +305,12 @@ export const getGetCategoriaMarcaQueryOptions = <
 };
 
 export type GetCategoriaMarcaQueryResult = NonNullable<Awaited<ReturnType<typeof getCategoriaMarca>>>;
-export type GetCategoriaMarcaQueryError = void | ErrorResponse;
+export type GetCategoriaMarcaQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from CategoriasMarca by key */
 export function injectGetCategoriaMarca<
   TData = Awaited<ReturnType<typeof getCategoriaMarca>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: GetCategoriaMarcaParams | (() => GetCategoriaMarcaParams | undefined),
@@ -600,7 +600,7 @@ export const getCategoriasMarcaListMarcasQueryKey = (id: number, params?: Catego
 
 export const getCategoriasMarcaListMarcasQueryOptions = <
   TData = Awaited<ReturnType<typeof categoriasMarcaListMarcas>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -625,12 +625,12 @@ export const getCategoriasMarcaListMarcasQueryOptions = <
 };
 
 export type CategoriasMarcaListMarcasQueryResult = NonNullable<Awaited<ReturnType<typeof categoriasMarcaListMarcas>>>;
-export type CategoriasMarcaListMarcasQueryError = void | ErrorResponse;
+export type CategoriasMarcaListMarcasQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Marcas from CategoriasMarca */
 export function injectCategoriasMarcaListMarcas<
   TData = Awaited<ReturnType<typeof categoriasMarcaListMarcas>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: CategoriasMarcaListMarcasParams | (() => CategoriasMarcaListMarcasParams | undefined),
@@ -759,7 +759,7 @@ export const categoriasMarcaCreateRef = (
 
 export const getCategoriasMarcaCreateRefMutationKey = () => ['categoriasMarcaCreateRef'] as const;
 
-export const getCategoriasMarcaCreateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getCategoriasMarcaCreateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -797,7 +797,7 @@ export const getCategoriasMarcaCreateRefMutationOptions = <TError = void, TConte
 
 export type CategoriasMarcaCreateRefMutationResult = NonNullable<Awaited<ReturnType<typeof categoriasMarcaCreateRef>>>;
 export type CategoriasMarcaCreateRefMutationBody = ReferenceCreate;
-export type CategoriasMarcaCreateRefMutationError = void;
+export type CategoriasMarcaCreateRefMutationError = ErroresValidacion | void;
 export type CategoriasMarcaCreateRefMutationVariables = {
   id: number;
   navigationProperty: 'Marcas';
@@ -805,7 +805,7 @@ export type CategoriasMarcaCreateRefMutationVariables = {
 };
 
 /** @summary Agrega una entidad existente a una coleccion de CategoriaMarca. */
-export const injectCategoriasMarcaCreateRef = <TError = void, TContext = unknown>(options?: {
+export const injectCategoriasMarcaCreateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof categoriasMarcaCreateRef>>,
     TError,

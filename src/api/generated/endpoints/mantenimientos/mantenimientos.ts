@@ -122,7 +122,7 @@ export const getListMantenimientoQueryKey = (params?: ListMantenimientoParams) =
 
 export const getListMantenimientoQueryOptions = <
   TData = Awaited<ReturnType<typeof listMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListMantenimientoParams,
@@ -146,12 +146,12 @@ export const getListMantenimientoQueryOptions = <
 };
 
 export type ListMantenimientoQueryResult = NonNullable<Awaited<ReturnType<typeof listMantenimiento>>>;
-export type ListMantenimientoQueryError = void | ErrorResponse;
+export type ListMantenimientoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Mantenimientos */
 export function injectListMantenimiento<
   TData = Awaited<ReturnType<typeof listMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   params?: ListMantenimientoParams | (() => ListMantenimientoParams | undefined),
   options?:
@@ -286,7 +286,7 @@ export const getGetMantenimientoQueryKey = (id: number, params?: GetMantenimient
 
 export const getGetMantenimientoQueryOptions = <
   TData = Awaited<ReturnType<typeof getMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -311,12 +311,12 @@ export const getGetMantenimientoQueryOptions = <
 };
 
 export type GetMantenimientoQueryResult = NonNullable<Awaited<ReturnType<typeof getMantenimiento>>>;
-export type GetMantenimientoQueryError = void | ErrorResponse;
+export type GetMantenimientoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Mantenimientos by key */
 export function injectGetMantenimiento<
   TData = Awaited<ReturnType<typeof getMantenimiento>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: GetMantenimientoParams | (() => GetMantenimientoParams | undefined),
@@ -605,7 +605,7 @@ export const getMantenimientosGetMonedaMontoRecambioQueryKey = (
 
 export const getMantenimientosGetMonedaMontoRecambioQueryOptions = <
   TData = Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -634,12 +634,12 @@ export const getMantenimientosGetMonedaMontoRecambioQueryOptions = <
 export type MantenimientosGetMonedaMontoRecambioQueryResult = NonNullable<
   Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>
 >;
-export type MantenimientosGetMonedaMontoRecambioQueryError = void | ErrorResponse;
+export type MantenimientosGetMonedaMontoRecambioQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get MonedaMontoRecambio from Mantenimientos */
 export function injectMantenimientosGetMonedaMontoRecambio<
   TData = Awaited<ReturnType<typeof mantenimientosGetMonedaMontoRecambio>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: MantenimientosGetMonedaMontoRecambioParams | (() => MantenimientosGetMonedaMontoRecambioParams | undefined),
@@ -694,7 +694,7 @@ export const getMantenimientosGetRecambioQueryKey = (id: number, params?: Manten
 
 export const getMantenimientosGetRecambioQueryOptions = <
   TData = Awaited<ReturnType<typeof mantenimientosGetRecambio>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -719,12 +719,12 @@ export const getMantenimientosGetRecambioQueryOptions = <
 };
 
 export type MantenimientosGetRecambioQueryResult = NonNullable<Awaited<ReturnType<typeof mantenimientosGetRecambio>>>;
-export type MantenimientosGetRecambioQueryError = void | ErrorResponse;
+export type MantenimientosGetRecambioQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Recambio from Mantenimientos */
 export function injectMantenimientosGetRecambio<
   TData = Awaited<ReturnType<typeof mantenimientosGetRecambio>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: MantenimientosGetRecambioParams | (() => MantenimientosGetRecambioParams | undefined),
@@ -775,7 +775,7 @@ export const getMantenimientosGetReparadorQueryKey = (id: number, params?: Mante
 
 export const getMantenimientosGetReparadorQueryOptions = <
   TData = Awaited<ReturnType<typeof mantenimientosGetReparador>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -800,12 +800,12 @@ export const getMantenimientosGetReparadorQueryOptions = <
 };
 
 export type MantenimientosGetReparadorQueryResult = NonNullable<Awaited<ReturnType<typeof mantenimientosGetReparador>>>;
-export type MantenimientosGetReparadorQueryError = void | ErrorResponse;
+export type MantenimientosGetReparadorQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get Reparador from Mantenimientos */
 export function injectMantenimientosGetReparador<
   TData = Awaited<ReturnType<typeof mantenimientosGetReparador>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: MantenimientosGetReparadorParams | (() => MantenimientosGetReparadorParams | undefined),
@@ -859,7 +859,7 @@ export const getMantenimientosGetServicioReparadorQueryKey = (
 
 export const getMantenimientosGetServicioReparadorQueryOptions = <
   TData = Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   id: number,
@@ -886,12 +886,12 @@ export const getMantenimientosGetServicioReparadorQueryOptions = <
 export type MantenimientosGetServicioReparadorQueryResult = NonNullable<
   Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>
 >;
-export type MantenimientosGetServicioReparadorQueryError = void | ErrorResponse;
+export type MantenimientosGetServicioReparadorQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get ServicioReparador from Mantenimientos */
 export function injectMantenimientosGetServicioReparador<
   TData = Awaited<ReturnType<typeof mantenimientosGetServicioReparador>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   id: number | (() => number),
   params?: MantenimientosGetServicioReparadorParams | (() => MantenimientosGetServicioReparadorParams | undefined),
@@ -944,7 +944,7 @@ export const mantenimientosUpdateRef = (
 
 export const getMantenimientosUpdateRefMutationKey = () => ['mantenimientosUpdateRef'] as const;
 
-export const getMantenimientosUpdateRefMutationOptions = <TError = void, TContext = unknown>(
+export const getMantenimientosUpdateRefMutationOptions = <TError = ErroresValidacion | void, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -982,7 +982,7 @@ export const getMantenimientosUpdateRefMutationOptions = <TError = void, TContex
 
 export type MantenimientosUpdateRefMutationResult = NonNullable<Awaited<ReturnType<typeof mantenimientosUpdateRef>>>;
 export type MantenimientosUpdateRefMutationBody = ReferenceUpdate;
-export type MantenimientosUpdateRefMutationError = void;
+export type MantenimientosUpdateRefMutationError = ErroresValidacion | void;
 export type MantenimientosUpdateRefMutationVariables = {
   id: number;
   navigationProperty: 'MonedaMontoRecambio' | 'Recambio' | 'Reparador' | 'ServicioReparador';
@@ -990,7 +990,7 @@ export type MantenimientosUpdateRefMutationVariables = {
 };
 
 /** @summary Cambia la entidad relacionada de una navegacion simple de Mantenimiento. */
-export const injectMantenimientosUpdateRef = <TError = void, TContext = unknown>(options?: {
+export const injectMantenimientosUpdateRef = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof mantenimientosUpdateRef>>,
     TError,

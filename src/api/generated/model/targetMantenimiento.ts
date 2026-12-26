@@ -3,9 +3,9 @@
  */
 
 export interface TargetMantenimiento {
-  /** @nullable */
-  Nombre?: string | null;
-  /** @nullable */
-  Descripcion?: string | null;
+  /** @minLength 1 */
+  Nombre?: string;
+  /** @minLength 1 */
+  Descripcion?: string;
   Id?: number;
 }

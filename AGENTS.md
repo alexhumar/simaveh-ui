@@ -25,7 +25,7 @@ Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres 
 | `npm run api:sync`  | Descarga el contrato desde la API (requiere la API levantada)        |
 | `npm run api:gen`   | Genera `src/api/generated/` (orval + metadata de entidades)          |
 
-**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, odata, http, estado del listado, fechas, numeros, patente); todavia no hay tests de componentes. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
+**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, busqueda del listado, odata, http, estado del listado, fechas, numeros, patente); todavia no hay tests de componentes. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
 
 ## Specs
 
@@ -52,12 +52,12 @@ Es la regla mas importante del repo:
 
 `npm run api:gen` produce:
 
-| Archivo generado                             | Contenido                                                                                                                                                                  |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/api/generated/endpoints/<set>/<set>.ts` | Funciones y `inject*` de TanStack Query para Angular por entity set (orval)                                                                                                |
-| `src/api/generated/model/`                   | Tipos de las entidades (orval)                                                                                                                                             |
-| `src/api/generated/entities.ts`              | `EntitySet`, `ENTITY_SETS` y `ENTITY_METADATA`: campos con tipo, clave, enums, navegaciones con sus sets destino y si se pueden asignar (`scripts/gen-entity-metadata.ts`) |
-| `src/api/generated/entity-api.ts`            | `ENTITY_API`: mapa set → funciones CRUD de orval (`list`, `get`, `create`, `update`, `remove`)                                                                             |
+| Archivo generado                             | Contenido                                                                                                                                                                                                                                 |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/api/generated/endpoints/<set>/<set>.ts` | Funciones y `inject*` de TanStack Query para Angular por entity set (orval)                                                                                                                                                               |
+| `src/api/generated/model/`                   | Tipos de las entidades (orval)                                                                                                                                                                                                            |
+| `src/api/generated/entities.ts`              | `EntitySet`, `ENTITY_SETS`, `MODEL_NAMESPACE`, `TAMANIO_PAGINA_API` y `ENTITY_METADATA`: campos con tipo, clave, enums, reglas de validacion, navegaciones con sus sets destino y si se pueden asignar (`scripts/gen-entity-metadata.ts`) |
+| `src/api/generated/entity-api.ts`            | `ENTITY_API`: mapa set → funciones CRUD de orval (`list`, `get`, `create`, `update`, `remove`)                                                                                                                                            |
 
 `entities.ts` y `entity-api.ts` van separados para que el menu y las rutas no carguen todo el cliente.
 
@@ -79,13 +79,13 @@ Nombres de las funciones generadas (orval `client: 'angular-query'`, `httpClient
   - `getApiErrorMessages(error)`: arma los mensajes para la UI (se muestran con `ApiErrorAlert`).
 - Claves de texto: `Monedas('ARS')`, `EquipamientosAirbags`, `UbicacionesPieza`. El transform ya genera la URL con comillas.
 - **Relaciones**: los bodies no tienen campos de clave foranea. El flujo, confirmado con el usuario, es crear la entidad (POST) y despues asignar cada relacion con los endpoints `$ref` (`src/api/references.ts`):
-  - Simples: `PUT .../{nav}/$ref`. No hay DELETE para las simples, asi que una relacion simple asignada no se puede vaciar.
+  - Simples: `PUT .../{nav}/$ref`. Por diseño no se vacian (no hay DELETE para las simples): una relacion simple asignada solo se reemplaza (`simaveh/specs/decisiones.md`, 2026-12-20).
   - Colecciones: `POST .../{nav}/$ref` para agregar y `DELETE .../{nav}({IdRelacionado})/$ref` para quitar.
   - El body es `{"@odata.id": "<url absoluta>"}`. La URL se arma con la raiz del servicio que informa la propia API (`@odata.context` de `GET /simaveh`), no con la del proxy.
   - Que navegaciones se pueden asignar sale de los enums de los endpoints `$ref`; queda en `canSet`, `canAdd` y `canRemove` de la metadata.
 - **Tipos abstractos**: `Vehiculo` → Automoviles; `Persona` → Reparadores | Usuarios; `Recambio` → Repuestos | KitsRepuestos; `TargetMantenimiento` → Aceites | Fluidos | Piezas. Las entidades expandidas traen `@odata.type` con el tipo concreto (ver `setOfEntity`).
 - `$expand` usa el nombre de la propiedad de navegacion (`Categorias`), no el del entity set (`CategoriasMarca`).
-- **Discrepancia con el contrato**: el 400 de validacion llega como `{ "@odata.context": ..., "value": string[] }`, aunque el spec declara `string[]`. `getApiErrorMessages` acepta las dos formas.
+- **Errores de la API**: desde la API 0.16.0, todo error con cuerpo (400, 409, 429, 500) es `string[]`, como declara el contrato (esquema `ErroresValidacion`), tambien en las rutas OData. `getApiErrorMessages` acepta ademas las formas de la API anterior (`{ value: string[] }` y `{ error: { message } }`), porque la UI sigue admitiendo la API 0.12.1.
 - Las entidades heredan con `allOf`: por ejemplo, `Automovil` es `Vehiculo & {...}`.
 
 ## Arquitectura y convenciones
@@ -173,8 +173,9 @@ src/
   - `FIELD_LABELS`: etiquetas que no salen bien al separar el PascalCase. Las demas se humanizan con tildes (diccionario `WORDS` en registry).
   - `satisfies Record<EntitySet, EntityConfig>` hace que falle la compilacion si aparece un entity set nuevo sin configurar.
 - Lista:
-  - Busqueda: `contains` sobre los campos de texto, o `Id eq n` si el texto es numerico.
+  - Busqueda (`src/entities/busqueda.ts`, aparte de `registry.ts` para no sumar `date-fns` al bundle inicial del menu): `contains` sobre los campos de texto propios y sobre los campos de presentacion de cada relacion simple (`displayFieldsOf`), `eq` en los numericos si el texto es un entero, y el rango del dia en los de fecha si es `dd/mm/aaaa`. Una relacion a un tipo abstracto lleva un cast por tipo concreto (`Vehiculo/<MODEL_NAMESPACE>.Automovil/Patente`): el campo puede no estar en el tipo base. `MODEL_NAMESPACE` lo emite `gen-entity-metadata.ts`. Los selectores (`EntitySelect`) usan `searchFilter` de `registry.ts`: solo texto propio e `Id`.
   - Orden por columna, paginacion y `$expand` de las relaciones simples.
+  - **Filas por pagina**: las opciones que entran en una respuesta de la API (`tamaniosPagina(TAMANIO_PAGINA_API)`, hoy 10 y 25). `TAMANIO_PAGINA_API` sale de `x-simaveh-tamanio-pagina` del contrato (el menor de todas las colecciones); con el mismo valor se limitan el selector, las colecciones del detalle y las tandas de Cuentas. **No escribir el 25 a mano**: un pedido con `$top` mayor recibe solo esa cantidad y la pagina siguiente salteria registros.
   - **El estado vive en la URL** (`injectEstadoListado`): `?q=&pagina=&tam=&orden=-Campo`. Se conserva al volver del detalle y funciona con atras/adelante.
   - `mat-paginator` cuenta las paginas desde 0 y la URL desde 1: la conversion se hace en `entity-list-page`. Sus textos (`PaginadorEs`) se proveen en `entities.routes.ts`, no en `app.config.ts`, para que el paginador no entre en el bundle inicial.
   - El input escribe la URL directo (reemplazando la entrada del historial) y la consulta aplica el texto con debounce.
@@ -185,11 +186,11 @@ src/
   - Campos y relaciones simples, con link al detalle de la relacionada.
   - Una tarjeta por coleccion (`mat-list` + `mat-paginator`), con agregar y quitar segun `canAdd` y `canRemove`.
 - Formulario:
-  - El schema zod se arma desde los campos: `nullable` → opcional; `min`/`max`; enums.
+  - Las reglas salen **todas del contrato** (la API publica las de sus validadores; no escribir reglas por entidad a mano). Estan en `entity-form-body/reglas.ts` (logica pura, con tests). El schema zod de cada campo: `nullable` → opcional; `min`/`max` (`minExclusive`/`maxExclusive` = `exclusiveMinimum`/`exclusiveMaximum` del contrato, "Tiene que ser mayor que"); `maxLength`/`minLength`; enums. Las reglas entre campos (`comparaciones` de cada campo, de `x-simaveh-comparaciones`, y `alMenosUno` de la entidad, de `x-simaveh-al-menos-uno`) se agregan con `validate()` de Signal Forms, fuera del schema zod: un refine del objeto no corre mientras otro campo tenga un error de tipo. "Al menos uno" muestra el error en el primero de sus campos.
   - Signal Forms: `form(modelo, p => validateStandardSchema(p, schema), { submission: { action } })` con `[formRoot]` en el `<form>`: al enviar marca todos los campos y ejecuta la accion solo si son validos. Se suma `required()` en los obligatorios (el atributo `[required]` no se puede poner junto a `[formField]`). Al enviar se usa `schema.parse(...)` para obtener los valores transformados (trim, `''` → `null`).
   - **`[formField]` va siempre sobre el `matInput`** (o el `mat-select`, `mat-slide-toggle`, ...), nunca sobre un componente que lo envuelva: asi el error, el asterisco y el borde rojo los maneja Material. Los errores se ven al salir del campo (default de Material), con `<mat-error>{{ mensajeError(campo) }}</mat-error>` (`src/shared/forms/mensaje-error.ts`).
   - Inputs por tipo: `matInput`, `matInput` con la directiva `appNumero` (formato es-AR; no usar `type="number"`, que leeria `1.234` como 1,234), `mat-slide-toggle`, `mat-select` de enum y `matInput type="datetime-local"`.
-  - Las relaciones obligatorias usan `required()` como cualquier campo: el padre en un alta desde el padre, la persona de una cuenta de rol Usuario y las ya asignadas en una edicion (la API no tiene DELETE para vaciarlas).
+  - Las relaciones obligatorias usan `required()` como cualquier campo: el padre en un alta desde el padre, la persona de una cuenta de rol Usuario y las ya asignadas en una edicion (por diseño no se vacian: no hay DELETE).
   - Las fechas viven en el modelo como texto local (`''` si estan vacias) y se convierten con `isoALocal` / `localAIso` (`src/lib/fechas.ts`). Se mandan en ISO con zona horaria.
   - La clave de texto solo se carga en el alta.
   - Las relaciones simples asignables son parte del modelo del formulario (`{ campos, relaciones }`) y se eligen con `EntitySelect`, que recibe el campo (`[field]`) y lo enlaza a su autocompletado (busqueda remota, `requireSelection`; en tipos abstractos se elige primero el set).
@@ -251,7 +252,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.9.0** (rediseño con Material nativo; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.12.1** (contrato de la API 0.16.0, con un solo formato de error; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.

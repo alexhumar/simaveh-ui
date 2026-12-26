@@ -13,6 +13,28 @@ export interface FieldMeta {
   enumValues?: string[];
   min?: number;
   max?: number;
+  /** El mínimo / máximo no se incluye ("mayor que", exclusiveMinimum del contrato). */
+  minExclusive?: boolean;
+  maxExclusive?: boolean;
+  minLength?: number;
+  maxLength?: number;
+  /** Reglas que comparan el campo con otro de la entidad (x-simaveh-comparaciones). */
+  comparaciones?: Comparacion[];
+}
+
+export type OperadorComparacion = 'igual' | 'distinto' | 'menor' | 'menorOIgual' | 'mayor' | 'mayorOIgual';
+
+export interface Comparacion {
+  operador: OperadorComparacion;
+  /** Campo de la misma entidad. */
+  campo: string;
+}
+
+/** Al menos uno de los campos tiene que tener valor (x-simaveh-al-menos-uno). */
+export interface ReglaAlMenosUno {
+  campos: string[];
+  /** Nombre con que la API informa el error (ej. Plazos). */
+  nombre: string;
 }
 
 export interface NavigationMeta {
@@ -34,6 +56,8 @@ export interface EntityMeta {
   type: string;
   key: { name: string; kind: 'number' | 'string' };
   fields: FieldMeta[];
+  /** Reglas entre campos de la entidad, del contrato. */
+  alMenosUno: ReglaAlMenosUno[];
   navigations: NavigationMeta[];
   /** Roles que pueden crear con POST /Set (x-simaveh-roles del contrato). */
   rolesAlta: string[];

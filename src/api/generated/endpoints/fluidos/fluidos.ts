@@ -113,7 +113,7 @@ export const getListFluidoQueryKey = (params?: ListFluidoParams) => {
 
 export const getListFluidoQueryOptions = <
   TData = Awaited<ReturnType<typeof listFluido>>,
-  TError = void | ErrorResponse,
+  TError = ErroresValidacion | void | ErrorResponse,
 >(
   http: HttpClient,
   params?: ListFluidoParams,
@@ -137,10 +137,13 @@ export const getListFluidoQueryOptions = <
 };
 
 export type ListFluidoQueryResult = NonNullable<Awaited<ReturnType<typeof listFluido>>>;
-export type ListFluidoQueryError = void | ErrorResponse;
+export type ListFluidoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entities from Fluidos */
-export function injectListFluido<TData = Awaited<ReturnType<typeof listFluido>>, TError = void | ErrorResponse>(
+export function injectListFluido<
+  TData = Awaited<ReturnType<typeof listFluido>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   params?: ListFluidoParams | (() => ListFluidoParams | undefined),
   options?:
     | {
@@ -240,7 +243,10 @@ export const getGetFluidoQueryKey = (id: number, params?: GetFluidoParams) => {
   return [`/simaveh/Fluidos(${id})`, ...(params ? [params] : [])] as const;
 };
 
-export const getGetFluidoQueryOptions = <TData = Awaited<ReturnType<typeof getFluido>>, TError = void | ErrorResponse>(
+export const getGetFluidoQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFluido>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   http: HttpClient,
   id: number,
   params?: GetFluidoParams,
@@ -264,10 +270,13 @@ export const getGetFluidoQueryOptions = <TData = Awaited<ReturnType<typeof getFl
 };
 
 export type GetFluidoQueryResult = NonNullable<Awaited<ReturnType<typeof getFluido>>>;
-export type GetFluidoQueryError = void | ErrorResponse;
+export type GetFluidoQueryError = ErroresValidacion | void | ErrorResponse;
 
 /** @summary Get entity from Fluidos by key */
-export function injectGetFluido<TData = Awaited<ReturnType<typeof getFluido>>, TError = void | ErrorResponse>(
+export function injectGetFluido<
+  TData = Awaited<ReturnType<typeof getFluido>>,
+  TError = ErroresValidacion | void | ErrorResponse,
+>(
   id: number | (() => number),
   params?: GetFluidoParams | (() => GetFluidoParams | undefined),
   options?:

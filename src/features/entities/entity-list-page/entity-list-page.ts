@@ -31,11 +31,10 @@ import {
   fieldLabel,
   formatValue,
   keyOf,
-  searchFieldsOf,
-  searchFilter,
   textoNuevo,
   type EntityDefinition,
 } from '../../../entities/registry';
+import { listSearchFilter, placeholderBusqueda } from '../../../entities/busqueda';
 import type { EntityRecord } from '../../../entities/types';
 import { debounced } from '../../../lib/debounce';
 import { injectEntityList } from '../data/entity-queries';
@@ -145,7 +144,7 @@ export class EntityListPage {
         $top: this.top(),
         $skip: (pagina - 1) * this.top(),
         $count: true,
-        $filter: searchFilter(definition, this.busquedaAplicada()),
+        $filter: listSearchFilter(definition, this.busquedaAplicada()),
         $orderby: [`${orden.field}${orden.desc ? ' desc' : ''}`],
         $expand: expand.length ? expand.map((n) => n.name) : undefined,
       };
@@ -163,8 +162,8 @@ export class EntityListPage {
   });
   protected readonly total = computed(() => this.lista.data()?.['@odata.count'] ?? 0);
   private readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.total() / this.top())));
-  protected readonly hayCamposDeTexto = computed(() => searchFieldsOf(this.definition()).length > 0);
-  protected readonly canSearch = computed(() => this.hayCamposDeTexto() || this.definition().key.kind === 'number');
+  /** Texto del cuadro de busqueda; undefined si la entidad no tiene donde buscar (no se muestra el cuadro). */
+  protected readonly placeholderBusqueda = computed(() => placeholderBusqueda(this.definition()));
   protected readonly puedeCrear = computed(() => this.auth.permisos().puedeCrear(this.definition().set));
   protected readonly rutaNueva = computed(() => `${entityPath(this.definition().set)}/nueva`);
   protected readonly textoNuevo = computed(() => textoNuevo(this.definition()));
