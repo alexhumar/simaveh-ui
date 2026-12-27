@@ -28,6 +28,7 @@ import type {
   ReferenceUpdate,
   Repuesto,
   RepuestoCollectionResponseResponse,
+  RepuestoEscritura,
   RepuestosGetMarcaParams,
   RepuestosGetTargetMantenimientoParams,
   RepuestosListKitsParams,
@@ -181,7 +182,7 @@ export function injectListRepuesto<
 }
 
 export const createRepuesto = (
-  repuesto: Repuesto,
+  repuestoEscritura: RepuestoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -190,7 +191,7 @@ export const createRepuesto = (
       url: `/simaveh/Repuestos`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: repuesto,
+      data: repuestoEscritura,
       signal,
     },
     options,
@@ -235,9 +236,9 @@ export const getCreateRepuestoMutationOptions = <TError = ErroresValidacion | vo
 };
 
 export type CreateRepuestoMutationResult = NonNullable<Awaited<ReturnType<typeof createRepuesto>>>;
-export type CreateRepuestoMutationBody = Repuesto;
+export type CreateRepuestoMutationBody = RepuestoEscritura;
 export type CreateRepuestoMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateRepuestoMutationVariables = { data: Repuesto };
+export type CreateRepuestoMutationVariables = { data: RepuestoEscritura };
 
 /** @summary Add new entity to Repuestos */
 export const injectCreateRepuesto = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -342,7 +343,7 @@ export function injectGetRepuesto<
 
 export const replaceRepuesto = (
   id: number,
-  repuesto: Repuesto,
+  repuestoEscritura: RepuestoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -351,7 +352,7 @@ export const replaceRepuesto = (
       url: `/simaveh/Repuestos(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: repuesto,
+      data: repuestoEscritura,
       signal,
     },
     options,
@@ -396,9 +397,9 @@ export const getReplaceRepuestoMutationOptions = <TError = ErroresValidacion | v
 };
 
 export type ReplaceRepuestoMutationResult = NonNullable<Awaited<ReturnType<typeof replaceRepuesto>>>;
-export type ReplaceRepuestoMutationBody = Repuesto;
+export type ReplaceRepuestoMutationBody = RepuestoEscritura;
 export type ReplaceRepuestoMutationError = ErroresValidacion | void;
-export type ReplaceRepuestoMutationVariables = { id: number; data: Repuesto };
+export type ReplaceRepuestoMutationVariables = { id: number; data: RepuestoEscritura };
 
 /** @summary Reemplaza un/a Repuesto existente (todas sus propiedades). */
 export const injectReplaceRepuesto = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -488,7 +489,7 @@ export const injectDeleteRepuesto = <TError = void | ErroresValidacion | ErrorRe
 };
 export const updateRepuesto = (
   id: number,
-  repuesto: Repuesto,
+  repuestoEscritura: RepuestoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -497,7 +498,7 @@ export const updateRepuesto = (
       url: `/simaveh/Repuestos(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: repuesto,
+      data: repuestoEscritura,
       signal,
     },
     options,
@@ -542,9 +543,9 @@ export const getUpdateRepuestoMutationOptions = <TError = ErroresValidacion | vo
 };
 
 export type UpdateRepuestoMutationResult = NonNullable<Awaited<ReturnType<typeof updateRepuesto>>>;
-export type UpdateRepuestoMutationBody = Repuesto;
+export type UpdateRepuestoMutationBody = RepuestoEscritura;
 export type UpdateRepuestoMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateRepuestoMutationVariables = { id: number; data: Repuesto };
+export type UpdateRepuestoMutationVariables = { id: number; data: RepuestoEscritura };
 
 /** @summary Update entity in Repuestos */
 export const injectUpdateRepuesto = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {

@@ -2,12 +2,6 @@
 
 Lo que está sin definir, sin probar o se sabe que no funciona como debería en la interfaz. Al resolver un punto, se quita de acá y se documenta en la spec que corresponda. Los pendientes de dominio y API están en `simaveh/specs/pendientes.md`.
 
-## Defectos o comportamientos a revisar
-
-| Tema                                       | Detalle                                                                                                                                       |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Altas con relaciones en varios pedidos** | Si falla un `$ref` después de un alta, el registro queda creado sin esa relación. La interfaz lleva a la edición y avisa, pero no es atómico. |
-
 ## Sin probar
 
 - **Guardar en las 24 entidades sin test de escritura**. La suite `simaveh-e2e` prueba las escrituras contra la API real, en una base propia y con los dos roles: altas, ediciones, bajas, `$ref` y altas desde el padre. Desde la interfaz guarda en Marcas, Monedas, Grupos de modelo, Automóviles, Servicios de reparadores, Mantenimientos, Teléfonos, Tipos de cambio y Periodicidades de mantenimiento, además de las cuentas. En las demás entidades solo abre y cancela los formularios. Usan el mismo formulario genérico, así que el riesgo está en las validaciones y relaciones propias de cada una.

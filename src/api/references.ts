@@ -2,7 +2,8 @@ import type { HttpClient } from '@angular/common/http';
 import { httpClient } from './http';
 
 /**
- * Operaciones `$ref` de OData (asignar/agregar/quitar relaciones) y lectura de navegaciones.
+ * Relaciones en OData: enlaces del cuerpo (`Nav@odata.bind`, las relaciones simples del alta y la edicion) y
+ * operaciones `$ref` (agregar y quitar elementos de colecciones).
  * Las funciones generadas por orval (`MarcasCreateRef`, ...) tienen la misma forma con un
  * nombre distinto por set; estas son la version generica para el CRUD basado en metadata.
  * `entityUrl` es el segmento OData ya formateado, ej. `Marcas(1)` o `Monedas('ARS')`.
@@ -13,7 +14,7 @@ let serviceRootPromise: Promise<string> | undefined;
 
 /**
  * URL absoluta de la raiz del servicio segun la propia API (`@odata.context` del documento de servicio).
- * Se usa para `@odata.id`, asi la referencia apunta a la API y no al origen del front/proxy.
+ * Se usa en `@odata.id` y `@odata.bind`, asi el enlace apunta a la API y no al origen del front/proxy.
  */
 export function getServiceRoot(http: HttpClient): Promise<string> {
   serviceRootPromise ??= httpClient<{ '@odata.context'?: string }>({ url: '/simaveh', method: 'GET' }, http)
@@ -33,16 +34,20 @@ async function referenceBody(targetUrl: string, http: HttpClient) {
   return { '@odata.id': `${await getServiceRoot(http)}${targetUrl}` };
 }
 
-/** PUT `/simaveh/{entity}/{nav}/$ref`: asigna una navegacion simple. */
-export async function setReference(http: HttpClient, entityUrl: string, navigation: string, targetUrl: string) {
-  return httpClient<void>(
-    {
-      url: `/simaveh/${entityUrl}/${navigation}/$ref`,
-      method: 'PUT',
-      data: await referenceBody(targetUrl, http),
-    },
-    http,
-  );
+export interface EnlaceCuerpo {
+  navigation: string;
+  /** Segmento OData de la entidad relacionada, ej. `Paises(1)`. */
+  targetUrl: string;
+}
+
+/**
+ * Relaciones simples para el cuerpo de un alta o una edicion: `{ "Pais@odata.bind": "<raiz>Paises(1)" }`.
+ * La API las guarda junto con la entidad: si un enlace no vale, no guarda nada.
+ */
+export async function enlacesCuerpo(http: HttpClient, enlaces: EnlaceCuerpo[]): Promise<Record<string, string>> {
+  if (!enlaces.length) return {};
+  const root = await getServiceRoot(http);
+  return Object.fromEntries(enlaces.map((e) => [`${e.navigation}@odata.bind`, `${root}${e.targetUrl}`]));
 }
 
 /** POST `/simaveh/{entity}/{nav}/$ref`: agrega un elemento a una coleccion. */

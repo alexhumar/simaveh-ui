@@ -45,16 +45,12 @@ Se muestran todas las propiedades simples de la entidad, con un input según su 
 
 ## Guardado
 
-1. **Alta**: `POST` con las propiedades simples. **Edición**: `PATCH` con las propiedades simples.
-2. Después, un `PUT $ref` por cada relación simple que **cambió** (en el alta, las elegidas).
-3. Si todo sale bien: notificación "_Entidad_ creada/o" o "actualizada/o", y se va al detalle.
+1. **Un solo pedido**: `POST` en el alta y `PATCH` en la edición, con las propiedades simples y, en el mismo cuerpo, cada relación simple que **cambió** (en el alta, las elegidas) como enlace: `"Marca@odata.bind": "<url de la marca>"`. La API guarda todo junto (desde la API 0.20.0).
+2. Si sale bien: notificación "_Entidad_ creada/o" o "actualizada/o", y se va al detalle.
 
 Errores:
 
-- **Si falla el alta o la edición**, se muestra "No se pudo guardar" con los mensajes de la API, y el formulario queda como estaba.
-- **Si la entidad se guardó pero falló alguna relación**:
-  - En el **alta**, se pasa a la **edición del registro creado** (para no crearlo dos veces) con una notificación: "_Entidad_ guardada/o. No se pudo asignar: Marca, …".
-  - En la **edición**, se queda en el formulario con el aviso "Relaciones sin asignar", la lista y el error de la API.
+- **Si falla**, se muestra "No se pudo guardar" con los mensajes de la API, y el formulario queda como estaba. No se guarda nada: ni los datos ni las relaciones. Así se ven también las reglas que dependen de una relación (un número que no es DNI con el tipo DNI, la misma moneda de origen y destino, un dato repetido en el padre elegido).
 
 Después de guardar, se refrescan los datos de la entidad y de las entidades relacionadas en todas las pantallas.
 
@@ -71,7 +67,7 @@ Algunas entidades el rol Usuario no las puede crear sueltas, pero sí **a travé
 En ese caso el formulario de alta:
 
 - Vuelve **obligatoria** la relación con el padre (con asterisco) y limita el selector al set del padre: por ejemplo, el Vehículo de un servicio solo ofrece Automóviles, que para el Usuario son los suyos. Si falta: "Campo obligatorio.".
-- Crea con `POST /Padre(k)/Navegacion`: el registro nace vinculado al padre. Después asigna las demás relaciones con `$ref`.
+- Crea con `POST /Padre(k)/Navegacion`: el registro nace vinculado al padre, con las demás relaciones en el mismo cuerpo.
 - El Administrador, que sí puede crear suelto, usa el alta normal. Para él la relación con el padre es opcional.
 
 ## Cancelar

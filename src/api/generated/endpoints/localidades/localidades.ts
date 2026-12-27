@@ -22,6 +22,7 @@ import type {
   ListLocalidadParams,
   Localidad,
   LocalidadCollectionResponseResponse,
+  LocalidadEscritura,
   LocalidadesGetPartidoParams,
   Partido,
   ReferenceUpdate,
@@ -172,7 +173,7 @@ export function injectListLocalidad<
 }
 
 export const createLocalidad = (
-  localidad: Localidad,
+  localidadEscritura: LocalidadEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -181,7 +182,7 @@ export const createLocalidad = (
       url: `/simaveh/Localidades`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: localidad,
+      data: localidadEscritura,
       signal,
     },
     options,
@@ -229,9 +230,9 @@ export const getCreateLocalidadMutationOptions = <
 };
 
 export type CreateLocalidadMutationResult = NonNullable<Awaited<ReturnType<typeof createLocalidad>>>;
-export type CreateLocalidadMutationBody = Localidad;
+export type CreateLocalidadMutationBody = LocalidadEscritura;
 export type CreateLocalidadMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateLocalidadMutationVariables = { data: Localidad };
+export type CreateLocalidadMutationVariables = { data: LocalidadEscritura };
 
 /** @summary Add new entity to Localidades */
 export const injectCreateLocalidad = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -336,7 +337,7 @@ export function injectGetLocalidad<
 
 export const replaceLocalidad = (
   id: number,
-  localidad: Localidad,
+  localidadEscritura: LocalidadEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -345,7 +346,7 @@ export const replaceLocalidad = (
       url: `/simaveh/Localidades(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: localidad,
+      data: localidadEscritura,
       signal,
     },
     options,
@@ -391,9 +392,9 @@ export const getReplaceLocalidadMutationOptions = <TError = ErroresValidacion | 
 };
 
 export type ReplaceLocalidadMutationResult = NonNullable<Awaited<ReturnType<typeof replaceLocalidad>>>;
-export type ReplaceLocalidadMutationBody = Localidad;
+export type ReplaceLocalidadMutationBody = LocalidadEscritura;
 export type ReplaceLocalidadMutationError = ErroresValidacion | void;
-export type ReplaceLocalidadMutationVariables = { id: number; data: Localidad };
+export type ReplaceLocalidadMutationVariables = { id: number; data: LocalidadEscritura };
 
 /** @summary Reemplaza un/a Localidad existente (todas sus propiedades). */
 export const injectReplaceLocalidad = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -486,7 +487,7 @@ export const injectDeleteLocalidad = <TError = void | ErroresValidacion | ErrorR
 };
 export const updateLocalidad = (
   id: number,
-  localidad: Localidad,
+  localidadEscritura: LocalidadEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -495,7 +496,7 @@ export const updateLocalidad = (
       url: `/simaveh/Localidades(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: localidad,
+      data: localidadEscritura,
       signal,
     },
     options,
@@ -543,9 +544,9 @@ export const getUpdateLocalidadMutationOptions = <
 };
 
 export type UpdateLocalidadMutationResult = NonNullable<Awaited<ReturnType<typeof updateLocalidad>>>;
-export type UpdateLocalidadMutationBody = Localidad;
+export type UpdateLocalidadMutationBody = LocalidadEscritura;
 export type UpdateLocalidadMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateLocalidadMutationVariables = { id: number; data: Localidad };
+export type UpdateLocalidadMutationVariables = { id: number; data: LocalidadEscritura };
 
 /** @summary Update entity in Localidades */
 export const injectUpdateLocalidad = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {

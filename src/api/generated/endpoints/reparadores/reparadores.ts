@@ -25,6 +25,7 @@ import type {
   ReferenceUpdate,
   Reparador,
   ReparadorCollectionResponseResponse,
+  ReparadorEscritura,
   ReparadoresGetTipoDocumentoParams,
   ReparadoresListEntidadesReparadorasParams,
   ReparadoresListTelefonosParams,
@@ -177,7 +178,7 @@ export function injectListReparador<
 }
 
 export const createReparador = (
-  reparador: Reparador,
+  reparadorEscritura: ReparadorEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -186,7 +187,7 @@ export const createReparador = (
       url: `/simaveh/Reparadores`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: reparador,
+      data: reparadorEscritura,
       signal,
     },
     options,
@@ -234,9 +235,9 @@ export const getCreateReparadorMutationOptions = <
 };
 
 export type CreateReparadorMutationResult = NonNullable<Awaited<ReturnType<typeof createReparador>>>;
-export type CreateReparadorMutationBody = Reparador;
+export type CreateReparadorMutationBody = ReparadorEscritura;
 export type CreateReparadorMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateReparadorMutationVariables = { data: Reparador };
+export type CreateReparadorMutationVariables = { data: ReparadorEscritura };
 
 /** @summary Add new entity to Reparadores */
 export const injectCreateReparador = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -341,7 +342,7 @@ export function injectGetReparador<
 
 export const replaceReparador = (
   id: number,
-  reparador: Reparador,
+  reparadorEscritura: ReparadorEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -350,7 +351,7 @@ export const replaceReparador = (
       url: `/simaveh/Reparadores(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: reparador,
+      data: reparadorEscritura,
       signal,
     },
     options,
@@ -396,9 +397,9 @@ export const getReplaceReparadorMutationOptions = <TError = ErroresValidacion | 
 };
 
 export type ReplaceReparadorMutationResult = NonNullable<Awaited<ReturnType<typeof replaceReparador>>>;
-export type ReplaceReparadorMutationBody = Reparador;
+export type ReplaceReparadorMutationBody = ReparadorEscritura;
 export type ReplaceReparadorMutationError = ErroresValidacion | void;
-export type ReplaceReparadorMutationVariables = { id: number; data: Reparador };
+export type ReplaceReparadorMutationVariables = { id: number; data: ReparadorEscritura };
 
 /** @summary Reemplaza un/a Reparador existente (todas sus propiedades). */
 export const injectReplaceReparador = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -491,7 +492,7 @@ export const injectDeleteReparador = <TError = void | ErroresValidacion | ErrorR
 };
 export const updateReparador = (
   id: number,
-  reparador: Reparador,
+  reparadorEscritura: ReparadorEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -500,7 +501,7 @@ export const updateReparador = (
       url: `/simaveh/Reparadores(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: reparador,
+      data: reparadorEscritura,
       signal,
     },
     options,
@@ -548,9 +549,9 @@ export const getUpdateReparadorMutationOptions = <
 };
 
 export type UpdateReparadorMutationResult = NonNullable<Awaited<ReturnType<typeof updateReparador>>>;
-export type UpdateReparadorMutationBody = Reparador;
+export type UpdateReparadorMutationBody = ReparadorEscritura;
 export type UpdateReparadorMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateReparadorMutationVariables = { id: number; data: Reparador };
+export type UpdateReparadorMutationVariables = { id: number; data: ReparadorEscritura };
 
 /** @summary Update entity in Reparadores */
 export const injectUpdateReparador = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
