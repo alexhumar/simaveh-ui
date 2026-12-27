@@ -85,7 +85,7 @@ Nombres de las funciones generadas (orval `client: 'angular-query'`, `httpClient
   - Que navegaciones se pueden asignar sale de los enums de los endpoints `$ref`; queda en `canSet`, `canAdd` y `canRemove` de la metadata.
 - **Tipos abstractos**: `Vehiculo` → Automoviles; `Persona` → Reparadores | Usuarios; `Recambio` → Repuestos | KitsRepuestos; `TargetMantenimiento` → Aceites | Fluidos | Piezas. Las entidades expandidas traen `@odata.type` con el tipo concreto (ver `setOfEntity`).
 - `$expand` usa el nombre de la propiedad de navegacion (`Categorias`), no el del entity set (`CategoriasMarca`).
-- **Errores de la API**: desde la API 0.16.0, todo error con cuerpo (400, 409, 429, 500) es `string[]`, como declara el contrato (esquema `ErroresValidacion`), tambien en las rutas OData. `getApiErrorMessages` acepta ademas las formas de la API anterior (`{ value: string[] }` y `{ error: { message } }`), porque la UI sigue admitiendo la API 0.12.1.
+- **Errores de la API**: desde la API 0.16.0, todo error con cuerpo (400, 409, 429, 500) es `string[]`, como declara el contrato (esquema `ErroresValidacion`), tambien en las rutas OData. `getApiErrorMessages` acepta ademas las formas de la API anterior (`{ value: string[] }` y `{ error: { message } }`), que quedaron de cuando la UI admitia la API 0.12.1 (desde la UI 0.13.0 la minima es la 0.18.0, asi que ya no llegan; se pueden quitar).
 - Las entidades heredan con `allOf`: por ejemplo, `Automovil` es `Vehiculo & {...}`.
 
 ## Arquitectura y convenciones
@@ -252,7 +252,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.12.2** (contrato de la API 0.17.0, que rechaza borrar algo referenciado y dice que lo bloquea; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.13.0** (contrato de la API 0.18.0, con formatos, mayusculas y el telefono como texto; requiere la API 0.18.0 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.
