@@ -15,7 +15,14 @@ import type {
   QueryFunction,
 } from '@tanstack/angular-query';
 
-import type { Cuenta, ErroresValidacion, RespuestaLogin, SolicitudCambioPassword, SolicitudLogin } from '../../model';
+import type {
+  Cuenta,
+  ErroresValidacion,
+  RespuestaLogin,
+  SolicitudCambioPassword,
+  SolicitudLogin,
+  SolicitudRefresco,
+} from '../../model';
 
 import { httpClient } from '../../../http';
 
@@ -68,7 +75,7 @@ export type LoginMutationBody = SolicitudLogin;
 export type LoginMutationError = ErroresValidacion;
 export type LoginMutationVariables = { data: SolicitudLogin };
 
-/** @summary Inicia sesion y devuelve un token JWT. */
+/** @summary Inicia sesion: devuelve el token de acceso (JWT) y el de refresco. */
 export const injectLogin = <TError = ErroresValidacion, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<Awaited<ReturnType<typeof login>>, TError, LoginMutationVariables, TContext>;
   request?: SecondParameter<typeof httpClient>;
@@ -187,7 +194,7 @@ export type CambiarPasswordMutationBody = SolicitudCambioPassword;
 export type CambiarPasswordMutationError = ErroresValidacion | void;
 export type CambiarPasswordMutationVariables = { data: SolicitudCambioPassword };
 
-/** @summary Cambia la contrasena de la cuenta actual y devuelve un token nuevo (el anterior deja de valer). */
+/** @summary Cambia la contrasena de la cuenta actual y devuelve una sesion nueva (los tokens anteriores, de acceso y de refresco, dejan de valer). */
 export const injectCambiarPassword = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof cambiarPassword>>,
@@ -206,4 +213,138 @@ export const injectCambiarPassword = <TError = ErroresValidacion | void, TContex
   const cambiarPasswordMutationOptions = getCambiarPasswordMutationOptions(http, options);
 
   return injectMutation(() => cambiarPasswordMutationOptions);
+};
+export const refrescar = (
+  solicitudRefresco: SolicitudRefresco,
+  options?: SecondParameter<typeof httpClient>,
+  signal?: AbortSignal,
+) => {
+  return httpClient<RespuestaLogin>(
+    {
+      url: `/auth/refrescar`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: solicitudRefresco,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getRefrescarMutationKey = () => ['refrescar'] as const;
+
+export const getRefrescarMutationOptions = <TError = ErroresValidacion, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof refrescar>>,
+      TError,
+      RefrescarMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<Awaited<ReturnType<typeof refrescar>>, TError, RefrescarMutationVariables, TContext> => {
+  const mutationKey = getRefrescarMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof refrescar>>, RefrescarMutationVariables> = (props) => {
+    const { data } = props ?? {};
+
+    return refrescar(data, http);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RefrescarMutationResult = NonNullable<Awaited<ReturnType<typeof refrescar>>>;
+export type RefrescarMutationBody = SolicitudRefresco;
+export type RefrescarMutationError = ErroresValidacion;
+export type RefrescarMutationVariables = { data: SolicitudRefresco };
+
+/**
+ * Cada token de refresco se canjea una sola vez. Presentar uno ya canjeado corta la sesion, salvo apenas despues del canje (dos pestañas a la vez).
+ * @summary Renueva la sesion con el token de refresco: devuelve tokens nuevos (el de refresco presentado deja de valer).
+ */
+export const injectRefrescar = <TError = ErroresValidacion, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<Awaited<ReturnType<typeof refrescar>>, TError, RefrescarMutationVariables, TContext>;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<Awaited<ReturnType<typeof refrescar>>, TError, RefrescarMutationVariables, TContext> => {
+  const http = inject(HttpClient);
+  const refrescarMutationOptions = getRefrescarMutationOptions(http, options);
+
+  return injectMutation(() => refrescarMutationOptions);
+};
+export const cerrarSesion = (
+  solicitudRefresco: SolicitudRefresco,
+  options?: SecondParameter<typeof httpClient>,
+  signal?: AbortSignal,
+) => {
+  return httpClient<void>(
+    {
+      url: `/auth/cerrar-sesion`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: solicitudRefresco,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getCerrarSesionMutationKey = () => ['cerrarSesion'] as const;
+
+export const getCerrarSesionMutationOptions = <TError = unknown, TContext = unknown>(
+  http: HttpClient,
+  options?: {
+    mutation?: CreateMutationOptions<
+      Awaited<ReturnType<typeof cerrarSesion>>,
+      TError,
+      CerrarSesionMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+): CreateMutationOptions<Awaited<ReturnType<typeof cerrarSesion>>, TError, CerrarSesionMutationVariables, TContext> => {
+  const mutationKey = getCerrarSesionMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof cerrarSesion>>, CerrarSesionMutationVariables> = (
+    props,
+  ) => {
+    const { data } = props ?? {};
+
+    return cerrarSesion(data, http);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CerrarSesionMutationResult = NonNullable<Awaited<ReturnType<typeof cerrarSesion>>>;
+export type CerrarSesionMutationBody = SolicitudRefresco;
+export type CerrarSesionMutationError = unknown;
+export type CerrarSesionMutationVariables = { data: SolicitudRefresco };
+
+/** @summary Cierra la sesion: el token de refresco deja de valer. */
+export const injectCerrarSesion = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: CreateMutationOptions<
+    Awaited<ReturnType<typeof cerrarSesion>>,
+    TError,
+    CerrarSesionMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): CreateMutationResult<Awaited<ReturnType<typeof cerrarSesion>>, TError, CerrarSesionMutationVariables, TContext> => {
+  const http = inject(HttpClient);
+  const cerrarSesionMutationOptions = getCerrarSesionMutationOptions(http, options);
+
+  return injectMutation(() => cerrarSesionMutationOptions);
 };

@@ -239,6 +239,7 @@ export * from './solicitudLogin';
 export * from './solicitudModificacionCuenta';
 export * from './solicitudModificacionCuentaRol';
 export * from './solicitudNuevoUsuario';
+export * from './solicitudRefresco';
 export * from './solicitudRestablecerPassword';
 export * from './stringCollectionResponse';
 export * from './stringCollectionResponseResponse';

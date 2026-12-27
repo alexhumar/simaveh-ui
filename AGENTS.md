@@ -122,14 +122,14 @@ src/
 
 ### Sesion y permisos
 
-- La API exige un token JWT en todo, salvo `POST /auth/login`, `/version` y el contrato. El login es por **usuario** (no email). La API crea al iniciar la cuenta `admin` / `admin` si no hay ningun administrador.
-- `src/core/auth/session.ts` guarda `{ token, expiraEn }` en `localStorage`. El interceptor funcional `authInterceptor` (`src/core/auth/auth.interceptor.ts`) agrega `Authorization: Bearer` a cada pedido.
-- Ante un 401 de un pedido con token, se cierra la sesion (`invalidarSesion`) y `AuthService` manda al login con `?volver=<ruta>`. Al entrar a una ruta sin sesion, el guard `requiereSesion` hace lo mismo; `/login` tiene el guard inverso `sinSesion`. Solo pasa si el token rechazado es el vigente o si ya no queda ninguno: un pedido que salio con un token ya reemplazado no cierra la sesion nueva.
-- `AuthService` (`src/core/auth/auth.service.ts`) valida el token guardado con `GET /auth/me` al iniciar; mientras tanto, `cargando()` es verdadero y la raiz muestra un spinner. Expone `login`, `logout` y `actualizarSesion`, y vacia la cache de TanStack Query al cambiar de cuenta. `cuenta()` es un signal con `roles`, `usuarioId` y `debeCambiarPassword`.
-- **Varias pestañas**: `AuthService` escucha el evento `storage` (`escucharOtrasPestanas`). Si otra pestaña cierra sesion, se cierra en todas; si inicia sesion o la renueva, las demas leen la cuenta con el token nuevo.
+- La API exige un token JWT en todo, salvo `POST /auth/login`, `POST /auth/refrescar`, `POST /auth/cerrar-sesion`, `/version` y el contrato. El login es por **usuario** (no email). La API crea al iniciar la cuenta `admin` / `admin` si no hay ningun administrador.
+- `src/core/auth/session.ts` guarda en `localStorage` `{ token, expiraEn, tokenRefresco, tokenRefrescoExpiraEn, cuentaId }` (`sesionDe(respuesta)`). `leerSesion` descarta una sesion incompleta (la de versiones anteriores) o con el refresco vencido. El interceptor funcional `authInterceptor` (`src/core/auth/auth.interceptor.ts`) agrega `Authorization: Bearer` a cada pedido.
+- **Renovacion** (API 0.21.0): el token de acceso dura 30 minutos y el de refresco, 7 dias desde el ultimo uso. `RenovadorSesion` (`src/core/auth/renovador-sesion.ts`, sobre la logica pura de `renovador.ts`, con tests) renueva con `POST /auth/refrescar` antes del pedido si el token vencio (`tokenParaPedido`) o ante un 401, y el interceptor repite el pedido una vez. Hay una sola renovacion en curso, tambien entre pestanas (`navigator.locks`, `candadoEntrePestanas`): si al entrar al candado el token guardado ya cambio, se usa ese. Usa un `HttpClient` sobre `HttpBackend`, sin interceptores. Si la API rechaza el refresco (401 o 400), se cierra la sesion (`invalidarSesion`) y `AuthService` manda al login con `?volver=<ruta>`; un error de red no la cierra. Al entrar a una ruta sin sesion, el guard `requiereSesion` hace lo mismo; `/login` tiene el guard inverso `sinSesion`.
+- `AuthService` (`src/core/auth/auth.service.ts`) valida el token guardado con `GET /auth/me` al iniciar; mientras tanto, `cargando()` es verdadero y la raiz muestra un spinner. Expone `login`, `logout` (revoca el token de refresco con `POST /auth/cerrar-sesion` y cierra la sesion aunque falle) y `actualizarSesion`, y vacia la cache de TanStack Query al cambiar de cuenta. `cuenta()` es un signal con `roles`, `usuarioId` y `debeCambiarPassword`.
+- **Varias pestañas**: `AuthService` escucha el evento `storage` (`escucharOtrasPestanas`). Si otra pestaña cierra sesion, se cierra en todas; si inicia sesion con otra cuenta, las demas leen la cuenta con el token nuevo. Una renovacion de la misma cuenta (`cuentaId` igual) no recarga nada.
 - El rol de administrador se compara con `CuentaRolesItem.Administrador`, el enum generado del contrato, no con un string escrito a mano.
-- El token lleva el security stamp de la cuenta (API 0.9.1 o posterior). Si un administrador bloquea, borra o cambia el rol de la cuenta, o le restablece la contrasena, el proximo pedido responde 401 y la sesion se cierra sola, sin esperar al vencimiento.
-- Cambiar la contrasena propia (`POST /auth/cambiar-password`) invalida el token actual: la API responde con una `RespuestaLogin` nueva y `CambiarPasswordDialog` la guarda con `actualizarSesion`, sin cerrar la sesion.
+- El token lleva el security stamp de la cuenta (API 0.9.1 o posterior). Si un administrador bloquea, borra o cambia el rol de la cuenta, o le restablece la contrasena, el proximo pedido responde 401, el refresco tambien falla y la sesion se cierra sola, sin esperar al vencimiento.
+- Cambiar la contrasena propia (`POST /auth/cambiar-password`) invalida los tokens actuales (de acceso y de refresco): la API responde con una `RespuestaLogin` nueva y `CambiarPasswordDialog` la guarda con `actualizarSesion`, sin cerrar la sesion.
 - **Permisos por operacion, derivados del contrato** (`x-simaveh-roles`):
   - La metadata de cada entidad trae `rolesAlta` (POST /Set), `rolesModificacion` (PATCH, vale tambien para `$ref`), `rolesBaja` (DELETE) y `altasDesdePadre`.
   - `altasDesdePadre` sale de los POST a `/Padre({Id})/Navegacion` del contrato. Ej.: Servicio desde `Automoviles(k)/ServiciosReparadores`, vinculado por `Vehiculo`.
@@ -252,7 +252,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.14.0** (contrato de la API 0.20.0, guardado en un solo pedido; requiere la API 0.20.0 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.15.0** (contrato de la API 0.21.0, sesion con refresh token; requiere la API 0.21.0 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.
