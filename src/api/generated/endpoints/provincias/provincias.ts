@@ -424,7 +424,10 @@ export const deleteProvincia = (id: number, options?: SecondParameter<typeof htt
 
 export const getDeleteProvinciaMutationKey = () => ['deleteProvincia'] as const;
 
-export const getDeleteProvinciaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteProvinciaMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -461,11 +464,11 @@ export const getDeleteProvinciaMutationOptions = <TError = void | ErrorResponse,
 
 export type DeleteProvinciaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteProvincia>>>;
 
-export type DeleteProvinciaMutationError = void | ErrorResponse;
+export type DeleteProvinciaMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteProvinciaMutationVariables = { id: number };
 
 /** @summary Delete entity from Provincias */
-export const injectDeleteProvincia = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteProvincia = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteProvincia>>,
     TError,

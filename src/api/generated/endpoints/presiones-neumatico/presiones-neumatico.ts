@@ -437,7 +437,10 @@ export const deletePresionNeumatico = (
 
 export const getDeletePresionNeumaticoMutationKey = () => ['deletePresionNeumatico'] as const;
 
-export const getDeletePresionNeumaticoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeletePresionNeumaticoMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -475,11 +478,14 @@ export const getDeletePresionNeumaticoMutationOptions = <TError = void | ErrorRe
 
 export type DeletePresionNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof deletePresionNeumatico>>>;
 
-export type DeletePresionNeumaticoMutationError = void | ErrorResponse;
+export type DeletePresionNeumaticoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeletePresionNeumaticoMutationVariables = { id: number };
 
 /** @summary Delete entity from PresionesNeumatico */
-export const injectDeletePresionNeumatico = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeletePresionNeumatico = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deletePresionNeumatico>>,
     TError,

@@ -442,7 +442,10 @@ export const deleteModeloVehiculo = (
 
 export const getDeleteModeloVehiculoMutationKey = () => ['deleteModeloVehiculo'] as const;
 
-export const getDeleteModeloVehiculoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteModeloVehiculoMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -480,11 +483,14 @@ export const getDeleteModeloVehiculoMutationOptions = <TError = void | ErrorResp
 
 export type DeleteModeloVehiculoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteModeloVehiculo>>>;
 
-export type DeleteModeloVehiculoMutationError = void | ErrorResponse;
+export type DeleteModeloVehiculoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteModeloVehiculoMutationVariables = { id: number };
 
 /** @summary Delete entity from ModelosVehiculo */
-export const injectDeleteModeloVehiculo = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteModeloVehiculo = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteModeloVehiculo>>,
     TError,

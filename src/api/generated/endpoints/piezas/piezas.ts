@@ -379,7 +379,7 @@ export const deletePieza = (id: number, options?: SecondParameter<typeof httpCli
 
 export const getDeletePiezaMutationKey = () => ['deletePieza'] as const;
 
-export const getDeletePiezaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeletePiezaMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -411,11 +411,11 @@ export const getDeletePiezaMutationOptions = <TError = void | ErrorResponse, TCo
 
 export type DeletePiezaMutationResult = NonNullable<Awaited<ReturnType<typeof deletePieza>>>;
 
-export type DeletePiezaMutationError = void | ErrorResponse;
+export type DeletePiezaMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeletePiezaMutationVariables = { id: number };
 
 /** @summary Delete entity from Piezas */
-export const injectDeletePieza = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeletePieza = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deletePieza>>,
     TError,

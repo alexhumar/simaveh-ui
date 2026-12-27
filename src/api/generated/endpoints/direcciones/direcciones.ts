@@ -420,7 +420,10 @@ export const deleteDireccion = (id: number, options?: SecondParameter<typeof htt
 
 export const getDeleteDireccionMutationKey = () => ['deleteDireccion'] as const;
 
-export const getDeleteDireccionMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteDireccionMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -457,11 +460,11 @@ export const getDeleteDireccionMutationOptions = <TError = void | ErrorResponse,
 
 export type DeleteDireccionMutationResult = NonNullable<Awaited<ReturnType<typeof deleteDireccion>>>;
 
-export type DeleteDireccionMutationError = void | ErrorResponse;
+export type DeleteDireccionMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteDireccionMutationVariables = { id: number };
 
 /** @summary Delete entity from Direcciones */
-export const injectDeleteDireccion = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteDireccion = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteDireccion>>,
     TError,

@@ -426,7 +426,7 @@ export const deleteRepuesto = (id: number, options?: SecondParameter<typeof http
 
 export const getDeleteRepuestoMutationKey = () => ['deleteRepuesto'] as const;
 
-export const getDeleteRepuestoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteRepuestoMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -463,11 +463,11 @@ export const getDeleteRepuestoMutationOptions = <TError = void | ErrorResponse, 
 
 export type DeleteRepuestoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRepuesto>>>;
 
-export type DeleteRepuestoMutationError = void | ErrorResponse;
+export type DeleteRepuestoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteRepuestoMutationVariables = { id: number };
 
 /** @summary Delete entity from Repuestos */
-export const injectDeleteRepuesto = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteRepuesto = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteRepuesto>>,
     TError,

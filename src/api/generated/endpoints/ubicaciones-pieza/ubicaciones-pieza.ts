@@ -431,7 +431,10 @@ export const deleteUbicacionPieza = (
 
 export const getDeleteUbicacionPiezaMutationKey = () => ['deleteUbicacionPieza'] as const;
 
-export const getDeleteUbicacionPiezaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteUbicacionPiezaMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -469,11 +472,14 @@ export const getDeleteUbicacionPiezaMutationOptions = <TError = void | ErrorResp
 
 export type DeleteUbicacionPiezaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteUbicacionPieza>>>;
 
-export type DeleteUbicacionPiezaMutationError = void | ErrorResponse;
+export type DeleteUbicacionPiezaMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteUbicacionPiezaMutationVariables = { id: string };
 
 /** @summary Delete entity from UbicacionesPieza */
-export const injectDeleteUbicacionPieza = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteUbicacionPieza = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteUbicacionPieza>>,
     TError,

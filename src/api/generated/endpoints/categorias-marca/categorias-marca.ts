@@ -429,7 +429,10 @@ export const deleteCategoriaMarca = (
 
 export const getDeleteCategoriaMarcaMutationKey = () => ['deleteCategoriaMarca'] as const;
 
-export const getDeleteCategoriaMarcaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteCategoriaMarcaMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -467,11 +470,14 @@ export const getDeleteCategoriaMarcaMutationOptions = <TError = void | ErrorResp
 
 export type DeleteCategoriaMarcaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCategoriaMarca>>>;
 
-export type DeleteCategoriaMarcaMutationError = void | ErrorResponse;
+export type DeleteCategoriaMarcaMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteCategoriaMarcaMutationVariables = { id: number };
 
 /** @summary Delete entity from CategoriasMarca */
-export const injectDeleteCategoriaMarca = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteCategoriaMarca = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteCategoriaMarca>>,
     TError,

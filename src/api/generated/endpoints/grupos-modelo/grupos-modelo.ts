@@ -425,7 +425,10 @@ export const deleteGrupoModelo = (id: number, options?: SecondParameter<typeof h
 
 export const getDeleteGrupoModeloMutationKey = () => ['deleteGrupoModelo'] as const;
 
-export const getDeleteGrupoModeloMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteGrupoModeloMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -463,11 +466,14 @@ export const getDeleteGrupoModeloMutationOptions = <TError = void | ErrorRespons
 
 export type DeleteGrupoModeloMutationResult = NonNullable<Awaited<ReturnType<typeof deleteGrupoModelo>>>;
 
-export type DeleteGrupoModeloMutationError = void | ErrorResponse;
+export type DeleteGrupoModeloMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteGrupoModeloMutationVariables = { id: number };
 
 /** @summary Delete entity from GruposModelo */
-export const injectDeleteGrupoModelo = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteGrupoModelo = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteGrupoModelo>>,
     TError,

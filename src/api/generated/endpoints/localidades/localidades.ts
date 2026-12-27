@@ -421,7 +421,10 @@ export const deleteLocalidad = (id: number, options?: SecondParameter<typeof htt
 
 export const getDeleteLocalidadMutationKey = () => ['deleteLocalidad'] as const;
 
-export const getDeleteLocalidadMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteLocalidadMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -458,11 +461,11 @@ export const getDeleteLocalidadMutationOptions = <TError = void | ErrorResponse,
 
 export type DeleteLocalidadMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLocalidad>>>;
 
-export type DeleteLocalidadMutationError = void | ErrorResponse;
+export type DeleteLocalidadMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteLocalidadMutationVariables = { id: number };
 
 /** @summary Delete entity from Localidades */
-export const injectDeleteLocalidad = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteLocalidad = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteLocalidad>>,
     TError,

@@ -392,7 +392,7 @@ export const deleteAceite = (id: number, options?: SecondParameter<typeof httpCl
 
 export const getDeleteAceiteMutationKey = () => ['deleteAceite'] as const;
 
-export const getDeleteAceiteMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteAceiteMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -424,11 +424,11 @@ export const getDeleteAceiteMutationOptions = <TError = void | ErrorResponse, TC
 
 export type DeleteAceiteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAceite>>>;
 
-export type DeleteAceiteMutationError = void | ErrorResponse;
+export type DeleteAceiteMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteAceiteMutationVariables = { id: number };
 
 /** @summary Delete entity from Aceites */
-export const injectDeleteAceite = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteAceite = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteAceite>>,
     TError,

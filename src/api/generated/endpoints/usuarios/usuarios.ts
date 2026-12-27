@@ -414,7 +414,7 @@ export const deleteUsuario = (id: number, options?: SecondParameter<typeof httpC
 
 export const getDeleteUsuarioMutationKey = () => ['deleteUsuario'] as const;
 
-export const getDeleteUsuarioMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteUsuarioMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -451,11 +451,11 @@ export const getDeleteUsuarioMutationOptions = <TError = void | ErrorResponse, T
 
 export type DeleteUsuarioMutationResult = NonNullable<Awaited<ReturnType<typeof deleteUsuario>>>;
 
-export type DeleteUsuarioMutationError = void | ErrorResponse;
+export type DeleteUsuarioMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteUsuarioMutationVariables = { id: number };
 
 /** @summary Delete entity from Usuarios */
-export const injectDeleteUsuario = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteUsuario = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteUsuario>>,
     TError,
