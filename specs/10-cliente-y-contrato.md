@@ -33,13 +33,13 @@ Antes de generar, el contrato se ajusta, sin modificar el archivo:
 
 Además del cliente, se genera la metadata con la que se arman las pantallas genéricas:
 
-| Dato                                                                                                           | Uso en la interfaz                                    |
-| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Entity sets y tipos                                                                                            | Menú, rutas, títulos                                  |
-| Campos, con tipo, si aceptan nulos, mínimo, máximo y valores de enum                                           | Columnas, formato, inputs y validación del formulario |
-| Clave (nombre y si es numérica o de texto)                                                                     | URLs y formulario                                     |
-| Navegaciones, con sus sets destino (varios para los tipos abstractos) y si se pueden asignar, agregar o quitar | Selectores, links, colecciones del detalle            |
-| Roles por operación y altas desde el padre (`x-simaveh-roles`)                                                 | Permisos ([04](04-permisos-en-la-ui.md))              |
+| Dato                                                                                                                       | Uso en la interfaz                                    |
+| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Entity sets y tipos                                                                                                        | Menú, rutas, títulos                                  |
+| Campos, con tipo, si aceptan nulos, mínimo, máximo, largos, formato (`pattern` y su mensaje), mayúsculas y valores de enum | Columnas, formato, inputs y validación del formulario |
+| Clave (nombre y si es numérica o de texto)                                                                                 | URLs y formulario                                     |
+| Navegaciones, con sus sets destino (varios para los tipos abstractos) y si se pueden asignar, agregar o quitar             | Selectores, links, colecciones del detalle            |
+| Roles por operación y altas desde el padre (`x-simaveh-roles`)                                                             | Permisos ([04](04-permisos-en-la-ui.md))              |
 
 ## Reglas
 

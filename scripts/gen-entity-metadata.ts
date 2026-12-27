@@ -97,6 +97,12 @@ function fieldOf(name: string, schema: Json) {
     field.kind = schema.format === 'date-time' ? 'datetime' : 'string';
     if (field.kind === 'string' && schema.minLength !== undefined) field.minLength = schema.minLength;
     if (field.kind === 'string' && schema.maxLength !== undefined) field.maxLength = schema.maxLength;
+    // Formato (Matches del validador) con el mensaje de la API, y si la API guarda el valor en mayusculas.
+    if (field.kind === 'string' && schema.pattern !== undefined) {
+      field.pattern = schema.pattern;
+      field.mensajePatron = schema['x-simaveh-mensaje-patron'] ?? 'Formato inválido.';
+    }
+    if (field.kind === 'string' && schema['x-simaveh-mayusculas'] === true) field.mayusculas = true;
   } else if (schema.type === 'number' || schema.type === 'integer') {
     field.kind =
       schema.format === 'decimal' || schema.format === 'double' || schema.format === 'float' ? 'decimal' : 'integer';

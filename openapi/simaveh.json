@@ -3,7 +3,7 @@
   "info": {
     "title": "SiMaVeh API",
     "description": "API REST OData de SiMaVeh para la administracion y el registro de mantenimientos vehiculares.\n\n- El contrato OData completo (CSDL) esta en `GET /simaveh/$metadata`.\n- Las colecciones admiten las opciones de consulta de OData indicadas en cada operacion ($filter, $select, $orderby, $top, $skip, $count y, donde corresponde, $expand).\n- Las colecciones paginan desde el servidor: cada operacion indica en `x-simaveh-tamanio-pagina` el maximo de elementos por respuesta. Un `$top` mayor devuelve esa cantidad y un `@odata.nextLink` con el resto.\n- Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.\n- Las operaciones `$ref` reciben en el cuerpo `{\"@odata.id\": \"<url de la entidad relacionada>\"}` y responden 501 si la navegacion no admite referencias en ese recurso.\n- Los errores con cuerpo responden una lista JSON de mensajes (`[\"mensaje\", ...]`, esquema `ErroresValidacion`): 400 por validacion, cuerpo mal formado, enlace de `$ref` invalido u opcion de consulta invalida; 409 si se borra un registro relacionado con otros datos (el mensaje dice cuales); 500 si es inesperado. Los esquemas publican las reglas de los validadores: obligatoriedad (no nullable, minLength), minimos, maximos y largos, y las reglas entre campos en `x-simaveh-comparaciones` (en la propiedad) y `x-simaveh-al-menos-uno` (en la entidad).\n- Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).",
-    "version": "0.17.0"
+    "version": "0.18.0"
   },
   "servers": [
     {
@@ -27008,8 +27008,8 @@
                   "type": "object",
                   "properties": {
                     "value": {
-                      "type": "integer",
-                      "format": "int32"
+                      "type": "string",
+                      "nullable": true
                     }
                   }
                 }
@@ -33501,7 +33501,10 @@
             "properties": {
               "Patente": {
                 "minLength": 1,
-                "type": "string"
+                "pattern": "^([A-Z]{3}[0-9]{3}|[A-Z]{2}[0-9]{3}[A-Z]{2}|[A-Z]{3}[0-9]{4})$",
+                "type": "string",
+                "x-simaveh-mayusculas": true,
+                "x-simaveh-mensaje-patron": "La patente tiene que tener el formato AAA123, AA123BB o ABC1234."
               },
               "NumeroChasis": {
                 "minLength": 1,
@@ -33789,8 +33792,11 @@
             "type": "string"
           },
           "CPA": {
-            "minLength": 1,
-            "type": "string"
+            "pattern": "^([A-Z][0-9]{4}[A-Z]{3}|[0-9]{4,5})?$",
+            "type": "string",
+            "nullable": true,
+            "x-simaveh-mayusculas": true,
+            "x-simaveh-mensaje-patron": "El código postal tiene que ser un CPA (A1234ABC) o tener 4 o 5 dígitos."
           },
           "Id": {
             "type": "number",
@@ -33984,7 +33990,11 @@
             "type": "string"
           },
           "Id": {
-            "type": "string"
+            "minLength": 1,
+            "pattern": "^[A-Z]{3}$",
+            "type": "string",
+            "x-simaveh-mayusculas": true,
+            "x-simaveh-mensaje-patron": "El código de la moneda tiene que tener tres letras (código ISO 4217, por ejemplo ARS)."
           }
         }
       },
@@ -34489,11 +34499,11 @@
         "type": "object",
         "properties": {
           "Numero": {
-            "maximum": 2147483647,
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "type": "number",
-            "format": "int32"
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^\\+?[0-9]+([ -][0-9]+)*$",
+            "type": "string",
+            "x-simaveh-mensaje-patron": "El teléfono solo puede tener dígitos, un + al principio y espacios o guiones entre los números."
           },
           "Id": {
             "type": "number",
@@ -36185,7 +36195,7 @@
       },
       "SiMaVeh.Domain.Models.Telefono": {
         "value": {
-          "Numero": 0,
+          "Numero": "string",
           "Id": 0,
           "TipoTelefono": {
             "@odata.type": "SiMaVeh.Domain.Models.TipoTelefono"

@@ -2,6 +2,15 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-26 — Formatos y mayúsculas desde el contrato (UI 0.13.0)
+
+La API 0.18.0 recorta los textos, valida formatos (patente, código postal, código de moneda, teléfono y DNI), guarda algunos códigos en mayúsculas, rechaza los datos repetidos y pasa el teléfono a texto (decisiones del usuario, ver `simaveh/specs/decisiones.md`).
+
+- **El formulario valida el formato que publica el contrato** (`pattern`), con el mismo mensaje que daría la API (`x-simaveh-mensaje-patron`). No hay expresiones escritas a mano en el front.
+- **Las mayúsculas también vienen del contrato** (`x-simaveh-mayusculas`): el front valida el formato sobre el valor en mayúsculas, como la API. Sin eso, "ab123cd" se rechazaría en el front aunque la API lo acepta. Se descartó convertir a mayúsculas en el front por nombre de campo: sería una regla escrita a mano.
+- **El DNI y los repetidos los controla solo la API**: el formato del DNI depende del tipo de documento (una regla condicional, que el contrato no publica), y los repetidos dependen de los datos. Sus mensajes se ven al guardar.
+- **La API mínima pasa a ser la 0.18.0**: el teléfono se envía como texto.
+
 ## 2026-12-20 — Filas por página desde el contrato (UI 0.12.0)
 
 La API mantiene su límite de 25 elementos por respuesta y lo publica en el contrato (`x-simaveh-tamanio-pagina`, API 0.15.0; ver `simaveh/specs/decisiones.md`). Decisión del usuario.
