@@ -424,15 +424,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     ],
     "alMenosUno": [],
     "navigations": [],
-    "rolesAlta": [
-      "Administrador"
-    ],
-    "rolesModificacion": [
-      "Administrador"
-    ],
-    "rolesBaja": [
-      "Administrador"
-    ],
+    "rolesAlta": [],
+    "rolesModificacion": [],
+    "rolesBaja": [],
     "altasDesdePadre": []
   },
   "Fluidos": {
@@ -2072,15 +2066,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     ],
     "alMenosUno": [],
     "navigations": [],
-    "rolesAlta": [
-      "Administrador"
-    ],
-    "rolesModificacion": [
-      "Administrador"
-    ],
-    "rolesBaja": [
-      "Administrador"
-    ],
+    "rolesAlta": [],
+    "rolesModificacion": [],
+    "rolesBaja": [],
     "altasDesdePadre": []
   },
   "Usuarios": {
