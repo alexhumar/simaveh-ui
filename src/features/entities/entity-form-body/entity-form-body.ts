@@ -33,7 +33,6 @@ import type { EntitySet } from '../../../api/generated/entities';
 import { CAMPOS_SIN_MILES } from '../../../entities/config';
 import { Notificaciones } from '../../../core/notificaciones';
 import { AuthService } from '../../../core/auth/auth.service';
-import { Alert } from '../../../shared/ui/alert/alert';
 import { PageHeader, type Miga } from '../../../shared/ui/page-header/page-header';
 import { ApiErrorAlert } from '../../../shared/ui/api-error-alert/api-error-alert';
 import {
@@ -53,7 +52,7 @@ import { isoALocal } from '../../../lib/fechas';
 import { mensajeError } from '../../../shared/forms/mensaje-error';
 import { Numero } from '../../../shared/forms/numero';
 import { EntitySelect, type EntityRef } from '../entity-select/entity-select';
-import { ReferenceAssignmentError, injectSaveEntity } from '../data/entity-queries';
+import { injectSaveEntity } from '../data/entity-queries';
 import { REQUIRED, errorComparacion, faltaAlMenosUno, fieldSchema, mensajeAlMenosUno } from './reglas';
 
 type Valores = Record<string, unknown>;
@@ -145,7 +144,6 @@ interface RelacionFormulario {
     MatSuffix,
     RouterLink,
     TablerIconComponent,
-    Alert,
     ApiErrorAlert,
     EntitySelect,
     Numero,
@@ -194,11 +192,7 @@ export class EntityFormBody implements OnInit {
   private asignadas: Relaciones = {};
 
   protected readonly save = injectSaveEntity(() => this.definition().set);
-  protected readonly errorReferencias = computed(() => {
-    const error = this.save.error();
-    return error instanceof ReferenceAssignmentError ? error : null;
-  });
-  protected readonly saveError = computed(() => this.errorReferencias()?.failed[0]?.error ?? this.save.error());
+  protected readonly saveError = computed(() => this.save.error());
 
   protected readonly title = computed(() =>
     this.isEdit() ? `Editar ${this.definition().singular.toLowerCase()}` : textoNuevo(this.definition()),
@@ -238,12 +232,6 @@ export class EntityFormBody implements OnInit {
       control: (this.formulario.relaciones as unknown as Record<string, FieldTree<EntityRef | null>>)[n.name]!,
     })),
   );
-
-  /** Relaciones que no se pudieron asignar despues de guardar. */
-  protected readonly fallidas = computed(() => {
-    const error = this.errorReferencias();
-    return error ? this.nombresFallidos(error) : '';
-  });
 
   ngOnInit(): void {
     const entity = this.entity();
@@ -298,10 +286,6 @@ export class EntityFormBody implements OnInit {
     return field.name === this.definition().key.name || (!field.nullable && field.kind !== 'boolean');
   }
 
-  private nombresFallidos(error: ReferenceAssignmentError): string {
-    return error.failed.map((f) => fieldLabel(f.navigation)).join(', ');
-  }
-
   private detailPath(key: EntityKey): string {
     return entityPath(this.definition().set, key);
   }
@@ -330,14 +314,6 @@ export class EntityFormBody implements OnInit {
         onSuccess: (savedKey) => {
           this.notificaciones.show(`${definition.singular} ${concordar(definition, isEdit ? 'actualizad' : 'cread')}.`);
           void this.router.navigateByUrl(this.detailPath(savedKey));
-        },
-        onError: (error) => {
-          // Alta guardada pero con relaciones pendientes: seguir en la edicion del registro creado.
-          if (error instanceof ReferenceAssignmentError && !isEdit) {
-            const guardado = `${definition.singular} ${concordar(definition, 'guardad')}`;
-            this.notificaciones.show(`${guardado}. No se pudo asignar: ${this.nombresFallidos(error)}.`);
-            void this.router.navigateByUrl(`${this.detailPath(error.key)}/editar`, { replaceUrl: true });
-          }
         },
       },
     );

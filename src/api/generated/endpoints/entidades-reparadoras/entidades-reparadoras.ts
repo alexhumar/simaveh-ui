@@ -19,6 +19,7 @@ import type {
   Direccion,
   EntidadReparadora,
   EntidadReparadoraCollectionResponseResponse,
+  EntidadReparadoraEscritura,
   EntidadesReparadorasGetDireccionParams,
   EntidadesReparadorasListReparadoresParams,
   EntidadesReparadorasListServiciosReparadoresParams,
@@ -182,7 +183,7 @@ export function injectListEntidadReparadora<
 }
 
 export const createEntidadReparadora = (
-  entidadReparadora: EntidadReparadora,
+  entidadReparadoraEscritura: EntidadReparadoraEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -191,7 +192,7 @@ export const createEntidadReparadora = (
       url: `/simaveh/EntidadesReparadoras`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: entidadReparadora,
+      data: entidadReparadoraEscritura,
       signal,
     },
     options,
@@ -240,9 +241,9 @@ export const getCreateEntidadReparadoraMutationOptions = <
 };
 
 export type CreateEntidadReparadoraMutationResult = NonNullable<Awaited<ReturnType<typeof createEntidadReparadora>>>;
-export type CreateEntidadReparadoraMutationBody = EntidadReparadora;
+export type CreateEntidadReparadoraMutationBody = EntidadReparadoraEscritura;
 export type CreateEntidadReparadoraMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateEntidadReparadoraMutationVariables = { data: EntidadReparadora };
+export type CreateEntidadReparadoraMutationVariables = { data: EntidadReparadoraEscritura };
 
 /** @summary Add new entity to EntidadesReparadoras */
 export const injectCreateEntidadReparadora = <
@@ -350,7 +351,7 @@ export function injectGetEntidadReparadora<
 
 export const replaceEntidadReparadora = (
   id: number,
-  entidadReparadora: EntidadReparadora,
+  entidadReparadoraEscritura: EntidadReparadoraEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -359,7 +360,7 @@ export const replaceEntidadReparadora = (
       url: `/simaveh/EntidadesReparadoras(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: entidadReparadora,
+      data: entidadReparadoraEscritura,
       signal,
     },
     options,
@@ -405,9 +406,9 @@ export const getReplaceEntidadReparadoraMutationOptions = <TError = ErroresValid
 };
 
 export type ReplaceEntidadReparadoraMutationResult = NonNullable<Awaited<ReturnType<typeof replaceEntidadReparadora>>>;
-export type ReplaceEntidadReparadoraMutationBody = EntidadReparadora;
+export type ReplaceEntidadReparadoraMutationBody = EntidadReparadoraEscritura;
 export type ReplaceEntidadReparadoraMutationError = ErroresValidacion | void;
-export type ReplaceEntidadReparadoraMutationVariables = { id: number; data: EntidadReparadora };
+export type ReplaceEntidadReparadoraMutationVariables = { id: number; data: EntidadReparadoraEscritura };
 
 /** @summary Reemplaza un/a EntidadReparadora existente (todas sus propiedades). */
 export const injectReplaceEntidadReparadora = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -508,7 +509,7 @@ export const injectDeleteEntidadReparadora = <
 };
 export const updateEntidadReparadora = (
   id: number,
-  entidadReparadora: EntidadReparadora,
+  entidadReparadoraEscritura: EntidadReparadoraEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -517,7 +518,7 @@ export const updateEntidadReparadora = (
       url: `/simaveh/EntidadesReparadoras(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: entidadReparadora,
+      data: entidadReparadoraEscritura,
       signal,
     },
     options,
@@ -566,9 +567,9 @@ export const getUpdateEntidadReparadoraMutationOptions = <
 };
 
 export type UpdateEntidadReparadoraMutationResult = NonNullable<Awaited<ReturnType<typeof updateEntidadReparadora>>>;
-export type UpdateEntidadReparadoraMutationBody = EntidadReparadora;
+export type UpdateEntidadReparadoraMutationBody = EntidadReparadoraEscritura;
 export type UpdateEntidadReparadoraMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateEntidadReparadoraMutationVariables = { id: number; data: EntidadReparadora };
+export type UpdateEntidadReparadoraMutationVariables = { id: number; data: EntidadReparadoraEscritura };
 
 /** @summary Update entity in EntidadesReparadoras */
 export const injectUpdateEntidadReparadora = <

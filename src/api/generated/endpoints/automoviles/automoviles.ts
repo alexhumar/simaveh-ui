@@ -18,6 +18,7 @@ import type {
 import type {
   Automovil,
   AutomovilCollectionResponseResponse,
+  AutomovilEscritura,
   AutomovilesGetUsuarioParams,
   AutomovilesListServiciosReparadoresParams,
   ErrorResponse,
@@ -28,6 +29,7 @@ import type {
   ReferenceUpdate,
   ServicioReparador,
   ServicioReparadorCollectionResponseResponse,
+  ServicioReparadorEscritura,
   Usuario,
 } from '../../model';
 
@@ -176,7 +178,7 @@ export function injectListAutomovil<
 }
 
 export const createAutomovil = (
-  automovil: Automovil,
+  automovilEscritura: AutomovilEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -185,7 +187,7 @@ export const createAutomovil = (
       url: `/simaveh/Automoviles`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: automovil,
+      data: automovilEscritura,
       signal,
     },
     options,
@@ -233,9 +235,9 @@ export const getCreateAutomovilMutationOptions = <
 };
 
 export type CreateAutomovilMutationResult = NonNullable<Awaited<ReturnType<typeof createAutomovil>>>;
-export type CreateAutomovilMutationBody = Automovil;
+export type CreateAutomovilMutationBody = AutomovilEscritura;
 export type CreateAutomovilMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateAutomovilMutationVariables = { data: Automovil };
+export type CreateAutomovilMutationVariables = { data: AutomovilEscritura };
 
 /** @summary Add new entity to Automoviles */
 export const injectCreateAutomovil = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -340,7 +342,7 @@ export function injectGetAutomovil<
 
 export const replaceAutomovil = (
   id: number,
-  automovil: Automovil,
+  automovilEscritura: AutomovilEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -349,7 +351,7 @@ export const replaceAutomovil = (
       url: `/simaveh/Automoviles(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: automovil,
+      data: automovilEscritura,
       signal,
     },
     options,
@@ -395,9 +397,9 @@ export const getReplaceAutomovilMutationOptions = <TError = ErroresValidacion | 
 };
 
 export type ReplaceAutomovilMutationResult = NonNullable<Awaited<ReturnType<typeof replaceAutomovil>>>;
-export type ReplaceAutomovilMutationBody = Automovil;
+export type ReplaceAutomovilMutationBody = AutomovilEscritura;
 export type ReplaceAutomovilMutationError = ErroresValidacion | void;
-export type ReplaceAutomovilMutationVariables = { id: number; data: Automovil };
+export type ReplaceAutomovilMutationVariables = { id: number; data: AutomovilEscritura };
 
 /** @summary Reemplaza un/a Automovil existente (todas sus propiedades). */
 export const injectReplaceAutomovil = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -490,7 +492,7 @@ export const injectDeleteAutomovil = <TError = void | ErroresValidacion | ErrorR
 };
 export const updateAutomovil = (
   id: number,
-  automovil: Automovil,
+  automovilEscritura: AutomovilEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -499,7 +501,7 @@ export const updateAutomovil = (
       url: `/simaveh/Automoviles(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: automovil,
+      data: automovilEscritura,
       signal,
     },
     options,
@@ -547,9 +549,9 @@ export const getUpdateAutomovilMutationOptions = <
 };
 
 export type UpdateAutomovilMutationResult = NonNullable<Awaited<ReturnType<typeof updateAutomovil>>>;
-export type UpdateAutomovilMutationBody = Automovil;
+export type UpdateAutomovilMutationBody = AutomovilEscritura;
 export type UpdateAutomovilMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateAutomovilMutationVariables = { id: number; data: Automovil };
+export type UpdateAutomovilMutationVariables = { id: number; data: AutomovilEscritura };
 
 /** @summary Update entity in Automoviles */
 export const injectUpdateAutomovil = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -663,7 +665,7 @@ export function injectAutomovilesListServiciosReparadores<
 
 export const automovilesCreateServiciosReparadores = (
   id: number,
-  servicioReparador: ServicioReparador,
+  servicioReparadorEscritura: ServicioReparadorEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -672,7 +674,7 @@ export const automovilesCreateServiciosReparadores = (
       url: `/simaveh/Automoviles(${id})/ServiciosReparadores`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: servicioReparador,
+      data: servicioReparadorEscritura,
       signal,
     },
     options,
@@ -724,9 +726,9 @@ export const getAutomovilesCreateServiciosReparadoresMutationOptions = <
 export type AutomovilesCreateServiciosReparadoresMutationResult = NonNullable<
   Awaited<ReturnType<typeof automovilesCreateServiciosReparadores>>
 >;
-export type AutomovilesCreateServiciosReparadoresMutationBody = ServicioReparador;
+export type AutomovilesCreateServiciosReparadoresMutationBody = ServicioReparadorEscritura;
 export type AutomovilesCreateServiciosReparadoresMutationError = ErroresValidacion | void;
-export type AutomovilesCreateServiciosReparadoresMutationVariables = { id: number; data: ServicioReparador };
+export type AutomovilesCreateServiciosReparadoresMutationVariables = { id: number; data: ServicioReparadorEscritura };
 
 /** @summary Crea un elemento de ServiciosReparadores ya vinculado a este/a Automovil. */
 export const injectAutomovilesCreateServiciosReparadores = <

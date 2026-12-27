@@ -78,10 +78,10 @@ Nombres de las funciones generadas (orval `client: 'angular-query'`, `httpClient
   - `invalidateEntitySet(queryClient, 'Marcas')`: llamarlo despues de cada mutacion.
   - `getApiErrorMessages(error)`: arma los mensajes para la UI (se muestran con `ApiErrorAlert`).
 - Claves de texto: `Monedas('ARS')`, `EquipamientosAirbags`, `UbicacionesPieza`. El transform ya genera la URL con comillas.
-- **Relaciones**: los bodies no tienen campos de clave foranea. El flujo, confirmado con el usuario, es crear la entidad (POST) y despues asignar cada relacion con los endpoints `$ref` (`src/api/references.ts`):
-  - Simples: `PUT .../{nav}/$ref`. Por diseño no se vacian (no hay DELETE para las simples): una relacion simple asignada solo se reemplaza (`simaveh/specs/decisiones.md`, 2026-12-20).
-  - Colecciones: `POST .../{nav}/$ref` para agregar y `DELETE .../{nav}({IdRelacionado})/$ref` para quitar.
-  - El body es `{"@odata.id": "<url absoluta>"}`. La URL se arma con la raiz del servicio que informa la propia API (`@odata.context` de `GET /simaveh`), no con la del proxy.
+- **Relaciones**: los bodies no tienen campos de clave foranea (`src/api/references.ts`):
+  - Simples: van en el **mismo cuerpo** del POST, PATCH o alta desde el padre, como enlace: `"Marca@odata.bind": "<url absoluta>"` (`enlacesCuerpo`; desde la API 0.20.0, que guarda todo junto o nada). El cuerpo es el tipo generado `<Entidad>Escritura`. Por diseño no se vacian (no hay DELETE para las simples): una relacion simple asignada solo se reemplaza (`simaveh/specs/decisiones.md`, 2026-12-20). La API tambien ofrece `PUT .../{nav}/$ref`, que el front ya no usa.
+  - Colecciones: `POST .../{nav}/$ref` para agregar y `DELETE .../{nav}({IdRelacionado})/$ref` para quitar, desde el detalle. No van en el cuerpo.
+  - El body de `$ref` es `{"@odata.id": "<url absoluta>"}`. Las URLs (de `$ref` y de `@odata.bind`) se arman con la raiz del servicio que informa la propia API (`@odata.context` de `GET /simaveh`), no con la del proxy.
   - Que navegaciones se pueden asignar sale de los enums de los endpoints `$ref`; queda en `canSet`, `canAdd` y `canRemove` de la metadata.
 - **Tipos abstractos**: `Vehiculo` → Automoviles; `Persona` → Reparadores | Usuarios; `Recambio` → Repuestos | KitsRepuestos; `TargetMantenimiento` → Aceites | Fluidos | Piezas. Las entidades expandidas traen `@odata.type` con el tipo concreto (ver `setOfEntity`).
 - `$expand` usa el nombre de la propiedad de navegacion (`Categorias`), no el del entity set (`CategoriasMarca`).
@@ -96,7 +96,7 @@ src/
   styles.scss            tema de Material (styles/_theme-colors.scss, generado del petroleo), Barlow, utilidades
   environments/          apiBaseUrl (desarrollo y produccion, con fileReplacements)
   api/http.ts            mutator de orval sobre HttpClient (httpClient) y serializacion OData
-  api/references.ts      operaciones $ref genericas y raiz del servicio (reciben el HttpClient)
+  api/references.ts      enlaces del cuerpo, operaciones $ref genericas y raiz del servicio (reciben el HttpClient)
   api/generated/         cliente y metadata generados (no editar)
   entities/              metadata a mano y helpers (TS puro, sin Angular):
                          types.ts, config.ts (presentacion por entidad), registry.ts (textos, claves, busqueda, formato)
@@ -143,7 +143,7 @@ src/
 - **Cada Usuario ve solo lo suyo**: lo resuelve la API, con filtros globales por cuenta. Las listas, detalles y selectores ya vienen filtrados; lo ajeno responde 404. El front no filtra por dueno.
 - **Alta desde el padre en el formulario**: si la cuenta no puede crear suelto pero si desde un padre (un Usuario creando un Servicio, Mantenimiento o Telefono):
   - La relacion con el padre se vuelve **obligatoria** y solo ofrece ese set.
-  - El alta va a `POST /Padre(k)/Navegacion` (`crearDesde` en `injectSaveEntity`, `crearDesdePadre` en `src/api/references.ts`); despues se asignan las demas relaciones.
+  - El alta va a `POST /Padre(k)/Navegacion` (`crearDesde` en `injectSaveEntity`, `crearDesdePadre` en `src/api/references.ts`), con las demas relaciones en el mismo cuerpo.
 - **Relaciones con personas** para quien no es administrador:
   - El dueno de un Automovil no se elige: la API lo asigna al crearlo.
   - Las que apuntan a una persona (ej. `Telefono.Persona`) se limitan a `Usuarios`, que para el solo es el mismo.
@@ -194,7 +194,7 @@ src/
   - Las fechas viven en el modelo como texto local (`''` si estan vacias) y se convierten con `isoALocal` / `localAIso` (`src/lib/fechas.ts`). Se mandan en ISO con zona horaria.
   - La clave de texto solo se carga en el alta.
   - Las relaciones simples asignables son parte del modelo del formulario (`{ campos, relaciones }`) y se eligen con `EntitySelect`, que recibe el campo (`[field]`) y lo enlaza a su autocompletado (busqueda remota, `requireSelection`; en tipos abstractos se elige primero el set).
-  - `injectSaveEntity` hace POST o PATCH y despues los `PUT $ref` de las relaciones que cambiaron. Si falla un `$ref` despues de un alta, navega a la edicion del registro creado y avisa que relacion falto.
+  - `injectSaveEntity` hace un solo pedido (POST, PATCH o alta desde el padre) con los campos y las relaciones que cambiaron como `@odata.bind`. Si falla, no se guardo nada y el formulario muestra el error.
 - Personalizar una entidad puntual:
   - Primero probar con `config.ts`.
   - Si no alcanza, crear una pagina propia en `src/features/<entidad>/` y registrar una ruta especifica (`/marcas/...`) antes de `:slug` en `src/app/app.routes.ts` (o, si es una subpantalla generica, en `entities.routes.ts`).
@@ -252,7 +252,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.13.1** (contrato de la API 0.19.0, con catalogos de solo lectura; requiere la API 0.18.0 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.14.0** (contrato de la API 0.20.0, guardado en un solo pedido; requiere la API 0.20.0 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.

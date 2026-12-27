@@ -24,6 +24,7 @@ import type {
   ReferenceUpdate,
   TipoCambio,
   TipoCambioCollectionResponseResponse,
+  TipoCambioEscritura,
   TiposCambioGetMonedaDestinoParams,
   TiposCambioGetMonedaOrigenParams,
 } from '../../model';
@@ -173,7 +174,7 @@ export function injectListTipoCambio<
 }
 
 export const createTipoCambio = (
-  tipoCambio: TipoCambio,
+  tipoCambioEscritura: TipoCambioEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -182,7 +183,7 @@ export const createTipoCambio = (
       url: `/simaveh/TiposCambio`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: tipoCambio,
+      data: tipoCambioEscritura,
       signal,
     },
     options,
@@ -231,9 +232,9 @@ export const getCreateTipoCambioMutationOptions = <
 };
 
 export type CreateTipoCambioMutationResult = NonNullable<Awaited<ReturnType<typeof createTipoCambio>>>;
-export type CreateTipoCambioMutationBody = TipoCambio;
+export type CreateTipoCambioMutationBody = TipoCambioEscritura;
 export type CreateTipoCambioMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateTipoCambioMutationVariables = { data: TipoCambio };
+export type CreateTipoCambioMutationVariables = { data: TipoCambioEscritura };
 
 /** @summary Add new entity to TiposCambio */
 export const injectCreateTipoCambio = <
@@ -341,7 +342,7 @@ export function injectGetTipoCambio<
 
 export const replaceTipoCambio = (
   id: number,
-  tipoCambio: TipoCambio,
+  tipoCambioEscritura: TipoCambioEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -350,7 +351,7 @@ export const replaceTipoCambio = (
       url: `/simaveh/TiposCambio(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: tipoCambio,
+      data: tipoCambioEscritura,
       signal,
     },
     options,
@@ -396,9 +397,9 @@ export const getReplaceTipoCambioMutationOptions = <TError = ErroresValidacion |
 };
 
 export type ReplaceTipoCambioMutationResult = NonNullable<Awaited<ReturnType<typeof replaceTipoCambio>>>;
-export type ReplaceTipoCambioMutationBody = TipoCambio;
+export type ReplaceTipoCambioMutationBody = TipoCambioEscritura;
 export type ReplaceTipoCambioMutationError = ErroresValidacion | void;
-export type ReplaceTipoCambioMutationVariables = { id: number; data: TipoCambio };
+export type ReplaceTipoCambioMutationVariables = { id: number; data: TipoCambioEscritura };
 
 /** @summary Reemplaza un/a TipoCambio existente (todas sus propiedades). */
 export const injectReplaceTipoCambio = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -495,7 +496,7 @@ export const injectDeleteTipoCambio = <
 };
 export const updateTipoCambio = (
   id: number,
-  tipoCambio: TipoCambio,
+  tipoCambioEscritura: TipoCambioEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -504,7 +505,7 @@ export const updateTipoCambio = (
       url: `/simaveh/TiposCambio(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: tipoCambio,
+      data: tipoCambioEscritura,
       signal,
     },
     options,
@@ -553,9 +554,9 @@ export const getUpdateTipoCambioMutationOptions = <
 };
 
 export type UpdateTipoCambioMutationResult = NonNullable<Awaited<ReturnType<typeof updateTipoCambio>>>;
-export type UpdateTipoCambioMutationBody = TipoCambio;
+export type UpdateTipoCambioMutationBody = TipoCambioEscritura;
 export type UpdateTipoCambioMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateTipoCambioMutationVariables = { id: number; data: TipoCambio };
+export type UpdateTipoCambioMutationVariables = { id: number; data: TipoCambioEscritura };
 
 /** @summary Update entity in TiposCambio */
 export const injectUpdateTipoCambio = <
