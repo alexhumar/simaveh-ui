@@ -422,7 +422,10 @@ export const deleteTipoDocumento = (id: number, options?: SecondParameter<typeof
 
 export const getDeleteTipoDocumentoMutationKey = () => ['deleteTipoDocumento'] as const;
 
-export const getDeleteTipoDocumentoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteTipoDocumentoMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -460,11 +463,14 @@ export const getDeleteTipoDocumentoMutationOptions = <TError = void | ErrorRespo
 
 export type DeleteTipoDocumentoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTipoDocumento>>>;
 
-export type DeleteTipoDocumentoMutationError = void | ErrorResponse;
+export type DeleteTipoDocumentoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteTipoDocumentoMutationVariables = { id: number };
 
 /** @summary Delete entity from TiposDocumento */
-export const injectDeleteTipoDocumento = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteTipoDocumento = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteTipoDocumento>>,
     TError,

@@ -378,7 +378,7 @@ export const deletePais = (id: number, options?: SecondParameter<typeof httpClie
 
 export const getDeletePaisMutationKey = () => ['deletePais'] as const;
 
-export const getDeletePaisMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeletePaisMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -408,11 +408,11 @@ export const getDeletePaisMutationOptions = <TError = void | ErrorResponse, TCon
 
 export type DeletePaisMutationResult = NonNullable<Awaited<ReturnType<typeof deletePais>>>;
 
-export type DeletePaisMutationError = void | ErrorResponse;
+export type DeletePaisMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeletePaisMutationVariables = { id: number };
 
 /** @summary Delete entity from Paises */
-export const injectDeletePais = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeletePais = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deletePais>>,
     TError,

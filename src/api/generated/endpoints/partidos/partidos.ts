@@ -411,7 +411,7 @@ export const deletePartido = (id: number, options?: SecondParameter<typeof httpC
 
 export const getDeletePartidoMutationKey = () => ['deletePartido'] as const;
 
-export const getDeletePartidoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeletePartidoMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -448,11 +448,11 @@ export const getDeletePartidoMutationOptions = <TError = void | ErrorResponse, T
 
 export type DeletePartidoMutationResult = NonNullable<Awaited<ReturnType<typeof deletePartido>>>;
 
-export type DeletePartidoMutationError = void | ErrorResponse;
+export type DeletePartidoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeletePartidoMutationVariables = { id: number };
 
 /** @summary Delete entity from Partidos */
-export const injectDeletePartido = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeletePartido = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deletePartido>>,
     TError,

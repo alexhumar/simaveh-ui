@@ -456,7 +456,10 @@ export const deletePeriodicidadMantenimiento = (
 
 export const getDeletePeriodicidadMantenimientoMutationKey = () => ['deletePeriodicidadMantenimiento'] as const;
 
-export const getDeletePeriodicidadMantenimientoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeletePeriodicidadMantenimientoMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -496,11 +499,14 @@ export type DeletePeriodicidadMantenimientoMutationResult = NonNullable<
   Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>
 >;
 
-export type DeletePeriodicidadMantenimientoMutationError = void | ErrorResponse;
+export type DeletePeriodicidadMantenimientoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeletePeriodicidadMantenimientoMutationVariables = { id: number };
 
 /** @summary Delete entity from PeriodicidadesMantenimiento */
-export const injectDeletePeriodicidadMantenimiento = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeletePeriodicidadMantenimiento = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>,
     TError,

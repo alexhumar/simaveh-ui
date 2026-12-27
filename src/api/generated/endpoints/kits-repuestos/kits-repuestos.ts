@@ -381,7 +381,7 @@ export const deleteKit = (id: number, options?: SecondParameter<typeof httpClien
 
 export const getDeleteKitMutationKey = () => ['deleteKit'] as const;
 
-export const getDeleteKitMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteKitMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -411,11 +411,11 @@ export const getDeleteKitMutationOptions = <TError = void | ErrorResponse, TCont
 
 export type DeleteKitMutationResult = NonNullable<Awaited<ReturnType<typeof deleteKit>>>;
 
-export type DeleteKitMutationError = void | ErrorResponse;
+export type DeleteKitMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteKitMutationVariables = { id: number };
 
 /** @summary Delete entity from KitsRepuestos */
-export const injectDeleteKit = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteKit = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<Awaited<ReturnType<typeof deleteKit>>, TError, DeleteKitMutationVariables, TContext>;
   request?: SecondParameter<typeof httpClient>;
 }): CreateMutationResult<Awaited<ReturnType<typeof deleteKit>>, TError, DeleteKitMutationVariables, TContext> => {

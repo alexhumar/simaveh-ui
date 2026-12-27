@@ -431,7 +431,10 @@ export const deleteMantenimiento = (id: number, options?: SecondParameter<typeof
 
 export const getDeleteMantenimientoMutationKey = () => ['deleteMantenimiento'] as const;
 
-export const getDeleteMantenimientoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteMantenimientoMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -469,11 +472,14 @@ export const getDeleteMantenimientoMutationOptions = <TError = void | ErrorRespo
 
 export type DeleteMantenimientoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMantenimiento>>>;
 
-export type DeleteMantenimientoMutationError = void | ErrorResponse;
+export type DeleteMantenimientoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteMantenimientoMutationVariables = { id: number };
 
 /** @summary Delete entity from Mantenimientos */
-export const injectDeleteMantenimiento = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteMantenimiento = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteMantenimiento>>,
     TError,

@@ -435,7 +435,10 @@ export const deleteTipoEntidadReparadora = (
 
 export const getDeleteTipoEntidadReparadoraMutationKey = () => ['deleteTipoEntidadReparadora'] as const;
 
-export const getDeleteTipoEntidadReparadoraMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteTipoEntidadReparadoraMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -475,11 +478,14 @@ export type DeleteTipoEntidadReparadoraMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteTipoEntidadReparadora>>
 >;
 
-export type DeleteTipoEntidadReparadoraMutationError = void | ErrorResponse;
+export type DeleteTipoEntidadReparadoraMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteTipoEntidadReparadoraMutationVariables = { id: number };
 
 /** @summary Delete entity from TiposEntidadReparadora */
-export const injectDeleteTipoEntidadReparadora = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteTipoEntidadReparadora = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteTipoEntidadReparadora>>,
     TError,
