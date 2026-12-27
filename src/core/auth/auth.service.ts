@@ -8,22 +8,25 @@ import type { Cuenta } from '../../api/generated/model/cuenta';
 import { CuentaRolesItem } from '../../api/generated/model/cuentaRolesItem';
 import type { RespuestaLogin } from '../../api/generated/model/respuestaLogin';
 import { ENTITIES, altaDesdePadrePara, puedeBorrar, puedeCrear, puedeModificar } from '../../entities/registry';
-import { alInvalidarSesion, borrarSesion, escucharOtrasPestanas, guardarSesion, leerSesion } from './session';
+import { RenovadorSesion } from './renovador-sesion';
+import { alInvalidarSesion, borrarSesion, escucharOtrasPestanas, guardarSesion, leerSesion, sesionDe } from './session';
 
 const SIN_ROLES: string[] = [];
 
 /**
- * Sesion de la aplicacion: login/logout, cuenta actual, reaccion ante un token rechazado por la API y
+ * Sesion de la aplicacion: login/logout, cuenta actual, reaccion ante una sesion que la API ya no acepta y
  * sincronizacion con las otras pestañas. Al cambiar de cuenta se vacia la cache de TanStack Query (no mezclar datos).
+ * La renovacion del token de acceso la hace el interceptor (`RenovadorSesion`), sin pasar por aca.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly queryClient = inject(QueryClient);
   private readonly router = inject(Router);
+  private readonly renovador = inject(RenovadorSesion);
 
   private readonly cuentaActual = signal<Cuenta | null>(null);
-  /** Hay token guardado: se valida con /auth/me antes de mostrar la aplicacion. */
+  /** Hay sesion guardada: se valida con /auth/me (renovandola si hace falta) antes de mostrar la aplicacion. */
   private readonly validando = signal(leerSesion() !== null);
   private readonly validacion: Promise<void>;
 
@@ -62,12 +65,14 @@ export class AuthService {
           .finally(() => this.validando.set(false))
       : Promise.resolve();
 
-    // Otra pestaña cerro sesion: se cierra aca. Inicio sesion (o la renovo): se lee la cuenta con el token nuevo.
+    // Otra pestaña cerro sesion: se cierra aca. Renovo la sesion de la misma cuenta: nada que hacer (el interceptor lee
+    // el token nuevo). Inicio sesion con otra cuenta: se lee la cuenta con el token nuevo.
     const dejarDeEscuchar = escucharOtrasPestanas((sesion) => {
       if (!sesion) {
         this.cerrarSesion();
         return;
       }
+      if (sesion.cuentaId === this.cuentaActual()?.id) return;
       me(this.http)
         .then((nueva) => {
           // Puede ser otra cuenta: no reutilizar datos cacheados.
@@ -94,16 +99,19 @@ export class AuthService {
     this.actualizarSesion(respuesta);
   }
 
+  /** Cierra la sesion y revoca su token de refresco en la API. */
   logout(): void {
+    const sesion = leerSesion();
+    if (sesion) this.renovador.revocar(sesion.tokenRefresco);
     this.cerrarSesion();
   }
 
   /**
-   * Reemplaza la sesion por una nueva emitida por la API (ej. al cambiar la contrasena, que invalida el token
-   * anterior). No vacia la cache: es la misma cuenta.
+   * Reemplaza la sesion por una nueva emitida por la API (ej. al cambiar la contrasena, que invalida los tokens
+   * anteriores). No vacia la cache: es la misma cuenta.
    */
   actualizarSesion(respuesta: RespuestaLogin): void {
-    guardarSesion({ token: respuesta.token, expiraEn: respuesta.expiraEn });
+    guardarSesion(sesionDe(respuesta));
     this.cuentaActual.set(respuesta.cuenta);
   }
 

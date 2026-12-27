@@ -1,25 +1,32 @@
-import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
-import { catchError, throwError } from 'rxjs';
-import { invalidarSesion, leerSesion } from './session';
+import { HttpErrorResponse, type HttpInterceptorFn, type HttpRequest } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { catchError, from, switchMap, throwError } from 'rxjs';
+import { RenovadorSesion } from './renovador-sesion';
 
 /**
- * Token de la sesion en cada pedido, y cierre de la sesion ante un 401 con token (sesion vencida o invalida; el
- * login responde 401 sin token y lo maneja su pantalla).
+ * Token de acceso en cada pedido. Si ya vencio, se renueva antes con el token de refresco; si la API lo rechaza (401),
+ * se renueva una vez y se reintenta el pedido. Si la renovacion falla, la sesion termina (`invalidarSesion`) y el
+ * error llega a quien hizo el pedido. El login responde 401 sin token y lo maneja su pantalla.
  *
- * Se cierra la sesion si el token rechazado es el vigente, o si ya no queda ninguno (vencio). Un pedido que salio con
- * un token ya reemplazado (ej. justo antes de cambiar la contrasena, que emite uno nuevo) no cierra la sesion nueva.
+ * Un pedido que salio con un token ya reemplazado (por otra pestaña o por un cambio de contrasena) se reintenta con el
+ * vigente, sin renovar de nuevo.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const sesion = leerSesion();
-  const enviado = sesion ? `Bearer ${sesion.token}` : undefined;
-  const pedido = enviado ? req.clone({ setHeaders: { Authorization: enviado } }) : req;
-  return next(pedido).pipe(
-    catchError((error: unknown) => {
-      if (error instanceof HttpErrorResponse && error.status === 401 && enviado) {
-        const vigente = leerSesion();
-        if (!vigente || enviado === `Bearer ${vigente.token}`) invalidarSesion();
-      }
-      return throwError(() => error);
-    }),
+  const renovador = inject(RenovadorSesion);
+  return from(renovador.tokenParaPedido()).pipe(
+    switchMap((token) =>
+      next(conToken(req, token)).pipe(
+        catchError((error: unknown) => {
+          if (!token || !(error instanceof HttpErrorResponse) || error.status !== 401) return throwError(() => error);
+          return from(renovador.renovar(token)).pipe(
+            switchMap((nuevo) => (nuevo ? next(conToken(req, nuevo)) : throwError(() => error))),
+          );
+        }),
+      ),
+    ),
   );
 };
+
+function conToken<T>(req: HttpRequest<T>, token: string | null): HttpRequest<T> {
+  return token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+}

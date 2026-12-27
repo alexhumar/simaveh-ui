@@ -2,6 +2,17 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-27 — La sesión se renueva sola (UI 0.15.0)
+
+La API 0.21.0 acorta el token de acceso a 30 minutos y agrega un token de refresco rotativo de 7 días (decisión del usuario, ver `simaveh/specs/decisiones.md`).
+
+- **Se renueva sin interrumpir**: antes del pedido si el token ya venció, y ante un 401 una vez, repitiendo el pedido. Se descartó renovar con un temporizador: una pestaña suspendida no lo ejecuta, y al volver el primer pedido igual tendría que renovar.
+- **Una sola renovación a la vez, también entre pestañas** (Web Locks): el token de refresco se canjea una sola vez, y canjearlo dos veces corta la sesión. La pestaña que llega después usa la sesión que guardó la otra. Si el navegador no tiene Web Locks, queda el margen de 30 segundos de la API: la segunda pestaña recibe 401 sin cortar la sesión y toma la sesión nueva de `localStorage` en el próximo pedido.
+- **Una renovación de otra pestaña no recarga nada**: la sesión guardada lleva la cuenta, así que solo un inicio de sesión con otra cuenta vacía la caché.
+- **Un corte de red no cierra la sesión**: solo un rechazo de la API (401) la termina.
+- **Cerrar sesión revoca el token de refresco** en la API, sin esperar la respuesta.
+- **La API mínima pasa a ser la 0.21.0**. Las sesiones guardadas por la UI anterior (sin token de refresco) no valen: hay que iniciar sesión una vez.
+
 ## 2026-12-27 — Guardado en un solo pedido (UI 0.14.0)
 
 La API 0.20.0 acepta las relaciones simples en el cuerpo del alta y la edición, como enlaces (`Nav@odata.bind`), y guarda todo junto (decisión del usuario, "enlaces en el cuerpo", ver `simaveh/specs/decisiones.md`). Resuelve el pendiente "Altas con relaciones en varios pedidos".
