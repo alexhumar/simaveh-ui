@@ -167,9 +167,11 @@ for (const { set, type, entityPath } of sets) {
 
   // Roles por operacion (extension x-simaveh-roles de la matriz de acceso de la API):
   // alta = POST /Set, modificacion = PATCH /Set(k) (tambien vale para $ref), baja = DELETE /Set(k).
+  // Una lista vacia es una operacion que ningun rol puede hacer (catalogos de solo lectura, API 0.19.0); que falte la
+  // extension es un error del contrato.
   const roles = (op: Json | undefined, operacion: string): string[] => {
     const r = op?.['x-simaveh-roles'];
-    if (!r?.length) throw new Error(`${set}: el contrato no declara x-simaveh-roles en ${operacion}`);
+    if (!Array.isArray(r)) throw new Error(`${set}: el contrato no declara x-simaveh-roles en ${operacion}`);
     return r;
   };
   const rolesAlta = roles(spec.paths[`${API_ROOT}${set}`]?.post, 'el POST');

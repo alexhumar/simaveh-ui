@@ -11,6 +11,8 @@ La interfaz **no define permisos**. Los lee del contrato de la API: cada operaci
 | `rolesModificacion` | `PATCH /Set({key})`. Vale también para los `$ref`, que la API trata como modificación.                    |
 | `rolesBaja`         | `DELETE /Set({key})`                                                                                      |
 
+Una lista vacía es una operación que **ningún rol** puede hacer: desde la API 0.19.0, las escrituras de `EquipamientosAirbags` y `UbicacionesPieza` (catálogos calculados, de solo lectura). Esas entidades se ven en el menú y se asignan a los modelos y las piezas, pero no tienen "Nuevo", "Editar" ni "Eliminar", tampoco para el Administrador. Si a una operación le falta la extensión, generar el cliente falla: es un error del contrato.
+
 La matriz vigente (qué rol puede qué) está en la spec de la API: `simaveh/specs/06-roles-y-propiedad.md`. Si la API cambia la matriz, la interfaz se adapta al regenerar el cliente, sin tocar código.
 
 La interfaz **no hardcodea roles por entidad**. El único rol que se nombra en el código es el de Administrador, y sale del enum generado del contrato. Se usa para el menú completo y para la administración de cuentas.

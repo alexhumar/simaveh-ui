@@ -252,7 +252,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.13.0** (contrato de la API 0.18.0, con formatos, mayusculas y el telefono como texto; requiere la API 0.18.0 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.13.1** (contrato de la API 0.19.0, con catalogos de solo lectura; requiere la API 0.18.0 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.

@@ -3,7 +3,7 @@
   "info": {
     "title": "SiMaVeh API",
     "description": "API REST OData de SiMaVeh para la administracion y el registro de mantenimientos vehiculares.\n\n- El contrato OData completo (CSDL) esta en `GET /simaveh/$metadata`.\n- Las colecciones admiten las opciones de consulta de OData indicadas en cada operacion ($filter, $select, $orderby, $top, $skip, $count y, donde corresponde, $expand).\n- Las colecciones paginan desde el servidor: cada operacion indica en `x-simaveh-tamanio-pagina` el maximo de elementos por respuesta. Un `$top` mayor devuelve esa cantidad y un `@odata.nextLink` con el resto.\n- Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.\n- Las operaciones `$ref` reciben en el cuerpo `{\"@odata.id\": \"<url de la entidad relacionada>\"}` y responden 501 si la navegacion no admite referencias en ese recurso.\n- Los errores con cuerpo responden una lista JSON de mensajes (`[\"mensaje\", ...]`, esquema `ErroresValidacion`): 400 por validacion, cuerpo mal formado, enlace de `$ref` invalido u opcion de consulta invalida; 409 si se borra un registro relacionado con otros datos (el mensaje dice cuales); 500 si es inesperado. Los esquemas publican las reglas de los validadores: obligatoriedad (no nullable, minLength), minimos, maximos y largos, y las reglas entre campos en `x-simaveh-comparaciones` (en la propiedad) y `x-simaveh-al-menos-uno` (en la entidad).\n- Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).",
-    "version": "0.18.0"
+    "version": "0.19.0"
   },
   "servers": [
     {
@@ -5610,9 +5610,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       }
     },
     "/simaveh/EquipamientosAirbags({Id})": {
@@ -5743,9 +5741,7 @@
             "bearer": []
           }
         ],
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       },
       "delete": {
         "tags": [
@@ -5806,9 +5802,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       },
       "patch": {
         "tags": [
@@ -5872,9 +5866,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       }
     },
     "/simaveh/EquipamientosAirbags({Id})/Acompanante": {
@@ -30828,9 +30820,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       }
     },
     "/simaveh/UbicacionesPieza({Id})": {
@@ -30961,9 +30951,7 @@
             "bearer": []
           }
         ],
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       },
       "delete": {
         "tags": [
@@ -31024,9 +31012,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       },
       "patch": {
         "tags": [
@@ -31090,9 +31076,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       }
     },
     "/simaveh/UbicacionesPieza({Id})/Izquierda": {

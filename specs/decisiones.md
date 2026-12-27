@@ -2,6 +2,13 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-27 — Catálogos de solo lectura desde el contrato (UI 0.13.1)
+
+La API 0.19.0 deja `EquipamientosAirbags` y `UbicacionesPieza` en solo lectura para todos los roles (decisión del usuario, ver `simaveh/specs/decisiones.md`), y lo publica con `x-simaveh-roles: []` en sus escrituras.
+
+- **Una lista de roles vacía es válida**: el generador la tomaba como un error del contrato. Ahora solo falla si falta la extensión, y la lista vacía deja la entidad sin acciones de escritura para todos, como cualquier otro permiso que viene del contrato. Se descartó ocultar esas acciones por nombre de entidad en el front: sería un permiso escrito a mano.
+- Las demás reglas de la API 0.19.0 (monedas distintas en un tipo de cambio, periodicidad por defecto sin modelo, periodicidades que no se repiten, validación al asignar una relación) no se publican en el contrato, porque dependen de relaciones: sus mensajes se ven al guardar, en el aviso del formulario.
+
 ## 2026-12-26 — Formatos y mayúsculas desde el contrato (UI 0.13.0)
 
 La API 0.18.0 recorta los textos, valida formatos (patente, código postal, código de moneda, teléfono y DNI), guarda algunos códigos en mayúsculas, rechaza los datos repetidos y pasa el teléfono a texto (decisiones del usuario, ver `simaveh/specs/decisiones.md`).
