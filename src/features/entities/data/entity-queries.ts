@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { QueryClient, injectMutation, injectQuery, keepPreviousData } from '@tanstack/angular-query';
 import { httpClient } from '../../../api/http';
-import { addReference, crearDesdePadre, removeReference, setReference } from '../../../api/references';
+import { addReference, crearDesdePadre, enlacesCuerpo, removeReference } from '../../../api/references';
 import type { EntitySet } from '../../../api/generated/entities';
 import { ENTITY_API } from '../../../api/generated/entity-api';
 import { getListProximosMantenimientosQueryKey } from '../../../api/generated/endpoints/proximos-mantenimientos/proximos-mantenimientos';
@@ -127,21 +127,9 @@ export interface SaveEntityInput {
   crearDesde?: CrearDesdePadre;
 }
 
-/** Error al asignar relaciones despues de haber guardado la entidad. */
-export class ReferenceAssignmentError extends Error {
-  readonly key: EntityKey;
-  readonly failed: { navigation: string; error: unknown }[];
-
-  constructor(key: EntityKey, failed: { navigation: string; error: unknown }[]) {
-    super('La entidad se guardo, pero no se pudieron asignar algunas relaciones.');
-    this.key = key;
-    this.failed = failed;
-  }
-}
-
 /**
- * Alta o edicion: POST/PATCH con los campos y luego PUT `$ref` por cada relacion simple cambiada
- * (la API no acepta relaciones en el cuerpo).
+ * Alta o edicion en un solo pedido (POST, alta desde el padre o PATCH): los campos y, como enlaces
+ * (`Nav@odata.bind`), las relaciones simples que cambiaron. La API guarda todo junto o nada.
  */
 export function injectSaveEntity(setActual: Valor<EntitySet>) {
   const http = inject(HttpClient);
@@ -150,30 +138,24 @@ export function injectSaveEntity(setActual: Valor<EntitySet>) {
     mutationFn: async ({ key, data, references, crearDesde }: SaveEntityInput): Promise<EntityKey> => {
       const set = setActual();
       const definition = ENTITIES[set];
-      let savedKey = key;
-      if (key === undefined) {
-        const created = crearDesde
-          ? await crearDesdePadre(
-              http,
-              entityUrl(crearDesde.setPadre, crearDesde.clavePadre),
-              crearDesde.navegacionPadre,
-              data,
-            )
-          : await entityApi(set).create(data, http);
-        savedKey = created[definition.key.name] as EntityKey;
-      } else {
-        await entityApi(set).update(key, data, http);
+      const enlaces = await enlacesCuerpo(
+        http,
+        references.map((r) => ({ navigation: r.navigation, targetUrl: entityUrl(r.targetSet, r.targetKey) })),
+      );
+      const body = { ...data, ...enlaces };
+      if (key !== undefined) {
+        await entityApi(set).update(key, body, http);
+        return key;
       }
-      const failed: { navigation: string; error: unknown }[] = [];
-      for (const ref of references) {
-        try {
-          await setReference(http, entityUrl(set, savedKey!), ref.navigation, entityUrl(ref.targetSet, ref.targetKey));
-        } catch (error) {
-          failed.push({ navigation: ref.navigation, error });
-        }
-      }
-      if (failed.length) throw new ReferenceAssignmentError(savedKey!, failed);
-      return savedKey!;
+      const created = crearDesde
+        ? await crearDesdePadre(
+            http,
+            entityUrl(crearDesde.setPadre, crearDesde.clavePadre),
+            crearDesde.navegacionPadre,
+            body,
+          )
+        : await entityApi(set).create(body, http);
+      return created[definition.key.name] as EntityKey;
     },
     onSettled: async (_data: EntityKey | undefined, _error: Error | null, variables: SaveEntityInput) => {
       await invalidarEscritura(queryClient, [

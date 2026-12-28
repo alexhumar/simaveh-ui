@@ -24,9 +24,11 @@ import type {
   ReferenceUpdate,
   Telefono,
   TelefonoCollectionResponseResponse,
+  TelefonoEscritura,
   TipoDocumento,
   Usuario,
   UsuarioCollectionResponseResponse,
+  UsuarioEscritura,
   UsuariosGetTipoDocumentoParams,
   UsuariosListTelefonosParams,
   UsuariosListVehiculosParams,
@@ -177,13 +179,17 @@ export function injectListUsuario<
   return query;
 }
 
-export const createUsuario = (usuario: Usuario, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
+export const createUsuario = (
+  usuarioEscritura: UsuarioEscritura,
+  options?: SecondParameter<typeof httpClient>,
+  signal?: AbortSignal,
+) => {
   return httpClient<Usuario>(
     {
       url: `/simaveh/Usuarios`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: usuario,
+      data: usuarioEscritura,
       signal,
     },
     options,
@@ -228,9 +234,9 @@ export const getCreateUsuarioMutationOptions = <TError = ErroresValidacion | voi
 };
 
 export type CreateUsuarioMutationResult = NonNullable<Awaited<ReturnType<typeof createUsuario>>>;
-export type CreateUsuarioMutationBody = Usuario;
+export type CreateUsuarioMutationBody = UsuarioEscritura;
 export type CreateUsuarioMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateUsuarioMutationVariables = { data: Usuario };
+export type CreateUsuarioMutationVariables = { data: UsuarioEscritura };
 
 /** @summary Add new entity to Usuarios */
 export const injectCreateUsuario = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -330,7 +336,7 @@ export function injectGetUsuario<
 
 export const replaceUsuario = (
   id: number,
-  usuario: Usuario,
+  usuarioEscritura: UsuarioEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -339,7 +345,7 @@ export const replaceUsuario = (
       url: `/simaveh/Usuarios(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: usuario,
+      data: usuarioEscritura,
       signal,
     },
     options,
@@ -384,9 +390,9 @@ export const getReplaceUsuarioMutationOptions = <TError = ErroresValidacion | vo
 };
 
 export type ReplaceUsuarioMutationResult = NonNullable<Awaited<ReturnType<typeof replaceUsuario>>>;
-export type ReplaceUsuarioMutationBody = Usuario;
+export type ReplaceUsuarioMutationBody = UsuarioEscritura;
 export type ReplaceUsuarioMutationError = ErroresValidacion | void;
-export type ReplaceUsuarioMutationVariables = { id: number; data: Usuario };
+export type ReplaceUsuarioMutationVariables = { id: number; data: UsuarioEscritura };
 
 /** @summary Reemplaza un/a Usuario existente (todas sus propiedades). */
 export const injectReplaceUsuario = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -414,7 +420,7 @@ export const deleteUsuario = (id: number, options?: SecondParameter<typeof httpC
 
 export const getDeleteUsuarioMutationKey = () => ['deleteUsuario'] as const;
 
-export const getDeleteUsuarioMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteUsuarioMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -451,11 +457,11 @@ export const getDeleteUsuarioMutationOptions = <TError = void | ErrorResponse, T
 
 export type DeleteUsuarioMutationResult = NonNullable<Awaited<ReturnType<typeof deleteUsuario>>>;
 
-export type DeleteUsuarioMutationError = void | ErrorResponse;
+export type DeleteUsuarioMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteUsuarioMutationVariables = { id: number };
 
 /** @summary Delete entity from Usuarios */
-export const injectDeleteUsuario = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteUsuario = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteUsuario>>,
     TError,
@@ -476,7 +482,7 @@ export const injectDeleteUsuario = <TError = void | ErrorResponse, TContext = un
 };
 export const updateUsuario = (
   id: number,
-  usuario: Usuario,
+  usuarioEscritura: UsuarioEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -485,7 +491,7 @@ export const updateUsuario = (
       url: `/simaveh/Usuarios(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: usuario,
+      data: usuarioEscritura,
       signal,
     },
     options,
@@ -530,9 +536,9 @@ export const getUpdateUsuarioMutationOptions = <TError = ErroresValidacion | voi
 };
 
 export type UpdateUsuarioMutationResult = NonNullable<Awaited<ReturnType<typeof updateUsuario>>>;
-export type UpdateUsuarioMutationBody = Usuario;
+export type UpdateUsuarioMutationBody = UsuarioEscritura;
 export type UpdateUsuarioMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateUsuarioMutationVariables = { id: number; data: Usuario };
+export type UpdateUsuarioMutationVariables = { id: number; data: UsuarioEscritura };
 
 /** @summary Update entity in Usuarios */
 export const injectUpdateUsuario = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -637,7 +643,7 @@ export function injectUsuariosListTelefonos<
 
 export const usuariosCreateTelefonos = (
   id: number,
-  telefono: Telefono,
+  telefonoEscritura: TelefonoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -646,7 +652,7 @@ export const usuariosCreateTelefonos = (
       url: `/simaveh/Usuarios(${id})/Telefonos`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: telefono,
+      data: telefonoEscritura,
       signal,
     },
     options,
@@ -692,9 +698,9 @@ export const getUsuariosCreateTelefonosMutationOptions = <TError = ErroresValida
 };
 
 export type UsuariosCreateTelefonosMutationResult = NonNullable<Awaited<ReturnType<typeof usuariosCreateTelefonos>>>;
-export type UsuariosCreateTelefonosMutationBody = Telefono;
+export type UsuariosCreateTelefonosMutationBody = TelefonoEscritura;
 export type UsuariosCreateTelefonosMutationError = ErroresValidacion | void;
-export type UsuariosCreateTelefonosMutationVariables = { id: number; data: Telefono };
+export type UsuariosCreateTelefonosMutationVariables = { id: number; data: TelefonoEscritura };
 
 /** @summary Crea un elemento de Telefonos ya vinculado a este/a Usuario. */
 export const injectUsuariosCreateTelefonos = <TError = ErroresValidacion | void, TContext = unknown>(options?: {

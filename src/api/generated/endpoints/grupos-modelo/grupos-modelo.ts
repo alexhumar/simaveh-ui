@@ -21,6 +21,7 @@ import type {
   GetGrupoModeloParams,
   GrupoModelo,
   GrupoModeloCollectionResponseResponse,
+  GrupoModeloEscritura,
   GruposModeloGetMarcaParams,
   ListGrupoModeloParams,
   Marca,
@@ -172,7 +173,7 @@ export function injectListGrupoModelo<
 }
 
 export const createGrupoModelo = (
-  grupoModelo: GrupoModelo,
+  grupoModeloEscritura: GrupoModeloEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -181,7 +182,7 @@ export const createGrupoModelo = (
       url: `/simaveh/GruposModelo`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: grupoModelo,
+      data: grupoModeloEscritura,
       signal,
     },
     options,
@@ -230,9 +231,9 @@ export const getCreateGrupoModeloMutationOptions = <
 };
 
 export type CreateGrupoModeloMutationResult = NonNullable<Awaited<ReturnType<typeof createGrupoModelo>>>;
-export type CreateGrupoModeloMutationBody = GrupoModelo;
+export type CreateGrupoModeloMutationBody = GrupoModeloEscritura;
 export type CreateGrupoModeloMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateGrupoModeloMutationVariables = { data: GrupoModelo };
+export type CreateGrupoModeloMutationVariables = { data: GrupoModeloEscritura };
 
 /** @summary Add new entity to GruposModelo */
 export const injectCreateGrupoModelo = <
@@ -340,7 +341,7 @@ export function injectGetGrupoModelo<
 
 export const replaceGrupoModelo = (
   id: number,
-  grupoModelo: GrupoModelo,
+  grupoModeloEscritura: GrupoModeloEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -349,7 +350,7 @@ export const replaceGrupoModelo = (
       url: `/simaveh/GruposModelo(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: grupoModelo,
+      data: grupoModeloEscritura,
       signal,
     },
     options,
@@ -395,9 +396,9 @@ export const getReplaceGrupoModeloMutationOptions = <TError = ErroresValidacion 
 };
 
 export type ReplaceGrupoModeloMutationResult = NonNullable<Awaited<ReturnType<typeof replaceGrupoModelo>>>;
-export type ReplaceGrupoModeloMutationBody = GrupoModelo;
+export type ReplaceGrupoModeloMutationBody = GrupoModeloEscritura;
 export type ReplaceGrupoModeloMutationError = ErroresValidacion | void;
-export type ReplaceGrupoModeloMutationVariables = { id: number; data: GrupoModelo };
+export type ReplaceGrupoModeloMutationVariables = { id: number; data: GrupoModeloEscritura };
 
 /** @summary Reemplaza un/a GrupoModelo existente (todas sus propiedades). */
 export const injectReplaceGrupoModelo = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -425,7 +426,10 @@ export const deleteGrupoModelo = (id: number, options?: SecondParameter<typeof h
 
 export const getDeleteGrupoModeloMutationKey = () => ['deleteGrupoModelo'] as const;
 
-export const getDeleteGrupoModeloMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteGrupoModeloMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -463,11 +467,14 @@ export const getDeleteGrupoModeloMutationOptions = <TError = void | ErrorRespons
 
 export type DeleteGrupoModeloMutationResult = NonNullable<Awaited<ReturnType<typeof deleteGrupoModelo>>>;
 
-export type DeleteGrupoModeloMutationError = void | ErrorResponse;
+export type DeleteGrupoModeloMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteGrupoModeloMutationVariables = { id: number };
 
 /** @summary Delete entity from GruposModelo */
-export const injectDeleteGrupoModelo = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteGrupoModelo = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteGrupoModelo>>,
     TError,
@@ -488,7 +495,7 @@ export const injectDeleteGrupoModelo = <TError = void | ErrorResponse, TContext 
 };
 export const updateGrupoModelo = (
   id: number,
-  grupoModelo: GrupoModelo,
+  grupoModeloEscritura: GrupoModeloEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -497,7 +504,7 @@ export const updateGrupoModelo = (
       url: `/simaveh/GruposModelo(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: grupoModelo,
+      data: grupoModeloEscritura,
       signal,
     },
     options,
@@ -546,9 +553,9 @@ export const getUpdateGrupoModeloMutationOptions = <
 };
 
 export type UpdateGrupoModeloMutationResult = NonNullable<Awaited<ReturnType<typeof updateGrupoModelo>>>;
-export type UpdateGrupoModeloMutationBody = GrupoModelo;
+export type UpdateGrupoModeloMutationBody = GrupoModeloEscritura;
 export type UpdateGrupoModeloMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateGrupoModeloMutationVariables = { id: number; data: GrupoModelo };
+export type UpdateGrupoModeloMutationVariables = { id: number; data: GrupoModeloEscritura };
 
 /** @summary Update entity in GruposModelo */
 export const injectUpdateGrupoModelo = <

@@ -2,6 +2,41 @@
 
 Decisiones de diseño de la interfaz, con su motivo. Las más nuevas van arriba. Cada decisión nueva se agrega acá **con su fecha**, en el mismo cambio que la implementa. Las decisiones de dominio, permisos y API están en `simaveh/specs/decisiones.md`.
 
+## 2026-12-27 — La sesión se renueva sola (UI 0.15.0)
+
+La API 0.21.0 acorta el token de acceso a 30 minutos y agrega un token de refresco rotativo de 7 días (decisión del usuario, ver `simaveh/specs/decisiones.md`).
+
+- **Se renueva sin interrumpir**: antes del pedido si el token ya venció, y ante un 401 una vez, repitiendo el pedido. Se descartó renovar con un temporizador: una pestaña suspendida no lo ejecuta, y al volver el primer pedido igual tendría que renovar.
+- **Una sola renovación a la vez, también entre pestañas** (Web Locks): el token de refresco se canjea una sola vez, y canjearlo dos veces corta la sesión. La pestaña que llega después usa la sesión que guardó la otra. Si el navegador no tiene Web Locks, queda el margen de 30 segundos de la API: la segunda pestaña recibe 401 sin cortar la sesión y toma la sesión nueva de `localStorage` en el próximo pedido.
+- **Una renovación de otra pestaña no recarga nada**: la sesión guardada lleva la cuenta, así que solo un inicio de sesión con otra cuenta vacía la caché.
+- **Un corte de red no cierra la sesión**: solo un rechazo de la API (401) la termina.
+- **Cerrar sesión revoca el token de refresco** en la API, sin esperar la respuesta.
+- **La API mínima pasa a ser la 0.21.0**. Las sesiones guardadas por la UI anterior (sin token de refresco) no valen: hay que iniciar sesión una vez.
+
+## 2026-12-27 — Guardado en un solo pedido (UI 0.14.0)
+
+La API 0.20.0 acepta las relaciones simples en el cuerpo del alta y la edición, como enlaces (`Nav@odata.bind`), y guarda todo junto (decisión del usuario, "enlaces en el cuerpo", ver `simaveh/specs/decisiones.md`). Resuelve el pendiente "Altas con relaciones en varios pedidos".
+
+- **El formulario guarda en un pedido**: el `POST`, el `PATCH` o el alta desde el padre llevan las relaciones que cambiaron. Si algo falla, no queda nada a medio guardar, así que desaparecen el aviso "Relaciones sin asignar" y el paso a la edición del registro recién creado.
+- **Las colecciones siguen desde el detalle**, con `$ref`: la API no las acepta en el cuerpo, y agregar o quitar elementos es otra operación.
+- **La API mínima pasa a ser la 0.20.0**: una API anterior rechaza los enlaces del cuerpo.
+
+## 2026-12-27 — Catálogos de solo lectura desde el contrato (UI 0.13.1)
+
+La API 0.19.0 deja `EquipamientosAirbags` y `UbicacionesPieza` en solo lectura para todos los roles (decisión del usuario, ver `simaveh/specs/decisiones.md`), y lo publica con `x-simaveh-roles: []` en sus escrituras.
+
+- **Una lista de roles vacía es válida**: el generador la tomaba como un error del contrato. Ahora solo falla si falta la extensión, y la lista vacía deja la entidad sin acciones de escritura para todos, como cualquier otro permiso que viene del contrato. Se descartó ocultar esas acciones por nombre de entidad en el front: sería un permiso escrito a mano.
+- Las demás reglas de la API 0.19.0 (monedas distintas en un tipo de cambio, periodicidad por defecto sin modelo, periodicidades que no se repiten, validación al asignar una relación) no se publican en el contrato, porque dependen de relaciones: sus mensajes se ven al guardar, en el aviso del formulario (desde la 0.14.0, en el mismo pedido del alta).
+
+## 2026-12-26 — Formatos y mayúsculas desde el contrato (UI 0.13.0)
+
+La API 0.18.0 recorta los textos, valida formatos (patente, código postal, código de moneda, teléfono y DNI), guarda algunos códigos en mayúsculas, rechaza los datos repetidos y pasa el teléfono a texto (decisiones del usuario, ver `simaveh/specs/decisiones.md`).
+
+- **El formulario valida el formato que publica el contrato** (`pattern`), con el mismo mensaje que daría la API (`x-simaveh-mensaje-patron`). No hay expresiones escritas a mano en el front.
+- **Las mayúsculas también vienen del contrato** (`x-simaveh-mayusculas`): el front valida el formato sobre el valor en mayúsculas, como la API. Sin eso, "ab123cd" se rechazaría en el front aunque la API lo acepta. Se descartó convertir a mayúsculas en el front por nombre de campo: sería una regla escrita a mano.
+- **El DNI y los repetidos los controla solo la API**: el formato del DNI depende del tipo de documento (una regla condicional, que el contrato no publica), y los repetidos dependen de los datos. Sus mensajes se ven al guardar.
+- **La API mínima pasa a ser la 0.18.0**: el teléfono se envía como texto.
+
 ## 2026-12-20 — Filas por página desde el contrato (UI 0.12.0)
 
 La API mantiene su límite de 25 elementos por respuesta y lo publica en el contrato (`x-simaveh-tamanio-pagina`, API 0.15.0; ver `simaveh/specs/decisiones.md`). Decisión del usuario.
@@ -81,7 +116,7 @@ Revisión con los skills `vercel-react-best-practices` y `frontend-design`. No c
 - **Íconos de Tabler** (`@tabler/icons-react`, elegidos por el usuario; es el set que recomienda Mantine). Se importan de a uno (`@tabler/icons-react/icons/IconX`), no desde el índice del paquete, y van en un chunk propio.
 - **Migas de pan** en el detalle y el formulario. Reemplazan el singular que iba arriba del título del detalle. El botón "Volver" se mantiene.
 - **Vitest para la lógica pura** (elegido por el usuario): textos, búsqueda, claves, errores de la API, serialización OData, estado del listado y patentes. Los tests de componentes quedan [pendientes](pendientes.md).
-- **Los `PUT $ref` del guardado siguen en serie**. En paralelo serían más rápidos, pero las escrituras todavía no se probaron contra la API real. En serie se conservan el orden y el reporte de lo que falló.
+- **Los `PUT $ref` del guardado siguen en serie**. En paralelo serían más rápidos, pero las escrituras todavía no se probaron contra la API real. En serie se conservan el orden y el reporte de lo que falló. (Desde la 0.14.0 no hay `PUT $ref` en el guardado: las relaciones van en el mismo pedido.)
 - **Las personas vinculadas de Cuentas se piden por tanda** (`Id eq 1 or Id eq 2 …`, de a 25, el límite de la API por respuesta), en lugar de un pedido por cuenta.
 - **El modelo generado se importa por archivo**, no desde `model/index.ts`. El índice arrastra los ~260 módulos del modelo al dev server.
 
@@ -121,6 +156,6 @@ Revisión con los skills `vercel-react-best-practices` y `frontend-design`. No c
 - **Pantallas genéricas armadas desde la metadata del contrato**, en lugar de una pantalla por entidad. Con 33 entidades, es la única forma razonable de cubrirlas todas y de seguir los cambios de la API.
 - **Una entrada de menú por entidad**, agrupadas por área (pedido del usuario: "como mínimo, una entrada por entidad").
 - **Modo claro / oscuro** que sigue al sistema hasta que el usuario elige (pedido del usuario).
-- **Relaciones con `$ref` después del alta**: la API no acepta relaciones en el cuerpo. Si falla un `$ref` tras un alta, se pasa a la edición del registro creado, para no duplicarlo.
+- **Relaciones con `$ref` después del alta**: la API no acepta relaciones en el cuerpo. Si falla un `$ref` tras un alta, se pasa a la edición del registro creado, para no duplicarlo. (Reemplazada en la 0.14.0: las relaciones simples van en el cuerpo.)
 - **Interfaz en español**, con los nombres de entidades y propiedades de la API.
 - **SemVer** desde la 0.1.0 (pedido del usuario).

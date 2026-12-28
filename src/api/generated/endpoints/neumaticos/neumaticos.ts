@@ -23,6 +23,7 @@ import type {
   Marca,
   Neumatico,
   NeumaticoCollectionResponseResponse,
+  NeumaticoEscritura,
   NeumaticosGetMarcaParams,
   ReferenceUpdate,
 } from '../../model';
@@ -172,7 +173,7 @@ export function injectListNeumatico<
 }
 
 export const createNeumatico = (
-  neumatico: Neumatico,
+  neumaticoEscritura: NeumaticoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -181,7 +182,7 @@ export const createNeumatico = (
       url: `/simaveh/Neumaticos`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: neumatico,
+      data: neumaticoEscritura,
       signal,
     },
     options,
@@ -229,9 +230,9 @@ export const getCreateNeumaticoMutationOptions = <
 };
 
 export type CreateNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof createNeumatico>>>;
-export type CreateNeumaticoMutationBody = Neumatico;
+export type CreateNeumaticoMutationBody = NeumaticoEscritura;
 export type CreateNeumaticoMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateNeumaticoMutationVariables = { data: Neumatico };
+export type CreateNeumaticoMutationVariables = { data: NeumaticoEscritura };
 
 /** @summary Add new entity to Neumaticos */
 export const injectCreateNeumatico = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -336,7 +337,7 @@ export function injectGetNeumatico<
 
 export const replaceNeumatico = (
   id: number,
-  neumatico: Neumatico,
+  neumaticoEscritura: NeumaticoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -345,7 +346,7 @@ export const replaceNeumatico = (
       url: `/simaveh/Neumaticos(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: neumatico,
+      data: neumaticoEscritura,
       signal,
     },
     options,
@@ -391,9 +392,9 @@ export const getReplaceNeumaticoMutationOptions = <TError = ErroresValidacion | 
 };
 
 export type ReplaceNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof replaceNeumatico>>>;
-export type ReplaceNeumaticoMutationBody = Neumatico;
+export type ReplaceNeumaticoMutationBody = NeumaticoEscritura;
 export type ReplaceNeumaticoMutationError = ErroresValidacion | void;
-export type ReplaceNeumaticoMutationVariables = { id: number; data: Neumatico };
+export type ReplaceNeumaticoMutationVariables = { id: number; data: NeumaticoEscritura };
 
 /** @summary Reemplaza un/a Neumatico existente (todas sus propiedades). */
 export const injectReplaceNeumatico = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -421,7 +422,10 @@ export const deleteNeumatico = (id: number, options?: SecondParameter<typeof htt
 
 export const getDeleteNeumaticoMutationKey = () => ['deleteNeumatico'] as const;
 
-export const getDeleteNeumaticoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteNeumaticoMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -458,11 +462,11 @@ export const getDeleteNeumaticoMutationOptions = <TError = void | ErrorResponse,
 
 export type DeleteNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteNeumatico>>>;
 
-export type DeleteNeumaticoMutationError = void | ErrorResponse;
+export type DeleteNeumaticoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteNeumaticoMutationVariables = { id: number };
 
 /** @summary Delete entity from Neumaticos */
-export const injectDeleteNeumatico = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteNeumatico = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteNeumatico>>,
     TError,
@@ -483,7 +487,7 @@ export const injectDeleteNeumatico = <TError = void | ErrorResponse, TContext = 
 };
 export const updateNeumatico = (
   id: number,
-  neumatico: Neumatico,
+  neumaticoEscritura: NeumaticoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -492,7 +496,7 @@ export const updateNeumatico = (
       url: `/simaveh/Neumaticos(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: neumatico,
+      data: neumaticoEscritura,
       signal,
     },
     options,
@@ -540,9 +544,9 @@ export const getUpdateNeumaticoMutationOptions = <
 };
 
 export type UpdateNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof updateNeumatico>>>;
-export type UpdateNeumaticoMutationBody = Neumatico;
+export type UpdateNeumaticoMutationBody = NeumaticoEscritura;
 export type UpdateNeumaticoMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateNeumaticoMutationVariables = { id: number; data: Neumatico };
+export type UpdateNeumaticoMutationVariables = { id: number; data: NeumaticoEscritura };
 
 /** @summary Update entity in Neumaticos */
 export const injectUpdateNeumatico = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {

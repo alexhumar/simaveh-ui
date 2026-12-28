@@ -381,7 +381,7 @@ export const deleteMarca = (id: number, options?: SecondParameter<typeof httpCli
 
 export const getDeleteMarcaMutationKey = () => ['deleteMarca'] as const;
 
-export const getDeleteMarcaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteMarcaMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -413,11 +413,11 @@ export const getDeleteMarcaMutationOptions = <TError = void | ErrorResponse, TCo
 
 export type DeleteMarcaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMarca>>>;
 
-export type DeleteMarcaMutationError = void | ErrorResponse;
+export type DeleteMarcaMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteMarcaMutationVariables = { id: number };
 
 /** @summary Delete entity from Marcas */
-export const injectDeleteMarca = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteMarca = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteMarca>>,
     TError,

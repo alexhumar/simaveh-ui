@@ -34,4 +34,4 @@ Una tarjeta por cada relación de colección (ej. "Categorías" en una Marca, "M
 
 - Pide confirmación: "¿Eliminar _X_? Esta acción no se puede deshacer.".
 - Si se borra: notificación "_Entidad_ eliminada/o." y vuelve al listado (con su búsqueda y página, si se venía de ahí).
-- Si la API lo rechaza, el error se muestra dentro del modal.
+- Si la API lo rechaza, el error se muestra dentro del modal. Por ejemplo, algo que otros registros referencian no se borra, y la API dice qué lo bloquea: "No se puede borrar porque está relacionado con: grupos de modelo. Primero hay que quitar o reasignar esas relaciones." (API 0.17.0; ver `simaveh/specs/08-persistencia-y-operacion.md`).

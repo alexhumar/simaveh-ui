@@ -23,6 +23,7 @@ import type {
   ModeloVehiculo,
   PeriodicidadMantenimiento,
   PeriodicidadMantenimientoCollectionResponseResponse,
+  PeriodicidadMantenimientoEscritura,
   PeriodicidadesMantenimientoGetModeloVehiculoParams,
   PeriodicidadesMantenimientoGetRepuestoParams,
   ReferenceUpdate,
@@ -181,7 +182,7 @@ export function injectListPeriodicidadMantenimiento<
 }
 
 export const createPeriodicidadMantenimiento = (
-  periodicidadMantenimiento: PeriodicidadMantenimiento,
+  periodicidadMantenimientoEscritura: PeriodicidadMantenimientoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -190,7 +191,7 @@ export const createPeriodicidadMantenimiento = (
       url: `/simaveh/PeriodicidadesMantenimiento`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: periodicidadMantenimiento,
+      data: periodicidadMantenimientoEscritura,
       signal,
     },
     options,
@@ -241,9 +242,9 @@ export const getCreatePeriodicidadMantenimientoMutationOptions = <
 export type CreatePeriodicidadMantenimientoMutationResult = NonNullable<
   Awaited<ReturnType<typeof createPeriodicidadMantenimiento>>
 >;
-export type CreatePeriodicidadMantenimientoMutationBody = PeriodicidadMantenimiento;
+export type CreatePeriodicidadMantenimientoMutationBody = PeriodicidadMantenimientoEscritura;
 export type CreatePeriodicidadMantenimientoMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreatePeriodicidadMantenimientoMutationVariables = { data: PeriodicidadMantenimiento };
+export type CreatePeriodicidadMantenimientoMutationVariables = { data: PeriodicidadMantenimientoEscritura };
 
 /** @summary Add new entity to PeriodicidadesMantenimiento */
 export const injectCreatePeriodicidadMantenimiento = <
@@ -356,7 +357,7 @@ export function injectGetPeriodicidadMantenimiento<
 
 export const replacePeriodicidadMantenimiento = (
   id: number,
-  periodicidadMantenimiento: PeriodicidadMantenimiento,
+  periodicidadMantenimientoEscritura: PeriodicidadMantenimientoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -365,7 +366,7 @@ export const replacePeriodicidadMantenimiento = (
       url: `/simaveh/PeriodicidadesMantenimiento(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: periodicidadMantenimiento,
+      data: periodicidadMantenimientoEscritura,
       signal,
     },
     options,
@@ -416,9 +417,12 @@ export const getReplacePeriodicidadMantenimientoMutationOptions = <
 export type ReplacePeriodicidadMantenimientoMutationResult = NonNullable<
   Awaited<ReturnType<typeof replacePeriodicidadMantenimiento>>
 >;
-export type ReplacePeriodicidadMantenimientoMutationBody = PeriodicidadMantenimiento;
+export type ReplacePeriodicidadMantenimientoMutationBody = PeriodicidadMantenimientoEscritura;
 export type ReplacePeriodicidadMantenimientoMutationError = ErroresValidacion | void;
-export type ReplacePeriodicidadMantenimientoMutationVariables = { id: number; data: PeriodicidadMantenimiento };
+export type ReplacePeriodicidadMantenimientoMutationVariables = {
+  id: number;
+  data: PeriodicidadMantenimientoEscritura;
+};
 
 /** @summary Reemplaza un/a PeriodicidadMantenimiento existente (todas sus propiedades). */
 export const injectReplacePeriodicidadMantenimiento = <
@@ -456,7 +460,10 @@ export const deletePeriodicidadMantenimiento = (
 
 export const getDeletePeriodicidadMantenimientoMutationKey = () => ['deletePeriodicidadMantenimiento'] as const;
 
-export const getDeletePeriodicidadMantenimientoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeletePeriodicidadMantenimientoMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -496,11 +503,14 @@ export type DeletePeriodicidadMantenimientoMutationResult = NonNullable<
   Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>
 >;
 
-export type DeletePeriodicidadMantenimientoMutationError = void | ErrorResponse;
+export type DeletePeriodicidadMantenimientoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeletePeriodicidadMantenimientoMutationVariables = { id: number };
 
 /** @summary Delete entity from PeriodicidadesMantenimiento */
-export const injectDeletePeriodicidadMantenimiento = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeletePeriodicidadMantenimiento = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deletePeriodicidadMantenimiento>>,
     TError,
@@ -524,7 +534,7 @@ export const injectDeletePeriodicidadMantenimiento = <TError = void | ErrorRespo
 };
 export const updatePeriodicidadMantenimiento = (
   id: number,
-  periodicidadMantenimiento: PeriodicidadMantenimiento,
+  periodicidadMantenimientoEscritura: PeriodicidadMantenimientoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -533,7 +543,7 @@ export const updatePeriodicidadMantenimiento = (
       url: `/simaveh/PeriodicidadesMantenimiento(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: periodicidadMantenimiento,
+      data: periodicidadMantenimientoEscritura,
       signal,
     },
     options,
@@ -584,9 +594,9 @@ export const getUpdatePeriodicidadMantenimientoMutationOptions = <
 export type UpdatePeriodicidadMantenimientoMutationResult = NonNullable<
   Awaited<ReturnType<typeof updatePeriodicidadMantenimiento>>
 >;
-export type UpdatePeriodicidadMantenimientoMutationBody = PeriodicidadMantenimiento;
+export type UpdatePeriodicidadMantenimientoMutationBody = PeriodicidadMantenimientoEscritura;
 export type UpdatePeriodicidadMantenimientoMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdatePeriodicidadMantenimientoMutationVariables = { id: number; data: PeriodicidadMantenimiento };
+export type UpdatePeriodicidadMantenimientoMutationVariables = { id: number; data: PeriodicidadMantenimientoEscritura };
 
 /** @summary Update entity in PeriodicidadesMantenimiento */
 export const injectUpdatePeriodicidadMantenimiento = <

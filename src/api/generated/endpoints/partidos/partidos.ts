@@ -23,6 +23,7 @@ import type {
   LocalidadCollectionResponseResponse,
   Partido,
   PartidoCollectionResponseResponse,
+  PartidoEscritura,
   PartidosGetProvinciaParams,
   PartidosListLocalidadesParams,
   Provincia,
@@ -174,13 +175,17 @@ export function injectListPartido<
   return query;
 }
 
-export const createPartido = (partido: Partido, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
+export const createPartido = (
+  partidoEscritura: PartidoEscritura,
+  options?: SecondParameter<typeof httpClient>,
+  signal?: AbortSignal,
+) => {
   return httpClient<Partido>(
     {
       url: `/simaveh/Partidos`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: partido,
+      data: partidoEscritura,
       signal,
     },
     options,
@@ -225,9 +230,9 @@ export const getCreatePartidoMutationOptions = <TError = ErroresValidacion | voi
 };
 
 export type CreatePartidoMutationResult = NonNullable<Awaited<ReturnType<typeof createPartido>>>;
-export type CreatePartidoMutationBody = Partido;
+export type CreatePartidoMutationBody = PartidoEscritura;
 export type CreatePartidoMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreatePartidoMutationVariables = { data: Partido };
+export type CreatePartidoMutationVariables = { data: PartidoEscritura };
 
 /** @summary Add new entity to Partidos */
 export const injectCreatePartido = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -327,7 +332,7 @@ export function injectGetPartido<
 
 export const replacePartido = (
   id: number,
-  partido: Partido,
+  partidoEscritura: PartidoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -336,7 +341,7 @@ export const replacePartido = (
       url: `/simaveh/Partidos(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: partido,
+      data: partidoEscritura,
       signal,
     },
     options,
@@ -381,9 +386,9 @@ export const getReplacePartidoMutationOptions = <TError = ErroresValidacion | vo
 };
 
 export type ReplacePartidoMutationResult = NonNullable<Awaited<ReturnType<typeof replacePartido>>>;
-export type ReplacePartidoMutationBody = Partido;
+export type ReplacePartidoMutationBody = PartidoEscritura;
 export type ReplacePartidoMutationError = ErroresValidacion | void;
-export type ReplacePartidoMutationVariables = { id: number; data: Partido };
+export type ReplacePartidoMutationVariables = { id: number; data: PartidoEscritura };
 
 /** @summary Reemplaza un/a Partido existente (todas sus propiedades). */
 export const injectReplacePartido = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -411,7 +416,7 @@ export const deletePartido = (id: number, options?: SecondParameter<typeof httpC
 
 export const getDeletePartidoMutationKey = () => ['deletePartido'] as const;
 
-export const getDeletePartidoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeletePartidoMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -448,11 +453,11 @@ export const getDeletePartidoMutationOptions = <TError = void | ErrorResponse, T
 
 export type DeletePartidoMutationResult = NonNullable<Awaited<ReturnType<typeof deletePartido>>>;
 
-export type DeletePartidoMutationError = void | ErrorResponse;
+export type DeletePartidoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeletePartidoMutationVariables = { id: number };
 
 /** @summary Delete entity from Partidos */
-export const injectDeletePartido = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeletePartido = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deletePartido>>,
     TError,
@@ -473,7 +478,7 @@ export const injectDeletePartido = <TError = void | ErrorResponse, TContext = un
 };
 export const updatePartido = (
   id: number,
-  partido: Partido,
+  partidoEscritura: PartidoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -482,7 +487,7 @@ export const updatePartido = (
       url: `/simaveh/Partidos(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: partido,
+      data: partidoEscritura,
       signal,
     },
     options,
@@ -527,9 +532,9 @@ export const getUpdatePartidoMutationOptions = <TError = ErroresValidacion | voi
 };
 
 export type UpdatePartidoMutationResult = NonNullable<Awaited<ReturnType<typeof updatePartido>>>;
-export type UpdatePartidoMutationBody = Partido;
+export type UpdatePartidoMutationBody = PartidoEscritura;
 export type UpdatePartidoMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdatePartidoMutationVariables = { id: number; data: Partido };
+export type UpdatePartidoMutationVariables = { id: number; data: PartidoEscritura };
 
 /** @summary Update entity in Partidos */
 export const injectUpdatePartido = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {

@@ -20,6 +20,7 @@ import type {
   ErroresValidacion,
   FuenteEnergia,
   FuenteEnergiaCollectionResponseResponse,
+  FuenteEnergiaEscritura,
   FuentesEnergiaGetMarcaParams,
   FuentesEnergiaListRecomendacionesModeloVehiculoParams,
   GetFuenteEnergiaParams,
@@ -175,7 +176,7 @@ export function injectListFuenteEnergia<
 }
 
 export const createFuenteEnergia = (
-  fuenteEnergia: FuenteEnergia,
+  fuenteEnergiaEscritura: FuenteEnergiaEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -184,7 +185,7 @@ export const createFuenteEnergia = (
       url: `/simaveh/FuentesEnergia`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: fuenteEnergia,
+      data: fuenteEnergiaEscritura,
       signal,
     },
     options,
@@ -233,9 +234,9 @@ export const getCreateFuenteEnergiaMutationOptions = <
 };
 
 export type CreateFuenteEnergiaMutationResult = NonNullable<Awaited<ReturnType<typeof createFuenteEnergia>>>;
-export type CreateFuenteEnergiaMutationBody = FuenteEnergia;
+export type CreateFuenteEnergiaMutationBody = FuenteEnergiaEscritura;
 export type CreateFuenteEnergiaMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateFuenteEnergiaMutationVariables = { data: FuenteEnergia };
+export type CreateFuenteEnergiaMutationVariables = { data: FuenteEnergiaEscritura };
 
 /** @summary Add new entity to FuentesEnergia */
 export const injectCreateFuenteEnergia = <
@@ -343,7 +344,7 @@ export function injectGetFuenteEnergia<
 
 export const replaceFuenteEnergia = (
   id: number,
-  fuenteEnergia: FuenteEnergia,
+  fuenteEnergiaEscritura: FuenteEnergiaEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -352,7 +353,7 @@ export const replaceFuenteEnergia = (
       url: `/simaveh/FuentesEnergia(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: fuenteEnergia,
+      data: fuenteEnergiaEscritura,
       signal,
     },
     options,
@@ -398,9 +399,9 @@ export const getReplaceFuenteEnergiaMutationOptions = <TError = ErroresValidacio
 };
 
 export type ReplaceFuenteEnergiaMutationResult = NonNullable<Awaited<ReturnType<typeof replaceFuenteEnergia>>>;
-export type ReplaceFuenteEnergiaMutationBody = FuenteEnergia;
+export type ReplaceFuenteEnergiaMutationBody = FuenteEnergiaEscritura;
 export type ReplaceFuenteEnergiaMutationError = ErroresValidacion | void;
-export type ReplaceFuenteEnergiaMutationVariables = { id: number; data: FuenteEnergia };
+export type ReplaceFuenteEnergiaMutationVariables = { id: number; data: FuenteEnergiaEscritura };
 
 /** @summary Reemplaza un/a FuenteEnergia existente (todas sus propiedades). */
 export const injectReplaceFuenteEnergia = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -428,7 +429,10 @@ export const deleteFuenteEnergia = (id: number, options?: SecondParameter<typeof
 
 export const getDeleteFuenteEnergiaMutationKey = () => ['deleteFuenteEnergia'] as const;
 
-export const getDeleteFuenteEnergiaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteFuenteEnergiaMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -466,11 +470,14 @@ export const getDeleteFuenteEnergiaMutationOptions = <TError = void | ErrorRespo
 
 export type DeleteFuenteEnergiaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFuenteEnergia>>>;
 
-export type DeleteFuenteEnergiaMutationError = void | ErrorResponse;
+export type DeleteFuenteEnergiaMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteFuenteEnergiaMutationVariables = { id: number };
 
 /** @summary Delete entity from FuentesEnergia */
-export const injectDeleteFuenteEnergia = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteFuenteEnergia = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteFuenteEnergia>>,
     TError,
@@ -491,7 +498,7 @@ export const injectDeleteFuenteEnergia = <TError = void | ErrorResponse, TContex
 };
 export const updateFuenteEnergia = (
   id: number,
-  fuenteEnergia: FuenteEnergia,
+  fuenteEnergiaEscritura: FuenteEnergiaEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -500,7 +507,7 @@ export const updateFuenteEnergia = (
       url: `/simaveh/FuentesEnergia(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: fuenteEnergia,
+      data: fuenteEnergiaEscritura,
       signal,
     },
     options,
@@ -549,9 +556,9 @@ export const getUpdateFuenteEnergiaMutationOptions = <
 };
 
 export type UpdateFuenteEnergiaMutationResult = NonNullable<Awaited<ReturnType<typeof updateFuenteEnergia>>>;
-export type UpdateFuenteEnergiaMutationBody = FuenteEnergia;
+export type UpdateFuenteEnergiaMutationBody = FuenteEnergiaEscritura;
 export type UpdateFuenteEnergiaMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateFuenteEnergiaMutationVariables = { id: number; data: FuenteEnergia };
+export type UpdateFuenteEnergiaMutationVariables = { id: number; data: FuenteEnergiaEscritura };
 
 /** @summary Update entity in FuentesEnergia */
 export const injectUpdateFuenteEnergia = <

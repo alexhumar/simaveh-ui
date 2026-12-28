@@ -25,7 +25,7 @@ Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres 
 | `npm run api:sync`  | Descarga el contrato desde la API (requiere la API levantada)        |
 | `npm run api:gen`   | Genera `src/api/generated/` (orval + metadata de entidades)          |
 
-**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, busqueda del listado, odata, http, estado del listado, fechas, numeros, patente); todavia no hay tests de componentes. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
+**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, busqueda del listado, odata, http, estado del listado, fechas, numeros, patente); todavia no hay tests de componentes. Las pantallas y las escrituras se prueban con la suite `simaveh-e2e` (repositorio hermano; `npm test` levanta su propia base, API y front, sin tocar los de desarrollo): alta, edicion y baja desde la interfaz en las 31 entidades que se pueden escribir y en las cuentas. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
 
 ## Specs
 
@@ -78,14 +78,14 @@ Nombres de las funciones generadas (orval `client: 'angular-query'`, `httpClient
   - `invalidateEntitySet(queryClient, 'Marcas')`: llamarlo despues de cada mutacion.
   - `getApiErrorMessages(error)`: arma los mensajes para la UI (se muestran con `ApiErrorAlert`).
 - Claves de texto: `Monedas('ARS')`, `EquipamientosAirbags`, `UbicacionesPieza`. El transform ya genera la URL con comillas.
-- **Relaciones**: los bodies no tienen campos de clave foranea. El flujo, confirmado con el usuario, es crear la entidad (POST) y despues asignar cada relacion con los endpoints `$ref` (`src/api/references.ts`):
-  - Simples: `PUT .../{nav}/$ref`. Por diseño no se vacian (no hay DELETE para las simples): una relacion simple asignada solo se reemplaza (`simaveh/specs/decisiones.md`, 2026-12-20).
-  - Colecciones: `POST .../{nav}/$ref` para agregar y `DELETE .../{nav}({IdRelacionado})/$ref` para quitar.
-  - El body es `{"@odata.id": "<url absoluta>"}`. La URL se arma con la raiz del servicio que informa la propia API (`@odata.context` de `GET /simaveh`), no con la del proxy.
+- **Relaciones**: los bodies no tienen campos de clave foranea (`src/api/references.ts`):
+  - Simples: van en el **mismo cuerpo** del POST, PATCH o alta desde el padre, como enlace: `"Marca@odata.bind": "<url absoluta>"` (`enlacesCuerpo`; desde la API 0.20.0, que guarda todo junto o nada). El cuerpo es el tipo generado `<Entidad>Escritura`. Por diseño no se vacian (no hay DELETE para las simples): una relacion simple asignada solo se reemplaza (`simaveh/specs/decisiones.md`, 2026-12-20). La API tambien ofrece `PUT .../{nav}/$ref`, que el front ya no usa.
+  - Colecciones: `POST .../{nav}/$ref` para agregar y `DELETE .../{nav}({IdRelacionado})/$ref` para quitar, desde el detalle. No van en el cuerpo.
+  - El body de `$ref` es `{"@odata.id": "<url absoluta>"}`. Las URLs (de `$ref` y de `@odata.bind`) se arman con la raiz del servicio que informa la propia API (`@odata.context` de `GET /simaveh`), no con la del proxy.
   - Que navegaciones se pueden asignar sale de los enums de los endpoints `$ref`; queda en `canSet`, `canAdd` y `canRemove` de la metadata.
 - **Tipos abstractos**: `Vehiculo` → Automoviles; `Persona` → Reparadores | Usuarios; `Recambio` → Repuestos | KitsRepuestos; `TargetMantenimiento` → Aceites | Fluidos | Piezas. Las entidades expandidas traen `@odata.type` con el tipo concreto (ver `setOfEntity`).
 - `$expand` usa el nombre de la propiedad de navegacion (`Categorias`), no el del entity set (`CategoriasMarca`).
-- **Errores de la API**: desde la API 0.16.0, todo error con cuerpo (400, 409, 429, 500) es `string[]`, como declara el contrato (esquema `ErroresValidacion`), tambien en las rutas OData. `getApiErrorMessages` acepta ademas las formas de la API anterior (`{ value: string[] }` y `{ error: { message } }`), porque la UI sigue admitiendo la API 0.12.1.
+- **Errores de la API**: desde la API 0.16.0, todo error con cuerpo (400, 409, 429, 500) es `string[]`, como declara el contrato (esquema `ErroresValidacion`), tambien en las rutas OData. `getApiErrorMessages` acepta ademas las formas de la API anterior (`{ value: string[] }` y `{ error: { message } }`), que quedaron de cuando la UI admitia la API 0.12.1 (desde la UI 0.13.0 la minima es la 0.18.0, asi que ya no llegan; se pueden quitar).
 - Las entidades heredan con `allOf`: por ejemplo, `Automovil` es `Vehiculo & {...}`.
 
 ## Arquitectura y convenciones
@@ -96,7 +96,7 @@ src/
   styles.scss            tema de Material (styles/_theme-colors.scss, generado del petroleo), Barlow, utilidades
   environments/          apiBaseUrl (desarrollo y produccion, con fileReplacements)
   api/http.ts            mutator de orval sobre HttpClient (httpClient) y serializacion OData
-  api/references.ts      operaciones $ref genericas y raiz del servicio (reciben el HttpClient)
+  api/references.ts      enlaces del cuerpo, operaciones $ref genericas y raiz del servicio (reciben el HttpClient)
   api/generated/         cliente y metadata generados (no editar)
   entities/              metadata a mano y helpers (TS puro, sin Angular):
                          types.ts, config.ts (presentacion por entidad), registry.ts (textos, claves, busqueda, formato)
@@ -122,14 +122,14 @@ src/
 
 ### Sesion y permisos
 
-- La API exige un token JWT en todo, salvo `POST /auth/login`, `/version` y el contrato. El login es por **usuario** (no email). La API crea al iniciar la cuenta `admin` / `admin` si no hay ningun administrador.
-- `src/core/auth/session.ts` guarda `{ token, expiraEn }` en `localStorage`. El interceptor funcional `authInterceptor` (`src/core/auth/auth.interceptor.ts`) agrega `Authorization: Bearer` a cada pedido.
-- Ante un 401 de un pedido con token, se cierra la sesion (`invalidarSesion`) y `AuthService` manda al login con `?volver=<ruta>`. Al entrar a una ruta sin sesion, el guard `requiereSesion` hace lo mismo; `/login` tiene el guard inverso `sinSesion`. Solo pasa si el token rechazado es el vigente o si ya no queda ninguno: un pedido que salio con un token ya reemplazado no cierra la sesion nueva.
-- `AuthService` (`src/core/auth/auth.service.ts`) valida el token guardado con `GET /auth/me` al iniciar; mientras tanto, `cargando()` es verdadero y la raiz muestra un spinner. Expone `login`, `logout` y `actualizarSesion`, y vacia la cache de TanStack Query al cambiar de cuenta. `cuenta()` es un signal con `roles`, `usuarioId` y `debeCambiarPassword`.
-- **Varias pestañas**: `AuthService` escucha el evento `storage` (`escucharOtrasPestanas`). Si otra pestaña cierra sesion, se cierra en todas; si inicia sesion o la renueva, las demas leen la cuenta con el token nuevo.
+- La API exige un token JWT en todo, salvo `POST /auth/login`, `POST /auth/refrescar`, `POST /auth/cerrar-sesion`, `/version` y el contrato. El login es por **usuario** (no email). La API crea al iniciar la cuenta `admin` / `admin` si no hay ningun administrador.
+- `src/core/auth/session.ts` guarda en `localStorage` `{ token, expiraEn, tokenRefresco, tokenRefrescoExpiraEn, cuentaId }` (`sesionDe(respuesta)`). `leerSesion` descarta una sesion incompleta (la de versiones anteriores) o con el refresco vencido. El interceptor funcional `authInterceptor` (`src/core/auth/auth.interceptor.ts`) agrega `Authorization: Bearer` a cada pedido.
+- **Renovacion** (API 0.21.0): el token de acceso dura 30 minutos y el de refresco, 7 dias desde el ultimo uso. `RenovadorSesion` (`src/core/auth/renovador-sesion.ts`, sobre la logica pura de `renovador.ts`, con tests) renueva con `POST /auth/refrescar` antes del pedido si el token vencio (`tokenParaPedido`) o ante un 401, y el interceptor repite el pedido una vez. Hay una sola renovacion en curso, tambien entre pestanas (`navigator.locks`, `candadoEntrePestanas`): si al entrar al candado el token guardado ya cambio, se usa ese. Usa un `HttpClient` sobre `HttpBackend`, sin interceptores. Si la API rechaza el refresco (401 o 400), se cierra la sesion (`invalidarSesion`) y `AuthService` manda al login con `?volver=<ruta>`; un error de red no la cierra. Al entrar a una ruta sin sesion, el guard `requiereSesion` hace lo mismo; `/login` tiene el guard inverso `sinSesion`.
+- `AuthService` (`src/core/auth/auth.service.ts`) valida el token guardado con `GET /auth/me` al iniciar; mientras tanto, `cargando()` es verdadero y la raiz muestra un spinner. Expone `login`, `logout` (revoca el token de refresco con `POST /auth/cerrar-sesion` y cierra la sesion aunque falle) y `actualizarSesion`, y vacia la cache de TanStack Query al cambiar de cuenta. `cuenta()` es un signal con `roles`, `usuarioId` y `debeCambiarPassword`.
+- **Varias pestañas**: `AuthService` escucha el evento `storage` (`escucharOtrasPestanas`). Si otra pestaña cierra sesion, se cierra en todas; si inicia sesion con otra cuenta, las demas leen la cuenta con el token nuevo. Una renovacion de la misma cuenta (`cuentaId` igual) no recarga nada.
 - El rol de administrador se compara con `CuentaRolesItem.Administrador`, el enum generado del contrato, no con un string escrito a mano.
-- El token lleva el security stamp de la cuenta (API 0.9.1 o posterior). Si un administrador bloquea, borra o cambia el rol de la cuenta, o le restablece la contrasena, el proximo pedido responde 401 y la sesion se cierra sola, sin esperar al vencimiento.
-- Cambiar la contrasena propia (`POST /auth/cambiar-password`) invalida el token actual: la API responde con una `RespuestaLogin` nueva y `CambiarPasswordDialog` la guarda con `actualizarSesion`, sin cerrar la sesion.
+- El token lleva el security stamp de la cuenta (API 0.9.1 o posterior). Si un administrador bloquea, borra o cambia el rol de la cuenta, o le restablece la contrasena, el proximo pedido responde 401, el refresco tambien falla y la sesion se cierra sola, sin esperar al vencimiento.
+- Cambiar la contrasena propia (`POST /auth/cambiar-password`) invalida los tokens actuales (de acceso y de refresco): la API responde con una `RespuestaLogin` nueva y `CambiarPasswordDialog` la guarda con `actualizarSesion`, sin cerrar la sesion.
 - **Permisos por operacion, derivados del contrato** (`x-simaveh-roles`):
   - La metadata de cada entidad trae `rolesAlta` (POST /Set), `rolesModificacion` (PATCH, vale tambien para `$ref`), `rolesBaja` (DELETE) y `altasDesdePadre`.
   - `altasDesdePadre` sale de los POST a `/Padre({Id})/Navegacion` del contrato. Ej.: Servicio desde `Automoviles(k)/ServiciosReparadores`, vinculado por `Vehiculo`.
@@ -143,7 +143,7 @@ src/
 - **Cada Usuario ve solo lo suyo**: lo resuelve la API, con filtros globales por cuenta. Las listas, detalles y selectores ya vienen filtrados; lo ajeno responde 404. El front no filtra por dueno.
 - **Alta desde el padre en el formulario**: si la cuenta no puede crear suelto pero si desde un padre (un Usuario creando un Servicio, Mantenimiento o Telefono):
   - La relacion con el padre se vuelve **obligatoria** y solo ofrece ese set.
-  - El alta va a `POST /Padre(k)/Navegacion` (`crearDesde` en `injectSaveEntity`, `crearDesdePadre` en `src/api/references.ts`); despues se asignan las demas relaciones.
+  - El alta va a `POST /Padre(k)/Navegacion` (`crearDesde` en `injectSaveEntity`, `crearDesdePadre` en `src/api/references.ts`), con las demas relaciones en el mismo cuerpo.
 - **Relaciones con personas** para quien no es administrador:
   - El dueno de un Automovil no se elige: la API lo asigna al crearlo.
   - Las que apuntan a una persona (ej. `Telefono.Persona`) se limitan a `Usuarios`, que para el solo es el mismo.
@@ -194,7 +194,7 @@ src/
   - Las fechas viven en el modelo como texto local (`''` si estan vacias) y se convierten con `isoALocal` / `localAIso` (`src/lib/fechas.ts`). Se mandan en ISO con zona horaria.
   - La clave de texto solo se carga en el alta.
   - Las relaciones simples asignables son parte del modelo del formulario (`{ campos, relaciones }`) y se eligen con `EntitySelect`, que recibe el campo (`[field]`) y lo enlaza a su autocompletado (busqueda remota, `requireSelection`; en tipos abstractos se elige primero el set).
-  - `injectSaveEntity` hace POST o PATCH y despues los `PUT $ref` de las relaciones que cambiaron. Si falla un `$ref` despues de un alta, navega a la edicion del registro creado y avisa que relacion falto.
+  - `injectSaveEntity` hace un solo pedido (POST, PATCH o alta desde el padre) con los campos y las relaciones que cambiaron como `@odata.bind`. Si falla, no se guardo nada y el formulario muestra el error.
 - Personalizar una entidad puntual:
   - Primero probar con `config.ts`.
   - Si no alcanza, crear una pagina propia en `src/features/<entidad>/` y registrar una ruta especifica (`/marcas/...`) antes de `:slug` en `src/app/app.routes.ts` (o, si es una subpantalla generica, en `entities.routes.ts`).
@@ -252,7 +252,7 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 ## Versionado
 
-- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.12.1** (contrato de la API 0.16.0, con un solo formato de error; requiere la API 0.12.1 o posterior), en desarrollo inicial (`0.y.z`).
+- Se usa [Semantic Versioning](https://semver.org/lang/es/) en `package.json`. Version actual: **0.15.0** (contrato de la API 0.21.0, sesion con refresh token; requiere la API 0.21.0 o posterior), en desarrollo inicial (`0.y.z`).
   - MINOR: funcionalidad o recurso nuevo.
   - PATCH: correcciones.
   - `1.0.0`: cuando el front se considere estable.
@@ -266,5 +266,4 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 La lista completa esta en [specs/pendientes.md](specs/pendientes.md). Los que mas afectan al trabajo con el codigo:
 
-- Las escrituras del CRUD generico se prueban con la suite `simaveh-e2e` (repositorio hermano; `npm test` levanta su propia base, API y front, sin tocar los de desarrollo). Guarda en 9 de las 33 entidades y en las cuentas; en las demas solo abre y cancela los formularios.
 - Tests: hay de la logica pura (Vitest via `ng test`); faltan los de componentes (`TestBed`).

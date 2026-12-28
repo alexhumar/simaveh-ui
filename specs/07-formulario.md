@@ -8,13 +8,13 @@ Requieren permiso de alta o de modificación ([04](04-permisos-en-la-ui.md)). Si
 
 Se muestran todas las propiedades simples de la entidad, con un input según su tipo:
 
-| Tipo             | Input                                                                                                    | Validación en la interfaz                                                                                                                                                                                    |
-| ---------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Texto            | Campo de texto                                                                                           | Si es obligatorio (no nullable en el contrato), no vacío. Si es opcional, vacío se manda como `null`. Se recortan los espacios. Largo máximo del contrato ("Máximo 100 caracteres.").                        |
-| Entero / decimal | Campo numérico (miles `.`, decimal `,`; el entero no admite decimales; año y número de calle, sin miles) | Mínimo y máximo del contrato: "Mínimo 0." o, si el límite no se incluye, "Tiene que ser mayor que 0.". Un valor fuera de rango no se corrige solo. Vacío: `null` si es opcional; "Campo obligatorio." si no. |
-| Booleano         | Interruptor                                                                                              | —                                                                                                                                                                                                            |
-| Enum             | Desplegable con los valores legibles                                                                     | Valor del enum; obligatorio si no es nullable                                                                                                                                                                |
-| Fecha y hora     | Un solo campo, el de fecha y hora del navegador                                                          | Obligatoria si no es nullable. Se envía en ISO 8601 con la zona horaria local, ej. `2026-11-27T19:00:00-03:00`.                                                                                              |
+| Tipo             | Input                                                                                                    | Validación en la interfaz                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Texto            | Campo de texto                                                                                           | Si es obligatorio (no nullable en el contrato), no vacío. Si es opcional, vacío se manda como `null`. Se recortan los espacios, y se pasa a mayúsculas si la API lo guarda así (`x-simaveh-mayusculas`: patente, código postal, código de moneda). Largo máximo del contrato ("Máximo 100 caracteres."). Formato del contrato (`pattern`), con el mensaje de la API: ej. "La patente tiene que tener el formato AAA123, AA123BB o ABC1234.". En un campo opcional, el formato aplica solo si se completa. |
+| Entero / decimal | Campo numérico (miles `.`, decimal `,`; el entero no admite decimales; año y número de calle, sin miles) | Mínimo y máximo del contrato: "Mínimo 0." o, si el límite no se incluye, "Tiene que ser mayor que 0.". Un valor fuera de rango no se corrige solo. Vacío: `null` si es opcional; "Campo obligatorio." si no.                                                                                                                                                                                                                                                                                              |
+| Booleano         | Interruptor                                                                                              | —                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Enum             | Desplegable con los valores legibles                                                                     | Valor del enum; obligatorio si no es nullable                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Fecha y hora     | Un solo campo, el de fecha y hora del navegador                                                          | Obligatoria si no es nullable. Se envía en ISO 8601 con la zona horaria local, ej. `2026-11-27T19:00:00-03:00`.                                                                                                                                                                                                                                                                                                                                                                                           |
 
 - Los obligatorios llevan asterisco.
 - Los **errores de validación** aparecen debajo del campo al **salir de él**. Al guardar se marcan todos los que falten, también los de las relaciones, y no se envía nada hasta corregirlos. Vale para todos los formularios, incluidos los de inicio de sesión, contraseña y cuentas.
@@ -25,7 +25,7 @@ Se muestran todas las propiedades simples de la entidad, con un input según su 
   - **Comparación con otro campo** (`x-simaveh-comparaciones`): ej. en un servicio de reparador, la fecha de fin da "No puede ser anterior a «Fecha inicio»." y la de inicio "No puede ser posterior a «Fecha fin».". Si alguno de los dos está vacío, la regla no aplica.
   - **Al menos uno** (`x-simaveh-al-menos-uno`): ej. en una periodicidad de mantenimiento, si no hay ningún plazo, el primero (Kilómetros) da "Completá al menos uno: Kilómetros, Días, Meses o Años.".
   - Se ven aunque otros campos tengan errores, y se corrigen solas al cambiar cualquiera de los campos involucrados.
-- Las reglas que la API no publica (condicionales o con lógica propia) las sigue validando solo la API, y sus mensajes se muestran al guardar. Un texto con solo espacios se rechaza en el front, aunque la API hoy lo acepta.
+- Las reglas que la API no publica (condicionales o con lógica propia) las sigue validando solo la API, y sus mensajes se muestran al guardar: ej. el formato del DNI, que depende del tipo de documento, y los **datos repetidos** ("Ya existe una marca con el nombre 'Peugeot'."). Un texto con solo espacios se rechaza en el front y en la API, que también recorta.
 
 ## Relaciones simples
 
@@ -45,16 +45,12 @@ Se muestran todas las propiedades simples de la entidad, con un input según su 
 
 ## Guardado
 
-1. **Alta**: `POST` con las propiedades simples. **Edición**: `PATCH` con las propiedades simples.
-2. Después, un `PUT $ref` por cada relación simple que **cambió** (en el alta, las elegidas).
-3. Si todo sale bien: notificación "_Entidad_ creada/o" o "actualizada/o", y se va al detalle.
+1. **Un solo pedido**: `POST` en el alta y `PATCH` en la edición, con las propiedades simples y, en el mismo cuerpo, cada relación simple que **cambió** (en el alta, las elegidas) como enlace: `"Marca@odata.bind": "<url de la marca>"`. La API guarda todo junto (desde la API 0.20.0).
+2. Si sale bien: notificación "_Entidad_ creada/o" o "actualizada/o", y se va al detalle.
 
 Errores:
 
-- **Si falla el alta o la edición**, se muestra "No se pudo guardar" con los mensajes de la API, y el formulario queda como estaba.
-- **Si la entidad se guardó pero falló alguna relación**:
-  - En el **alta**, se pasa a la **edición del registro creado** (para no crearlo dos veces) con una notificación: "_Entidad_ guardada/o. No se pudo asignar: Marca, …".
-  - En la **edición**, se queda en el formulario con el aviso "Relaciones sin asignar", la lista y el error de la API.
+- **Si falla**, se muestra "No se pudo guardar" con los mensajes de la API, y el formulario queda como estaba. No se guarda nada: ni los datos ni las relaciones. Así se ven también las reglas que dependen de una relación (un número que no es DNI con el tipo DNI, la misma moneda de origen y destino, un dato repetido en el padre elegido).
 
 Después de guardar, se refrescan los datos de la entidad y de las entidades relacionadas en todas las pantallas.
 
@@ -71,7 +67,7 @@ Algunas entidades el rol Usuario no las puede crear sueltas, pero sí **a travé
 En ese caso el formulario de alta:
 
 - Vuelve **obligatoria** la relación con el padre (con asterisco) y limita el selector al set del padre: por ejemplo, el Vehículo de un servicio solo ofrece Automóviles, que para el Usuario son los suyos. Si falta: "Campo obligatorio.".
-- Crea con `POST /Padre(k)/Navegacion`: el registro nace vinculado al padre. Después asigna las demás relaciones con `$ref`.
+- Crea con `POST /Padre(k)/Navegacion`: el registro nace vinculado al padre, con las demás relaciones en el mismo cuerpo.
 - El Administrador, que sí puede crear suelto, usa el alta normal. Para él la relación con el padre es opcional.
 
 ## Cancelar

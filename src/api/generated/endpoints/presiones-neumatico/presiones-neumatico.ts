@@ -24,6 +24,7 @@ import type {
   Neumatico,
   PresionNeumatico,
   PresionNeumaticoCollectionResponseResponse,
+  PresionNeumaticoEscritura,
   PresionesNeumaticoGetNeumaticoParams,
   PresionesNeumaticoListRecomendacionesModeloVehiculoParams,
   ReferenceCreate,
@@ -180,7 +181,7 @@ export function injectListPresionNeumatico<
 }
 
 export const createPresionNeumatico = (
-  presionNeumatico: PresionNeumatico,
+  presionNeumaticoEscritura: PresionNeumaticoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -189,7 +190,7 @@ export const createPresionNeumatico = (
       url: `/simaveh/PresionesNeumatico`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: presionNeumatico,
+      data: presionNeumaticoEscritura,
       signal,
     },
     options,
@@ -238,9 +239,9 @@ export const getCreatePresionNeumaticoMutationOptions = <
 };
 
 export type CreatePresionNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof createPresionNeumatico>>>;
-export type CreatePresionNeumaticoMutationBody = PresionNeumatico;
+export type CreatePresionNeumaticoMutationBody = PresionNeumaticoEscritura;
 export type CreatePresionNeumaticoMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreatePresionNeumaticoMutationVariables = { data: PresionNeumatico };
+export type CreatePresionNeumaticoMutationVariables = { data: PresionNeumaticoEscritura };
 
 /** @summary Add new entity to PresionesNeumatico */
 export const injectCreatePresionNeumatico = <
@@ -348,7 +349,7 @@ export function injectGetPresionNeumatico<
 
 export const replacePresionNeumatico = (
   id: number,
-  presionNeumatico: PresionNeumatico,
+  presionNeumaticoEscritura: PresionNeumaticoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -357,7 +358,7 @@ export const replacePresionNeumatico = (
       url: `/simaveh/PresionesNeumatico(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: presionNeumatico,
+      data: presionNeumaticoEscritura,
       signal,
     },
     options,
@@ -403,9 +404,9 @@ export const getReplacePresionNeumaticoMutationOptions = <TError = ErroresValida
 };
 
 export type ReplacePresionNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof replacePresionNeumatico>>>;
-export type ReplacePresionNeumaticoMutationBody = PresionNeumatico;
+export type ReplacePresionNeumaticoMutationBody = PresionNeumaticoEscritura;
 export type ReplacePresionNeumaticoMutationError = ErroresValidacion | void;
-export type ReplacePresionNeumaticoMutationVariables = { id: number; data: PresionNeumatico };
+export type ReplacePresionNeumaticoMutationVariables = { id: number; data: PresionNeumaticoEscritura };
 
 /** @summary Reemplaza un/a PresionNeumatico existente (todas sus propiedades). */
 export const injectReplacePresionNeumatico = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -437,7 +438,10 @@ export const deletePresionNeumatico = (
 
 export const getDeletePresionNeumaticoMutationKey = () => ['deletePresionNeumatico'] as const;
 
-export const getDeletePresionNeumaticoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeletePresionNeumaticoMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -475,11 +479,14 @@ export const getDeletePresionNeumaticoMutationOptions = <TError = void | ErrorRe
 
 export type DeletePresionNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof deletePresionNeumatico>>>;
 
-export type DeletePresionNeumaticoMutationError = void | ErrorResponse;
+export type DeletePresionNeumaticoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeletePresionNeumaticoMutationVariables = { id: number };
 
 /** @summary Delete entity from PresionesNeumatico */
-export const injectDeletePresionNeumatico = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeletePresionNeumatico = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deletePresionNeumatico>>,
     TError,
@@ -500,7 +507,7 @@ export const injectDeletePresionNeumatico = <TError = void | ErrorResponse, TCon
 };
 export const updatePresionNeumatico = (
   id: number,
-  presionNeumatico: PresionNeumatico,
+  presionNeumaticoEscritura: PresionNeumaticoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -509,7 +516,7 @@ export const updatePresionNeumatico = (
       url: `/simaveh/PresionesNeumatico(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: presionNeumatico,
+      data: presionNeumaticoEscritura,
       signal,
     },
     options,
@@ -558,9 +565,9 @@ export const getUpdatePresionNeumaticoMutationOptions = <
 };
 
 export type UpdatePresionNeumaticoMutationResult = NonNullable<Awaited<ReturnType<typeof updatePresionNeumatico>>>;
-export type UpdatePresionNeumaticoMutationBody = PresionNeumatico;
+export type UpdatePresionNeumaticoMutationBody = PresionNeumaticoEscritura;
 export type UpdatePresionNeumaticoMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdatePresionNeumaticoMutationVariables = { id: number; data: PresionNeumatico };
+export type UpdatePresionNeumaticoMutationVariables = { id: number; data: PresionNeumaticoEscritura };
 
 /** @summary Update entity in PresionesNeumatico */
 export const injectUpdatePresionNeumatico = <

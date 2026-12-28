@@ -22,6 +22,7 @@ import type {
   ListPiezaParams,
   Pieza,
   PiezaCollectionResponseResponse,
+  PiezaEscritura,
   ReferenceUpdate,
 } from '../../model';
 
@@ -168,9 +169,19 @@ export function injectListPieza<
   return query;
 }
 
-export const createPieza = (pieza: Pieza, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
+export const createPieza = (
+  piezaEscritura: PiezaEscritura,
+  options?: SecondParameter<typeof httpClient>,
+  signal?: AbortSignal,
+) => {
   return httpClient<Pieza>(
-    { url: `/simaveh/Piezas`, method: 'POST', headers: { 'Content-Type': 'application/json' }, data: pieza, signal },
+    {
+      url: `/simaveh/Piezas`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: piezaEscritura,
+      signal,
+    },
     options,
   );
 };
@@ -208,9 +219,9 @@ export const getCreatePiezaMutationOptions = <TError = ErroresValidacion | void 
 };
 
 export type CreatePiezaMutationResult = NonNullable<Awaited<ReturnType<typeof createPieza>>>;
-export type CreatePiezaMutationBody = Pieza;
+export type CreatePiezaMutationBody = PiezaEscritura;
 export type CreatePiezaMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreatePiezaMutationVariables = { data: Pieza };
+export type CreatePiezaMutationVariables = { data: PiezaEscritura };
 
 /** @summary Add new entity to Piezas */
 export const injectCreatePieza = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -305,7 +316,7 @@ export function injectGetPieza<
 
 export const replacePieza = (
   id: number,
-  pieza: Pieza,
+  piezaEscritura: PiezaEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -314,7 +325,7 @@ export const replacePieza = (
       url: `/simaveh/Piezas(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: pieza,
+      data: piezaEscritura,
       signal,
     },
     options,
@@ -354,9 +365,9 @@ export const getReplacePiezaMutationOptions = <TError = ErroresValidacion | void
 };
 
 export type ReplacePiezaMutationResult = NonNullable<Awaited<ReturnType<typeof replacePieza>>>;
-export type ReplacePiezaMutationBody = Pieza;
+export type ReplacePiezaMutationBody = PiezaEscritura;
 export type ReplacePiezaMutationError = ErroresValidacion | void;
-export type ReplacePiezaMutationVariables = { id: number; data: Pieza };
+export type ReplacePiezaMutationVariables = { id: number; data: PiezaEscritura };
 
 /** @summary Reemplaza un/a Pieza existente (todas sus propiedades). */
 export const injectReplacePieza = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -379,7 +390,7 @@ export const deletePieza = (id: number, options?: SecondParameter<typeof httpCli
 
 export const getDeletePiezaMutationKey = () => ['deletePieza'] as const;
 
-export const getDeletePiezaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeletePiezaMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -411,11 +422,11 @@ export const getDeletePiezaMutationOptions = <TError = void | ErrorResponse, TCo
 
 export type DeletePiezaMutationResult = NonNullable<Awaited<ReturnType<typeof deletePieza>>>;
 
-export type DeletePiezaMutationError = void | ErrorResponse;
+export type DeletePiezaMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeletePiezaMutationVariables = { id: number };
 
 /** @summary Delete entity from Piezas */
-export const injectDeletePieza = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeletePieza = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deletePieza>>,
     TError,
@@ -431,7 +442,7 @@ export const injectDeletePieza = <TError = void | ErrorResponse, TContext = unkn
 };
 export const updatePieza = (
   id: number,
-  pieza: Pieza,
+  piezaEscritura: PiezaEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -440,7 +451,7 @@ export const updatePieza = (
       url: `/simaveh/Piezas(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: pieza,
+      data: piezaEscritura,
       signal,
     },
     options,
@@ -480,9 +491,9 @@ export const getUpdatePiezaMutationOptions = <TError = ErroresValidacion | void 
 };
 
 export type UpdatePiezaMutationResult = NonNullable<Awaited<ReturnType<typeof updatePieza>>>;
-export type UpdatePiezaMutationBody = Pieza;
+export type UpdatePiezaMutationBody = PiezaEscritura;
 export type UpdatePiezaMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdatePiezaMutationVariables = { id: number; data: Pieza };
+export type UpdatePiezaMutationVariables = { id: number; data: PiezaEscritura };
 
 /** @summary Update entity in Piezas */
 export const injectUpdatePieza = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
