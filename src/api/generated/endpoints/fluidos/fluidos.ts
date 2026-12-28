@@ -389,7 +389,7 @@ export const deleteFluido = (id: number, options?: SecondParameter<typeof httpCl
 
 export const getDeleteFluidoMutationKey = () => ['deleteFluido'] as const;
 
-export const getDeleteFluidoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteFluidoMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -421,11 +421,11 @@ export const getDeleteFluidoMutationOptions = <TError = void | ErrorResponse, TC
 
 export type DeleteFluidoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFluido>>>;
 
-export type DeleteFluidoMutationError = void | ErrorResponse;
+export type DeleteFluidoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteFluidoMutationVariables = { id: number };
 
 /** @summary Delete entity from Fluidos */
-export const injectDeleteFluido = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteFluido = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteFluido>>,
     TError,

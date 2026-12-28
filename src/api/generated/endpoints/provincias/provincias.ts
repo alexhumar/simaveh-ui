@@ -24,6 +24,7 @@ import type {
   PartidoCollectionResponseResponse,
   Provincia,
   ProvinciaCollectionResponseResponse,
+  ProvinciaEscritura,
   ProvinciasGetPaisParams,
   ProvinciasListPartidosParams,
   ReferenceCreate,
@@ -175,7 +176,7 @@ export function injectListProvincia<
 }
 
 export const createProvincia = (
-  provincia: Provincia,
+  provinciaEscritura: ProvinciaEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -184,7 +185,7 @@ export const createProvincia = (
       url: `/simaveh/Provincias`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: provincia,
+      data: provinciaEscritura,
       signal,
     },
     options,
@@ -232,9 +233,9 @@ export const getCreateProvinciaMutationOptions = <
 };
 
 export type CreateProvinciaMutationResult = NonNullable<Awaited<ReturnType<typeof createProvincia>>>;
-export type CreateProvinciaMutationBody = Provincia;
+export type CreateProvinciaMutationBody = ProvinciaEscritura;
 export type CreateProvinciaMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateProvinciaMutationVariables = { data: Provincia };
+export type CreateProvinciaMutationVariables = { data: ProvinciaEscritura };
 
 /** @summary Add new entity to Provincias */
 export const injectCreateProvincia = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -339,7 +340,7 @@ export function injectGetProvincia<
 
 export const replaceProvincia = (
   id: number,
-  provincia: Provincia,
+  provinciaEscritura: ProvinciaEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -348,7 +349,7 @@ export const replaceProvincia = (
       url: `/simaveh/Provincias(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: provincia,
+      data: provinciaEscritura,
       signal,
     },
     options,
@@ -394,9 +395,9 @@ export const getReplaceProvinciaMutationOptions = <TError = ErroresValidacion | 
 };
 
 export type ReplaceProvinciaMutationResult = NonNullable<Awaited<ReturnType<typeof replaceProvincia>>>;
-export type ReplaceProvinciaMutationBody = Provincia;
+export type ReplaceProvinciaMutationBody = ProvinciaEscritura;
 export type ReplaceProvinciaMutationError = ErroresValidacion | void;
-export type ReplaceProvinciaMutationVariables = { id: number; data: Provincia };
+export type ReplaceProvinciaMutationVariables = { id: number; data: ProvinciaEscritura };
 
 /** @summary Reemplaza un/a Provincia existente (todas sus propiedades). */
 export const injectReplaceProvincia = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -424,7 +425,10 @@ export const deleteProvincia = (id: number, options?: SecondParameter<typeof htt
 
 export const getDeleteProvinciaMutationKey = () => ['deleteProvincia'] as const;
 
-export const getDeleteProvinciaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteProvinciaMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -461,11 +465,11 @@ export const getDeleteProvinciaMutationOptions = <TError = void | ErrorResponse,
 
 export type DeleteProvinciaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteProvincia>>>;
 
-export type DeleteProvinciaMutationError = void | ErrorResponse;
+export type DeleteProvinciaMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteProvinciaMutationVariables = { id: number };
 
 /** @summary Delete entity from Provincias */
-export const injectDeleteProvincia = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteProvincia = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteProvincia>>,
     TError,
@@ -486,7 +490,7 @@ export const injectDeleteProvincia = <TError = void | ErrorResponse, TContext = 
 };
 export const updateProvincia = (
   id: number,
-  provincia: Provincia,
+  provinciaEscritura: ProvinciaEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -495,7 +499,7 @@ export const updateProvincia = (
       url: `/simaveh/Provincias(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: provincia,
+      data: provinciaEscritura,
       signal,
     },
     options,
@@ -543,9 +547,9 @@ export const getUpdateProvinciaMutationOptions = <
 };
 
 export type UpdateProvinciaMutationResult = NonNullable<Awaited<ReturnType<typeof updateProvincia>>>;
-export type UpdateProvinciaMutationBody = Provincia;
+export type UpdateProvinciaMutationBody = ProvinciaEscritura;
 export type UpdateProvinciaMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateProvinciaMutationVariables = { id: number; data: Provincia };
+export type UpdateProvinciaMutationVariables = { id: number; data: ProvinciaEscritura };
 
 /** @summary Update entity in Provincias */
 export const injectUpdateProvincia = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {

@@ -23,11 +23,13 @@ import type {
   ListServicioReparadorParams,
   Mantenimiento,
   MantenimientoCollectionResponseResponse,
+  MantenimientoEscritura,
   Moneda,
   ReferenceCreate,
   ReferenceUpdate,
   ServicioReparador,
   ServicioReparadorCollectionResponseResponse,
+  ServicioReparadorEscritura,
   ServiciosReparadoresGetEntidadReparadoraParams,
   ServiciosReparadoresGetMonedaMontoManoObraParams,
   ServiciosReparadoresGetVehiculoParams,
@@ -185,7 +187,7 @@ export function injectListServicioReparador<
 }
 
 export const createServicioReparador = (
-  servicioReparador: ServicioReparador,
+  servicioReparadorEscritura: ServicioReparadorEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -194,7 +196,7 @@ export const createServicioReparador = (
       url: `/simaveh/ServiciosReparadores`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: servicioReparador,
+      data: servicioReparadorEscritura,
       signal,
     },
     options,
@@ -243,9 +245,9 @@ export const getCreateServicioReparadorMutationOptions = <
 };
 
 export type CreateServicioReparadorMutationResult = NonNullable<Awaited<ReturnType<typeof createServicioReparador>>>;
-export type CreateServicioReparadorMutationBody = ServicioReparador;
+export type CreateServicioReparadorMutationBody = ServicioReparadorEscritura;
 export type CreateServicioReparadorMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateServicioReparadorMutationVariables = { data: ServicioReparador };
+export type CreateServicioReparadorMutationVariables = { data: ServicioReparadorEscritura };
 
 /** @summary Add new entity to ServiciosReparadores */
 export const injectCreateServicioReparador = <
@@ -353,7 +355,7 @@ export function injectGetServicioReparador<
 
 export const replaceServicioReparador = (
   id: number,
-  servicioReparador: ServicioReparador,
+  servicioReparadorEscritura: ServicioReparadorEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -362,7 +364,7 @@ export const replaceServicioReparador = (
       url: `/simaveh/ServiciosReparadores(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: servicioReparador,
+      data: servicioReparadorEscritura,
       signal,
     },
     options,
@@ -408,9 +410,9 @@ export const getReplaceServicioReparadorMutationOptions = <TError = ErroresValid
 };
 
 export type ReplaceServicioReparadorMutationResult = NonNullable<Awaited<ReturnType<typeof replaceServicioReparador>>>;
-export type ReplaceServicioReparadorMutationBody = ServicioReparador;
+export type ReplaceServicioReparadorMutationBody = ServicioReparadorEscritura;
 export type ReplaceServicioReparadorMutationError = ErroresValidacion | void;
-export type ReplaceServicioReparadorMutationVariables = { id: number; data: ServicioReparador };
+export type ReplaceServicioReparadorMutationVariables = { id: number; data: ServicioReparadorEscritura };
 
 /** @summary Reemplaza un/a ServicioReparador existente (todas sus propiedades). */
 export const injectReplaceServicioReparador = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -442,7 +444,10 @@ export const deleteServicioReparador = (
 
 export const getDeleteServicioReparadorMutationKey = () => ['deleteServicioReparador'] as const;
 
-export const getDeleteServicioReparadorMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteServicioReparadorMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -480,11 +485,14 @@ export const getDeleteServicioReparadorMutationOptions = <TError = void | ErrorR
 
 export type DeleteServicioReparadorMutationResult = NonNullable<Awaited<ReturnType<typeof deleteServicioReparador>>>;
 
-export type DeleteServicioReparadorMutationError = void | ErrorResponse;
+export type DeleteServicioReparadorMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteServicioReparadorMutationVariables = { id: number };
 
 /** @summary Delete entity from ServiciosReparadores */
-export const injectDeleteServicioReparador = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteServicioReparador = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteServicioReparador>>,
     TError,
@@ -505,7 +513,7 @@ export const injectDeleteServicioReparador = <TError = void | ErrorResponse, TCo
 };
 export const updateServicioReparador = (
   id: number,
-  servicioReparador: ServicioReparador,
+  servicioReparadorEscritura: ServicioReparadorEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -514,7 +522,7 @@ export const updateServicioReparador = (
       url: `/simaveh/ServiciosReparadores(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: servicioReparador,
+      data: servicioReparadorEscritura,
       signal,
     },
     options,
@@ -563,9 +571,9 @@ export const getUpdateServicioReparadorMutationOptions = <
 };
 
 export type UpdateServicioReparadorMutationResult = NonNullable<Awaited<ReturnType<typeof updateServicioReparador>>>;
-export type UpdateServicioReparadorMutationBody = ServicioReparador;
+export type UpdateServicioReparadorMutationBody = ServicioReparadorEscritura;
 export type UpdateServicioReparadorMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateServicioReparadorMutationVariables = { id: number; data: ServicioReparador };
+export type UpdateServicioReparadorMutationVariables = { id: number; data: ServicioReparadorEscritura };
 
 /** @summary Update entity in ServiciosReparadores */
 export const injectUpdateServicioReparador = <
@@ -778,7 +786,7 @@ export function injectServiciosReparadoresListMantenimientos<
 
 export const serviciosReparadoresCreateMantenimientos = (
   id: number,
-  mantenimiento: Mantenimiento,
+  mantenimientoEscritura: MantenimientoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -787,7 +795,7 @@ export const serviciosReparadoresCreateMantenimientos = (
       url: `/simaveh/ServiciosReparadores(${id})/Mantenimientos`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: mantenimiento,
+      data: mantenimientoEscritura,
       signal,
     },
     options,
@@ -839,9 +847,9 @@ export const getServiciosReparadoresCreateMantenimientosMutationOptions = <
 export type ServiciosReparadoresCreateMantenimientosMutationResult = NonNullable<
   Awaited<ReturnType<typeof serviciosReparadoresCreateMantenimientos>>
 >;
-export type ServiciosReparadoresCreateMantenimientosMutationBody = Mantenimiento;
+export type ServiciosReparadoresCreateMantenimientosMutationBody = MantenimientoEscritura;
 export type ServiciosReparadoresCreateMantenimientosMutationError = ErroresValidacion | void;
-export type ServiciosReparadoresCreateMantenimientosMutationVariables = { id: number; data: Mantenimiento };
+export type ServiciosReparadoresCreateMantenimientosMutationVariables = { id: number; data: MantenimientoEscritura };
 
 /** @summary Crea un elemento de Mantenimientos ya vinculado a este/a ServicioReparador. */
 export const injectServiciosReparadoresCreateMantenimientos = <

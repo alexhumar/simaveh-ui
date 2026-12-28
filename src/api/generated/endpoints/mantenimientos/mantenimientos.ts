@@ -22,6 +22,7 @@ import type {
   ListMantenimientoParams,
   Mantenimiento,
   MantenimientoCollectionResponseResponse,
+  MantenimientoEscritura,
   MantenimientosGetMonedaMontoRecambioParams,
   MantenimientosGetRecambioParams,
   MantenimientosGetReparadorParams,
@@ -178,7 +179,7 @@ export function injectListMantenimiento<
 }
 
 export const createMantenimiento = (
-  mantenimiento: Mantenimiento,
+  mantenimientoEscritura: MantenimientoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -187,7 +188,7 @@ export const createMantenimiento = (
       url: `/simaveh/Mantenimientos`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: mantenimiento,
+      data: mantenimientoEscritura,
       signal,
     },
     options,
@@ -236,9 +237,9 @@ export const getCreateMantenimientoMutationOptions = <
 };
 
 export type CreateMantenimientoMutationResult = NonNullable<Awaited<ReturnType<typeof createMantenimiento>>>;
-export type CreateMantenimientoMutationBody = Mantenimiento;
+export type CreateMantenimientoMutationBody = MantenimientoEscritura;
 export type CreateMantenimientoMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateMantenimientoMutationVariables = { data: Mantenimiento };
+export type CreateMantenimientoMutationVariables = { data: MantenimientoEscritura };
 
 /** @summary Add new entity to Mantenimientos */
 export const injectCreateMantenimiento = <
@@ -346,7 +347,7 @@ export function injectGetMantenimiento<
 
 export const replaceMantenimiento = (
   id: number,
-  mantenimiento: Mantenimiento,
+  mantenimientoEscritura: MantenimientoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -355,7 +356,7 @@ export const replaceMantenimiento = (
       url: `/simaveh/Mantenimientos(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: mantenimiento,
+      data: mantenimientoEscritura,
       signal,
     },
     options,
@@ -401,9 +402,9 @@ export const getReplaceMantenimientoMutationOptions = <TError = ErroresValidacio
 };
 
 export type ReplaceMantenimientoMutationResult = NonNullable<Awaited<ReturnType<typeof replaceMantenimiento>>>;
-export type ReplaceMantenimientoMutationBody = Mantenimiento;
+export type ReplaceMantenimientoMutationBody = MantenimientoEscritura;
 export type ReplaceMantenimientoMutationError = ErroresValidacion | void;
-export type ReplaceMantenimientoMutationVariables = { id: number; data: Mantenimiento };
+export type ReplaceMantenimientoMutationVariables = { id: number; data: MantenimientoEscritura };
 
 /** @summary Reemplaza un/a Mantenimiento existente (todas sus propiedades). */
 export const injectReplaceMantenimiento = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -431,7 +432,10 @@ export const deleteMantenimiento = (id: number, options?: SecondParameter<typeof
 
 export const getDeleteMantenimientoMutationKey = () => ['deleteMantenimiento'] as const;
 
-export const getDeleteMantenimientoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteMantenimientoMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -469,11 +473,14 @@ export const getDeleteMantenimientoMutationOptions = <TError = void | ErrorRespo
 
 export type DeleteMantenimientoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMantenimiento>>>;
 
-export type DeleteMantenimientoMutationError = void | ErrorResponse;
+export type DeleteMantenimientoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteMantenimientoMutationVariables = { id: number };
 
 /** @summary Delete entity from Mantenimientos */
-export const injectDeleteMantenimiento = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteMantenimiento = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteMantenimiento>>,
     TError,
@@ -494,7 +501,7 @@ export const injectDeleteMantenimiento = <TError = void | ErrorResponse, TContex
 };
 export const updateMantenimiento = (
   id: number,
-  mantenimiento: Mantenimiento,
+  mantenimientoEscritura: MantenimientoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -503,7 +510,7 @@ export const updateMantenimiento = (
       url: `/simaveh/Mantenimientos(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: mantenimiento,
+      data: mantenimientoEscritura,
       signal,
     },
     options,
@@ -552,9 +559,9 @@ export const getUpdateMantenimientoMutationOptions = <
 };
 
 export type UpdateMantenimientoMutationResult = NonNullable<Awaited<ReturnType<typeof updateMantenimiento>>>;
-export type UpdateMantenimientoMutationBody = Mantenimiento;
+export type UpdateMantenimientoMutationBody = MantenimientoEscritura;
 export type UpdateMantenimientoMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateMantenimientoMutationVariables = { id: number; data: Mantenimiento };
+export type UpdateMantenimientoMutationVariables = { id: number; data: MantenimientoEscritura };
 
 /** @summary Update entity in Mantenimientos */
 export const injectUpdateMantenimiento = <

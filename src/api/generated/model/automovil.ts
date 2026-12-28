@@ -4,7 +4,10 @@
 import type { Vehiculo } from './vehiculo';
 
 export type Automovil = Vehiculo & {
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @pattern ^([A-Z]{3}[0-9]{3}|[A-Z]{2}[0-9]{3}[A-Z]{2}|[A-Z]{3}[0-9]{4})$
+   */
   Patente?: string;
   /** @minLength 1 */
   NumeroChasis?: string;

@@ -24,6 +24,7 @@ import type {
   ReferenceUpdate,
   Telefono,
   TelefonoCollectionResponseResponse,
+  TelefonoEscritura,
   TelefonosGetPersonaParams,
 } from '../../model';
 
@@ -172,7 +173,7 @@ export function injectListTelefono<
 }
 
 export const createTelefono = (
-  telefono: Telefono,
+  telefonoEscritura: TelefonoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -181,7 +182,7 @@ export const createTelefono = (
       url: `/simaveh/Telefonos`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: telefono,
+      data: telefonoEscritura,
       signal,
     },
     options,
@@ -226,9 +227,9 @@ export const getCreateTelefonoMutationOptions = <TError = ErroresValidacion | vo
 };
 
 export type CreateTelefonoMutationResult = NonNullable<Awaited<ReturnType<typeof createTelefono>>>;
-export type CreateTelefonoMutationBody = Telefono;
+export type CreateTelefonoMutationBody = TelefonoEscritura;
 export type CreateTelefonoMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateTelefonoMutationVariables = { data: Telefono };
+export type CreateTelefonoMutationVariables = { data: TelefonoEscritura };
 
 /** @summary Add new entity to Telefonos */
 export const injectCreateTelefono = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -333,7 +334,7 @@ export function injectGetTelefono<
 
 export const replaceTelefono = (
   id: number,
-  telefono: Telefono,
+  telefonoEscritura: TelefonoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -342,7 +343,7 @@ export const replaceTelefono = (
       url: `/simaveh/Telefonos(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: telefono,
+      data: telefonoEscritura,
       signal,
     },
     options,
@@ -387,9 +388,9 @@ export const getReplaceTelefonoMutationOptions = <TError = ErroresValidacion | v
 };
 
 export type ReplaceTelefonoMutationResult = NonNullable<Awaited<ReturnType<typeof replaceTelefono>>>;
-export type ReplaceTelefonoMutationBody = Telefono;
+export type ReplaceTelefonoMutationBody = TelefonoEscritura;
 export type ReplaceTelefonoMutationError = ErroresValidacion | void;
-export type ReplaceTelefonoMutationVariables = { id: number; data: Telefono };
+export type ReplaceTelefonoMutationVariables = { id: number; data: TelefonoEscritura };
 
 /** @summary Reemplaza un/a Telefono existente (todas sus propiedades). */
 export const injectReplaceTelefono = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -417,7 +418,7 @@ export const deleteTelefono = (id: number, options?: SecondParameter<typeof http
 
 export const getDeleteTelefonoMutationKey = () => ['deleteTelefono'] as const;
 
-export const getDeleteTelefonoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteTelefonoMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -454,11 +455,11 @@ export const getDeleteTelefonoMutationOptions = <TError = void | ErrorResponse, 
 
 export type DeleteTelefonoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTelefono>>>;
 
-export type DeleteTelefonoMutationError = void | ErrorResponse;
+export type DeleteTelefonoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteTelefonoMutationVariables = { id: number };
 
 /** @summary Delete entity from Telefonos */
-export const injectDeleteTelefono = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteTelefono = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteTelefono>>,
     TError,
@@ -479,7 +480,7 @@ export const injectDeleteTelefono = <TError = void | ErrorResponse, TContext = u
 };
 export const updateTelefono = (
   id: number,
-  telefono: Telefono,
+  telefonoEscritura: TelefonoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -488,7 +489,7 @@ export const updateTelefono = (
       url: `/simaveh/Telefonos(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: telefono,
+      data: telefonoEscritura,
       signal,
     },
     options,
@@ -533,9 +534,9 @@ export const getUpdateTelefonoMutationOptions = <TError = ErroresValidacion | vo
 };
 
 export type UpdateTelefonoMutationResult = NonNullable<Awaited<ReturnType<typeof updateTelefono>>>;
-export type UpdateTelefonoMutationBody = Telefono;
+export type UpdateTelefonoMutationBody = TelefonoEscritura;
 export type UpdateTelefonoMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateTelefonoMutationVariables = { id: number; data: Telefono };
+export type UpdateTelefonoMutationVariables = { id: number; data: TelefonoEscritura };
 
 /** @summary Update entity in Telefonos */
 export const injectUpdateTelefono = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {

@@ -148,4 +148,14 @@ describe('permisos', () => {
     expect(puedeBorrar(meta, ['Usuario'])).toBe(false);
     expect(puedeCrear(meta, [])).toBe(false);
   });
+
+  it('los catalogos de solo lectura no los escribe nadie, ni el administrador', () => {
+    for (const set of ['EquipamientosAirbags', 'UbicacionesPieza'] as const) {
+      const soloLectura = ENTITIES[set];
+      expect(soloLectura.rolesAlta).toEqual([]);
+      expect(puedeCrear(soloLectura, ['Administrador'])).toBe(false);
+      expect(puedeModificar(soloLectura, ['Administrador'])).toBe(false);
+      expect(puedeBorrar(soloLectura, ['Administrador'])).toBe(false);
+    }
+  });
 });

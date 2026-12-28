@@ -6,10 +6,11 @@ import type { TipoTelefono } from './tipoTelefono';
 
 export interface Telefono {
   /**
-   * @maximum 2147483647
-   * @exclusiveMinimum 0
+   * @minLength 1
+   * @maxLength 20
+   * @pattern ^\+?[0-9]+([ -][0-9]+)*$
    */
-  Numero?: number;
+  Numero?: string;
   Id?: number;
   TipoTelefono?: TipoTelefono | null;
   Persona?: Persona | null;

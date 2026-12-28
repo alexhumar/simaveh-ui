@@ -394,7 +394,7 @@ export const deleteMoneda = (id: string, options?: SecondParameter<typeof httpCl
 
 export const getDeleteMonedaMutationKey = () => ['deleteMoneda'] as const;
 
-export const getDeleteMonedaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteMonedaMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -426,11 +426,11 @@ export const getDeleteMonedaMutationOptions = <TError = void | ErrorResponse, TC
 
 export type DeleteMonedaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMoneda>>>;
 
-export type DeleteMonedaMutationError = void | ErrorResponse;
+export type DeleteMonedaMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteMonedaMutationVariables = { id: string };
 
 /** @summary Delete entity from Monedas */
-export const injectDeleteMoneda = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteMoneda = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteMoneda>>,
     TError,

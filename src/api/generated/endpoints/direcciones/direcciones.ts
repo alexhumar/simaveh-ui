@@ -18,6 +18,7 @@ import type {
 import type {
   Direccion,
   DireccionCollectionResponseResponse,
+  DireccionEscritura,
   ErrorResponse,
   ErroresValidacion,
   GetDireccionParams,
@@ -171,7 +172,7 @@ export function injectListDireccion<
 }
 
 export const createDireccion = (
-  direccion: Direccion,
+  direccionEscritura: DireccionEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -180,7 +181,7 @@ export const createDireccion = (
       url: `/simaveh/Direcciones`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: direccion,
+      data: direccionEscritura,
       signal,
     },
     options,
@@ -228,9 +229,9 @@ export const getCreateDireccionMutationOptions = <
 };
 
 export type CreateDireccionMutationResult = NonNullable<Awaited<ReturnType<typeof createDireccion>>>;
-export type CreateDireccionMutationBody = Direccion;
+export type CreateDireccionMutationBody = DireccionEscritura;
 export type CreateDireccionMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateDireccionMutationVariables = { data: Direccion };
+export type CreateDireccionMutationVariables = { data: DireccionEscritura };
 
 /** @summary Add new entity to Direcciones */
 export const injectCreateDireccion = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -335,7 +336,7 @@ export function injectGetDireccion<
 
 export const replaceDireccion = (
   id: number,
-  direccion: Direccion,
+  direccionEscritura: DireccionEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -344,7 +345,7 @@ export const replaceDireccion = (
       url: `/simaveh/Direcciones(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: direccion,
+      data: direccionEscritura,
       signal,
     },
     options,
@@ -390,9 +391,9 @@ export const getReplaceDireccionMutationOptions = <TError = ErroresValidacion | 
 };
 
 export type ReplaceDireccionMutationResult = NonNullable<Awaited<ReturnType<typeof replaceDireccion>>>;
-export type ReplaceDireccionMutationBody = Direccion;
+export type ReplaceDireccionMutationBody = DireccionEscritura;
 export type ReplaceDireccionMutationError = ErroresValidacion | void;
-export type ReplaceDireccionMutationVariables = { id: number; data: Direccion };
+export type ReplaceDireccionMutationVariables = { id: number; data: DireccionEscritura };
 
 /** @summary Reemplaza un/a Direccion existente (todas sus propiedades). */
 export const injectReplaceDireccion = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -420,7 +421,10 @@ export const deleteDireccion = (id: number, options?: SecondParameter<typeof htt
 
 export const getDeleteDireccionMutationKey = () => ['deleteDireccion'] as const;
 
-export const getDeleteDireccionMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteDireccionMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -457,11 +461,11 @@ export const getDeleteDireccionMutationOptions = <TError = void | ErrorResponse,
 
 export type DeleteDireccionMutationResult = NonNullable<Awaited<ReturnType<typeof deleteDireccion>>>;
 
-export type DeleteDireccionMutationError = void | ErrorResponse;
+export type DeleteDireccionMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteDireccionMutationVariables = { id: number };
 
 /** @summary Delete entity from Direcciones */
-export const injectDeleteDireccion = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteDireccion = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteDireccion>>,
     TError,
@@ -482,7 +486,7 @@ export const injectDeleteDireccion = <TError = void | ErrorResponse, TContext = 
 };
 export const updateDireccion = (
   id: number,
-  direccion: Direccion,
+  direccionEscritura: DireccionEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -491,7 +495,7 @@ export const updateDireccion = (
       url: `/simaveh/Direcciones(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: direccion,
+      data: direccionEscritura,
       signal,
     },
     options,
@@ -539,9 +543,9 @@ export const getUpdateDireccionMutationOptions = <
 };
 
 export type UpdateDireccionMutationResult = NonNullable<Awaited<ReturnType<typeof updateDireccion>>>;
-export type UpdateDireccionMutationBody = Direccion;
+export type UpdateDireccionMutationBody = DireccionEscritura;
 export type UpdateDireccionMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateDireccionMutationVariables = { id: number; data: Direccion };
+export type UpdateDireccionMutationVariables = { id: number; data: DireccionEscritura };
 
 /** @summary Update entity in Direcciones */
 export const injectUpdateDireccion = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {

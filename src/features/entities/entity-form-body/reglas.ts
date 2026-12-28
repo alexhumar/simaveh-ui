@@ -5,7 +5,8 @@ import { localAIso } from '../../../lib/fechas';
 
 /**
  * Reglas de validacion del formulario. Todas salen del contrato (via la metadata generada): obligatoriedad, minimos,
- * maximos y largos de cada campo, y las reglas entre campos (comparaciones y "al menos uno").
+ * maximos, largos y formatos de cada campo, y las reglas entre campos (comparaciones y "al menos uno"). Los textos se
+ * recortan (y se pasan a mayusculas si la API los guarda asi) antes de validar, como hace la API.
  */
 
 export const REQUIRED = 'Campo obligatorio.';
@@ -15,17 +16,24 @@ export function fieldSchema(field: FieldMeta, isKey: boolean): z.ZodType {
   switch (field.kind) {
     case 'string': {
       let s = z.string({ error: REQUIRED }).trim();
+      if (field.mayusculas) s = s.toUpperCase();
       if (field.maxLength !== undefined) s = s.max(field.maxLength, `Máximo ${field.maxLength} caracteres.`);
+      // El formato aplica solo si el campo tiene valor: un vacio es "obligatorio" o, si es opcional, null.
+      const patron = field.pattern === undefined ? undefined : new RegExp(field.pattern);
+      const conFormato = (t: z.ZodString) =>
+        patron ? t.refine((v) => v === '' || patron.test(v), field.mensajePatron ?? 'Formato inválido.') : t;
       if (isKey || !field.nullable) {
         s = s.min(1, REQUIRED);
         if (field.minLength !== undefined && field.minLength > 1)
           s = s.min(field.minLength, `Mínimo ${field.minLength} caracteres.`);
-        return s;
+        return conFormato(s);
       }
       // Opcional: vacio se guarda como null (un minimo de largo aplica solo si se completa).
       const minimo = field.minLength ?? 0;
       if (minimo > 1) s = s.refine((v) => v === '' || v.length >= minimo, `Mínimo ${minimo} caracteres.`);
-      return s.transform((v) => (v === '' ? null : v)).nullable();
+      return conFormato(s)
+        .transform((v) => (v === '' ? null : v))
+        .nullable();
     }
     case 'integer':
     case 'decimal': {

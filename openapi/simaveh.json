@@ -2,8 +2,8 @@
   "openapi": "3.0.4",
   "info": {
     "title": "SiMaVeh API",
-    "description": "API REST OData de SiMaVeh para la administracion y el registro de mantenimientos vehiculares.\n\n- El contrato OData completo (CSDL) esta en `GET /simaveh/$metadata`.\n- Las colecciones admiten las opciones de consulta de OData indicadas en cada operacion ($filter, $select, $orderby, $top, $skip, $count y, donde corresponde, $expand).\n- Las colecciones paginan desde el servidor: cada operacion indica en `x-simaveh-tamanio-pagina` el maximo de elementos por respuesta. Un `$top` mayor devuelve esa cantidad y un `@odata.nextLink` con el resto.\n- Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.\n- Las operaciones `$ref` reciben en el cuerpo `{\"@odata.id\": \"<url de la entidad relacionada>\"}` y responden 501 si la navegacion no admite referencias en ese recurso.\n- Los errores con cuerpo responden una lista JSON de mensajes (`[\"mensaje\", ...]`, esquema `ErroresValidacion`): 400 por validacion, cuerpo mal formado, enlace de `$ref` invalido u opcion de consulta invalida; 409 si el registro esta relacionado con otros datos; 500 si es inesperado. Los esquemas publican las reglas de los validadores: obligatoriedad (no nullable, minLength), minimos, maximos y largos, y las reglas entre campos en `x-simaveh-comparaciones` (en la propiedad) y `x-simaveh-al-menos-uno` (en la entidad).\n- Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).",
-    "version": "0.16.0"
+    "description": "API REST OData de SiMaVeh para la administracion y el registro de mantenimientos vehiculares.\n\n- El contrato OData completo (CSDL) esta en `GET /simaveh/$metadata`.\n- Las colecciones admiten las opciones de consulta de OData indicadas en cada operacion ($filter, $select, $orderby, $top, $skip, $count y, donde corresponde, $expand).\n- Las colecciones paginan desde el servidor: cada operacion indica en `x-simaveh-tamanio-pagina` el maximo de elementos por respuesta. Un `$top` mayor devuelve esa cantidad y un `@odata.nextLink` con el resto.\n- Las claves de texto (por ejemplo Monedas) se escriben entre comillas simples: `Monedas('ARS')`.\n- Las altas y ediciones asignan las relaciones simples en el mismo cuerpo, como enlaces: `\"Navegacion@odata.bind\": \"<url de la entidad relacionada>\"` (esquemas `<Entidad>Escritura`). La entidad y sus relaciones se guardan juntas: si un enlace no es valido, no existe o la entidad resultante no cumple las reglas, no se guarda nada. Las entidades anidadas y las colecciones no van en el cuerpo.\n- Las operaciones `$ref` reciben en el cuerpo `{\"@odata.id\": \"<url de la entidad relacionada>\"}` y responden 501 si la navegacion no admite referencias en ese recurso. Las colecciones se modifican solo asi.\n- Los errores con cuerpo responden una lista JSON de mensajes (`[\"mensaje\", ...]`, esquema `ErroresValidacion`): 400 por validacion, cuerpo mal formado, enlace invalido u opcion de consulta invalida; 409 si se borra un registro relacionado con otros datos (el mensaje dice cuales); 500 si es inesperado. Los esquemas publican las reglas de los validadores: obligatoriedad (no nullable, minLength), minimos, maximos y largos, y las reglas entre campos en `x-simaveh-comparaciones` (en la propiedad) y `x-simaveh-al-menos-uno` (en la entidad).\n- Autenticacion: `POST /auth/login` devuelve un token JWT que se envia en cada pedido como `Authorization: Bearer <token>`. Sin token valido se responde 401. La lectura esta permitida a cualquier cuenta; las operaciones de escritura indican en `x-simaveh-roles` los roles que pueden ejecutarlas (si no, 403).",
+    "version": "0.21.0"
   },
   "servers": [
     {
@@ -173,7 +173,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -309,7 +309,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -377,6 +377,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -426,7 +436,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1290,7 +1300,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Automovil"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.AutomovilEscritura"
               }
             }
           },
@@ -1308,7 +1318,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1447,7 +1457,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Automovil"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.AutomovilEscritura"
               }
             }
           },
@@ -1458,7 +1468,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1527,6 +1537,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -1566,7 +1586,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Automovil"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.AutomovilEscritura"
               }
             }
           },
@@ -1577,7 +1597,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2218,7 +2238,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ServicioReparador"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ServicioReparadorEscritura"
               }
             }
           },
@@ -2236,7 +2256,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2725,7 +2745,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2874,7 +2894,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2942,6 +2962,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -2991,7 +3021,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3567,7 +3597,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Direccion"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.DireccionEscritura"
               }
             }
           },
@@ -3585,7 +3615,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3723,7 +3753,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Direccion"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.DireccionEscritura"
               }
             }
           },
@@ -3734,7 +3764,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3802,6 +3832,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -3840,7 +3880,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Direccion"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.DireccionEscritura"
               }
             }
           },
@@ -3851,7 +3891,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4345,7 +4385,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.EntidadReparadora"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.EntidadReparadoraEscritura"
               }
             }
           },
@@ -4363,7 +4403,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4501,7 +4541,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.EntidadReparadora"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.EntidadReparadoraEscritura"
               }
             }
           },
@@ -4512,7 +4552,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4580,6 +4620,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -4618,7 +4668,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.EntidadReparadora"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.EntidadReparadoraEscritura"
               }
             }
           },
@@ -4629,7 +4679,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5535,7 +5585,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5560,9 +5610,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       }
     },
     "/simaveh/EquipamientosAirbags({Id})": {
@@ -5669,7 +5717,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5693,9 +5741,7 @@
             "bearer": []
           }
         ],
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       },
       "delete": {
         "tags": [
@@ -5736,6 +5782,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -5746,9 +5802,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       },
       "patch": {
         "tags": [
@@ -5784,7 +5838,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5812,9 +5866,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       }
     },
     "/simaveh/EquipamientosAirbags({Id})/Acompanante": {
@@ -6520,7 +6572,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6656,7 +6708,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6724,6 +6776,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -6773,7 +6835,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7138,7 +7200,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.FuenteEnergia"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.FuenteEnergiaEscritura"
               }
             }
           },
@@ -7156,7 +7218,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7294,7 +7356,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.FuenteEnergia"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.FuenteEnergiaEscritura"
               }
             }
           },
@@ -7305,7 +7367,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7373,6 +7435,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -7411,7 +7483,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.FuenteEnergia"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.FuenteEnergiaEscritura"
               }
             }
           },
@@ -7422,7 +7494,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8162,7 +8234,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.GrupoModelo"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.GrupoModeloEscritura"
               }
             }
           },
@@ -8180,7 +8252,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8318,7 +8390,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.GrupoModelo"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.GrupoModeloEscritura"
               }
             }
           },
@@ -8329,7 +8401,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8397,6 +8469,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -8435,7 +8517,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.GrupoModelo"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.GrupoModeloEscritura"
               }
             }
           },
@@ -8446,7 +8528,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8880,7 +8962,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Kit"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.KitEscritura"
               }
             }
           },
@@ -8898,7 +8980,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9036,7 +9118,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Kit"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.KitEscritura"
               }
             }
           },
@@ -9047,7 +9129,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9115,6 +9197,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -9153,7 +9245,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Kit"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.KitEscritura"
               }
             }
           },
@@ -9164,7 +9256,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9999,7 +10091,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Localidad"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.LocalidadEscritura"
               }
             }
           },
@@ -10017,7 +10109,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10155,7 +10247,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Localidad"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.LocalidadEscritura"
               }
             }
           },
@@ -10166,7 +10258,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10234,6 +10326,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -10272,7 +10374,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Localidad"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.LocalidadEscritura"
               }
             }
           },
@@ -10283,7 +10385,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10813,7 +10915,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Mantenimiento"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.MantenimientoEscritura"
               }
             }
           },
@@ -10831,7 +10933,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10969,7 +11071,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Mantenimiento"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.MantenimientoEscritura"
               }
             }
           },
@@ -10980,7 +11082,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11049,6 +11151,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -11088,7 +11200,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Mantenimiento"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.MantenimientoEscritura"
               }
             }
           },
@@ -11099,7 +11211,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11893,7 +12005,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12042,7 +12154,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12110,6 +12222,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -12159,7 +12281,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12735,7 +12857,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ModeloVehiculo"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ModeloVehiculoEscritura"
               }
             }
           },
@@ -12753,7 +12875,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12891,7 +13013,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ModeloVehiculo"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ModeloVehiculoEscritura"
               }
             }
           },
@@ -12902,7 +13024,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12970,6 +13092,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -13008,7 +13140,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ModeloVehiculo"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ModeloVehiculoEscritura"
               }
             }
           },
@@ -13019,7 +13151,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14399,7 +14531,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14533,7 +14665,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14600,6 +14732,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -14648,7 +14790,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14915,7 +15057,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Neumatico"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.NeumaticoEscritura"
               }
             }
           },
@@ -14933,7 +15075,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15071,7 +15213,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Neumatico"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.NeumaticoEscritura"
               }
             }
           },
@@ -15082,7 +15224,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15150,6 +15292,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -15188,7 +15340,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Neumatico"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.NeumaticoEscritura"
               }
             }
           },
@@ -15199,7 +15351,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16322,7 +16474,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16471,7 +16623,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16539,6 +16691,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -16588,7 +16750,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17096,7 +17258,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Partido"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PartidoEscritura"
               }
             }
           },
@@ -17114,7 +17276,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17252,7 +17414,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Partido"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PartidoEscritura"
               }
             }
           },
@@ -17263,7 +17425,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17331,6 +17493,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -17369,7 +17541,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Partido"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PartidoEscritura"
               }
             }
           },
@@ -17380,7 +17552,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18051,7 +18223,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PeriodicidadMantenimiento"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PeriodicidadMantenimientoEscritura"
               }
             }
           },
@@ -18069,7 +18241,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18207,7 +18379,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PeriodicidadMantenimiento"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PeriodicidadMantenimientoEscritura"
               }
             }
           },
@@ -18218,7 +18390,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18286,6 +18458,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -18324,7 +18506,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PeriodicidadMantenimiento"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PeriodicidadMantenimientoEscritura"
               }
             }
           },
@@ -18335,7 +18517,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19242,7 +19424,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Pieza"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PiezaEscritura"
               }
             }
           },
@@ -19260,7 +19442,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19398,7 +19580,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Pieza"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PiezaEscritura"
               }
             }
           },
@@ -19409,7 +19591,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19477,6 +19659,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -19515,7 +19707,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Pieza"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PiezaEscritura"
               }
             }
           },
@@ -19526,7 +19718,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19971,7 +20163,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PresionNeumatico"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PresionNeumaticoEscritura"
               }
             }
           },
@@ -19989,7 +20181,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20127,7 +20319,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PresionNeumatico"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PresionNeumaticoEscritura"
               }
             }
           },
@@ -20138,7 +20330,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20206,6 +20398,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -20244,7 +20446,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PresionNeumatico"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PresionNeumaticoEscritura"
               }
             }
           },
@@ -20255,7 +20457,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21185,7 +21387,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Provincia"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ProvinciaEscritura"
               }
             }
           },
@@ -21203,7 +21405,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21341,7 +21543,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Provincia"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ProvinciaEscritura"
               }
             }
           },
@@ -21352,7 +21554,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21420,6 +21622,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -21458,7 +21670,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Provincia"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ProvinciaEscritura"
               }
             }
           },
@@ -21469,7 +21681,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22140,7 +22352,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Reparador"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ReparadorEscritura"
               }
             }
           },
@@ -22158,7 +22370,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22296,7 +22508,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Reparador"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ReparadorEscritura"
               }
             }
           },
@@ -22307,7 +22519,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22375,6 +22587,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -22413,7 +22635,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Reparador"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ReparadorEscritura"
               }
             }
           },
@@ -22424,7 +22646,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23503,7 +23725,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Repuesto"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.RepuestoEscritura"
               }
             }
           },
@@ -23521,7 +23743,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23659,7 +23881,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Repuesto"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.RepuestoEscritura"
               }
             }
           },
@@ -23670,7 +23892,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23738,6 +23960,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -23776,7 +24008,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Repuesto"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.RepuestoEscritura"
               }
             }
           },
@@ -23787,7 +24019,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24921,7 +25153,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ServicioReparador"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ServicioReparadorEscritura"
               }
             }
           },
@@ -24939,7 +25171,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25077,7 +25309,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ServicioReparador"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ServicioReparadorEscritura"
               }
             }
           },
@@ -25088,7 +25320,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25157,6 +25389,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -25196,7 +25438,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ServicioReparador"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ServicioReparadorEscritura"
               }
             }
           },
@@ -25207,7 +25449,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25741,7 +25983,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Mantenimiento"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.MantenimientoEscritura"
               }
             }
           },
@@ -25759,7 +26001,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26399,7 +26641,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Telefono"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.TelefonoEscritura"
               }
             }
           },
@@ -26417,7 +26659,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26555,7 +26797,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Telefono"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.TelefonoEscritura"
               }
             }
           },
@@ -26566,7 +26808,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26635,6 +26877,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -26674,7 +26926,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Telefono"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.TelefonoEscritura"
               }
             }
           },
@@ -26685,7 +26937,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26748,8 +27000,8 @@
                   "type": "object",
                   "properties": {
                     "value": {
-                      "type": "integer",
-                      "format": "int32"
+                      "type": "string",
+                      "nullable": true
                     }
                   }
                 }
@@ -27122,7 +27374,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.TipoCambio"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.TipoCambioEscritura"
               }
             }
           },
@@ -27140,7 +27392,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27278,7 +27530,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.TipoCambio"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.TipoCambioEscritura"
               }
             }
           },
@@ -27289,7 +27541,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27357,6 +27609,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -27395,7 +27657,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.TipoCambio"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.TipoCambioEscritura"
               }
             }
           },
@@ -27406,7 +27668,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28001,7 +28263,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28137,7 +28399,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28205,6 +28467,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -28254,7 +28526,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28624,7 +28896,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28760,7 +29032,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28828,6 +29100,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -28877,7 +29159,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29247,7 +29529,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29383,7 +29665,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29451,6 +29733,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -29500,7 +29792,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29870,7 +30162,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30006,7 +30298,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30074,6 +30366,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -30123,7 +30425,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30493,7 +30795,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30518,9 +30820,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       }
     },
     "/simaveh/UbicacionesPieza({Id})": {
@@ -30627,7 +30927,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30651,9 +30951,7 @@
             "bearer": []
           }
         ],
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       },
       "delete": {
         "tags": [
@@ -30694,6 +30992,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -30704,9 +31012,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       },
       "patch": {
         "tags": [
@@ -30742,7 +31048,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30770,9 +31076,7 @@
           }
         ],
         "x-ms-docs-operation-type": "operation",
-        "x-simaveh-roles": [
-          "Administrador"
-        ]
+        "x-simaveh-roles": []
       }
     },
     "/simaveh/UbicacionesPieza({Id})/Izquierda": {
@@ -31101,7 +31405,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Usuario"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.UsuarioEscritura"
               }
             }
           },
@@ -31119,7 +31423,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31257,7 +31561,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Usuario"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.UsuarioEscritura"
               }
             }
           },
@@ -31268,7 +31572,7 @@
             "description": "Entidad actualizada."
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31337,6 +31641,16 @@
           "404": {
             "description": "No existe una entidad con esa clave."
           },
+          "409": {
+            "description": "Esta relacionado con otros datos (el mensaje dice cuales): hay que quitarlos o reasignarlos antes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
           "default": {
             "$ref": "#/components/responses/error"
           }
@@ -31375,7 +31689,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Usuario"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.UsuarioEscritura"
               }
             }
           },
@@ -31386,7 +31700,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31835,7 +32149,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Telefono"
+                "$ref": "#/components/schemas/SiMaVeh.Domain.Models.TelefonoEscritura"
               }
             }
           },
@@ -31853,7 +32167,7 @@
             }
           },
           "400": {
-            "description": "Errores de validacion de la entidad o cuerpo mal formado.",
+            "description": "Errores de validacion de la entidad, cuerpo mal formado o enlace (`Navegacion@odata.bind`) invalido o inexistente: no se guarda nada.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32410,7 +32724,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Inicia sesion y devuelve un token JWT.",
+        "summary": "Inicia sesion: devuelve el token de acceso (JWT) y el de refresco.",
         "operationId": "Auth.Login",
         "requestBody": {
           "content": {
@@ -32500,7 +32814,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Cambia la contrasena de la cuenta actual y devuelve un token nuevo (el anterior deja de valer).",
+        "summary": "Cambia la contrasena de la cuenta actual y devuelve una sesion nueva (los tokens anteriores, de acceso y de refresco, dejan de valer).",
         "operationId": "Auth.CambiarPassword",
         "requestBody": {
           "content": {
@@ -32542,6 +32856,82 @@
             "bearer": []
           }
         ]
+      }
+    },
+    "/auth/refrescar": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Renueva la sesion con el token de refresco: devuelve tokens nuevos (el de refresco presentado deja de valer).",
+        "description": "Cada token de refresco se canjea una sola vez. Presentar uno ya canjeado corta la sesion, salvo apenas despues del canje (dos pestañas a la vez).",
+        "operationId": "Auth.Refrescar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudRefresco"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Sesion renovada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaLogin"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta el token de refresco.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "El token de refresco no vale: vencio, se revoco o ya se canjeo, o la cuenta cambio (contrasena, rol, bloqueo).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroresValidacion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/cerrar-sesion": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Cierra la sesion: el token de refresco deja de valer.",
+        "operationId": "Auth.CerrarSesion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudRefresco"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Sesion cerrada (tambien si el token no existia)."
+          }
+        }
       }
     },
     "/auth/cuentas": {
@@ -32913,101 +33303,92 @@
   },
   "components": {
     "schemas": {
-      "SolicitudCambioPassword": {
-        "required": [
-          "passwordActual",
-          "passwordNueva"
-        ],
-        "type": "object",
-        "properties": {
-          "passwordActual": {
-            "type": "string"
+      "SiMaVeh.Domain.Models.FuenteEnergiaEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.FuenteEnergia"
           },
-          "passwordNueva": {
-            "type": "string"
-          }
-        }
-      },
-      "RespuestaLogin": {
-        "required": [
-          "token",
-          "expiraEn",
-          "cuenta"
-        ],
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string"
-          },
-          "expiraEn": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "cuenta": {
-            "$ref": "#/components/schemas/Cuenta"
-          }
-        }
-      },
-      "SolicitudLogin": {
-        "required": [
-          "usuario",
-          "password"
-        ],
-        "type": "object",
-        "properties": {
-          "usuario": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
-          }
-        }
-      },
-      "Cuenta": {
-        "required": [
-          "id",
-          "usuario",
-          "roles",
-          "bloqueada",
-          "debeCambiarPassword"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "usuario": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "roles": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "Administrador",
-                "Usuario"
-              ],
-              "type": "string"
+          {
+            "type": "object",
+            "properties": {
+              "Marca@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Marca (Marca): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "TipoFuenteEnergia@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de TipoFuenteEnergia (TipoFuenteEnergia): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
             }
-          },
-          "usuarioId": {
-            "type": "integer",
-            "description": "Id del Usuario del dominio vinculado.",
-            "format": "int64",
-            "nullable": true
-          },
-          "bloqueada": {
-            "type": "boolean"
-          },
-          "debeCambiarPassword": {
-            "type": "boolean",
-            "description": "La contrasena fue asignada por otra persona y conviene cambiarla."
           }
-        }
+        ],
+        "description": "Cuerpo del alta o la edicion de FuenteEnergia: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.EntidadReparadoraEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.EntidadReparadora"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Direccion@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Direccion (Direccion): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "TipoEntidadReparadora@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de TipoEntidadReparadora (TipoEntidadReparadora): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de EntidadReparadora: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.DireccionEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Direccion"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Localidad@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Localidad (Localidad): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Direccion: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.AutomovilEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Automovil"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ModeloVehiculo@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de ModeloVehiculo (ModeloVehiculo): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "Usuario@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Usuario (Usuario): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Automovil: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
       },
       "ODataCountResponse": {
         "type": "number",
@@ -33171,7 +33552,10 @@
             "properties": {
               "Patente": {
                 "minLength": 1,
-                "type": "string"
+                "pattern": "^([A-Z]{3}[0-9]{3}|[A-Z]{2}[0-9]{3}[A-Z]{2}|[A-Z]{3}[0-9]{4})$",
+                "type": "string",
+                "x-simaveh-mayusculas": true,
+                "x-simaveh-mensaje-patron": "La patente tiene que tener el formato AAA123, AA123BB o ABC1234."
               },
               "NumeroChasis": {
                 "minLength": 1,
@@ -33459,8 +33843,11 @@
             "type": "string"
           },
           "CPA": {
-            "minLength": 1,
-            "type": "string"
+            "pattern": "^([A-Z][0-9]{4}[A-Z]{3}|[0-9]{4,5})?$",
+            "type": "string",
+            "nullable": true,
+            "x-simaveh-mayusculas": true,
+            "x-simaveh-mensaje-patron": "El código postal tiene que ser un CPA (A1234ABC) o tener 4 o 5 dígitos."
           },
           "Id": {
             "type": "number",
@@ -33654,7 +34041,11 @@
             "type": "string"
           },
           "Id": {
-            "type": "string"
+            "minLength": 1,
+            "pattern": "^[A-Z]{3}$",
+            "type": "string",
+            "x-simaveh-mayusculas": true,
+            "x-simaveh-mensaje-patron": "El código de la moneda tiene que tener tres letras (código ISO 4217, por ejemplo ARS)."
           }
         }
       },
@@ -34159,11 +34550,11 @@
         "type": "object",
         "properties": {
           "Numero": {
-            "maximum": 2147483647,
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "type": "number",
-            "format": "int32"
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^\\+?[0-9]+([ -][0-9]+)*$",
+            "type": "string",
+            "x-simaveh-mensaje-patron": "El teléfono solo puede tener dígitos, un + al principio y espacios o guiones entre los números."
           },
           "Id": {
             "type": "number",
@@ -34802,6 +35193,485 @@
           "type": "string"
         },
         "description": "Mensajes de error del pedido: el formato de todos los errores con cuerpo de la API (400, 409 y 500)."
+      },
+      "SiMaVeh.Domain.Models.GrupoModeloEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.GrupoModelo"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Marca@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Marca (Marca): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de GrupoModelo: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.KitEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Kit"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Marca@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Marca (Marca): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Kit: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.LocalidadEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Localidad"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Partido@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Partido (Partido): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Localidad: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.MantenimientoEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Mantenimiento"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "MonedaMontoRecambio@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de MonedaMontoRecambio (Moneda): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "Recambio@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Recambio (Recambio): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "Reparador@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Reparador (Reparador): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "ServicioReparador@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de ServicioReparador (ServicioReparador): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Mantenimiento: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.ModeloVehiculoEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ModeloVehiculo"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Airbags@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Airbags (EquipamientoAirbags): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "GrupoModelo@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de GrupoModelo (GrupoModelo): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "TipoFuenteEnergia@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de TipoFuenteEnergia (TipoFuenteEnergia): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de ModeloVehiculo: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.NeumaticoEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Neumatico"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Marca@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Marca (Marca): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Neumatico: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.PartidoEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Partido"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Provincia@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Provincia (Provincia): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Partido: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.PeriodicidadMantenimientoEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PeriodicidadMantenimiento"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ModeloVehiculo@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de ModeloVehiculo (ModeloVehiculo): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "Repuesto@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Repuesto (Repuesto): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de PeriodicidadMantenimiento: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.PiezaEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Pieza"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "UbicacionPieza@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de UbicacionPieza (UbicacionPieza): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Pieza: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.PresionNeumaticoEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.PresionNeumatico"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Neumatico@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Neumatico (Neumatico): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de PresionNeumatico: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.ProvinciaEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Provincia"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Pais@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Pais (Pais): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Provincia: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.ReparadorEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Reparador"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "TipoDocumento@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de TipoDocumento (TipoDocumento): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Reparador: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.RepuestoEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Repuesto"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Marca@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Marca (Marca): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "TargetMantenimiento@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de TargetMantenimiento (TargetMantenimiento): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Repuesto: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.ServicioReparadorEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.ServicioReparador"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "EntidadReparadora@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de EntidadReparadora (EntidadReparadora): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "MonedaMontoManoObra@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de MonedaMontoManoObra (Moneda): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "Vehiculo@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Vehiculo (Vehiculo): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de ServicioReparador: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.TelefonoEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Telefono"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Persona@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de Persona (Persona): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "TipoTelefono@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de TipoTelefono (TipoTelefono): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Telefono: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.TipoCambioEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.TipoCambio"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "MonedaDestino@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de MonedaDestino (Moneda): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              },
+              "MonedaOrigen@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de MonedaOrigen (Moneda): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de TipoCambio: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "SiMaVeh.Domain.Models.UsuarioEscritura": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SiMaVeh.Domain.Models.Usuario"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "TipoDocumento@odata.bind": {
+                "type": "string",
+                "description": "Enlace a la entidad de TipoDocumento (TipoDocumento): su URL, por ejemplo .../<Set>(1).",
+                "format": "uri"
+              }
+            }
+          }
+        ],
+        "description": "Cuerpo del alta o la edicion de Usuario: sus propiedades y, como enlaces, sus relaciones simples, que se guardan junto con la entidad."
+      },
+      "Cuenta": {
+        "required": [
+          "id",
+          "usuario",
+          "roles",
+          "bloqueada",
+          "debeCambiarPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "usuario": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "Administrador",
+                "Usuario"
+              ],
+              "type": "string"
+            }
+          },
+          "usuarioId": {
+            "type": "integer",
+            "description": "Id del Usuario del dominio vinculado.",
+            "format": "int64",
+            "nullable": true
+          },
+          "bloqueada": {
+            "type": "boolean"
+          },
+          "debeCambiarPassword": {
+            "type": "boolean",
+            "description": "La contrasena fue asignada por otra persona y conviene cambiarla."
+          }
+        }
+      },
+      "SolicitudLogin": {
+        "required": [
+          "usuario",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "usuario": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "RespuestaLogin": {
+        "required": [
+          "token",
+          "expiraEn",
+          "tokenRefresco",
+          "tokenRefrescoExpiraEn",
+          "cuenta"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token de acceso (JWT), para Authorization: Bearer."
+          },
+          "expiraEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tokenRefresco": {
+            "type": "string",
+            "description": "Token de refresco, para POST /auth/refrescar y /auth/cerrar-sesion. Se canjea una sola vez."
+          },
+          "tokenRefrescoExpiraEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cuenta": {
+            "$ref": "#/components/schemas/Cuenta"
+          }
+        }
+      },
+      "SolicitudRefresco": {
+        "required": [
+          "tokenRefresco"
+        ],
+        "type": "object",
+        "properties": {
+          "tokenRefresco": {
+            "type": "string"
+          }
+        }
+      },
+      "SolicitudCambioPassword": {
+        "required": [
+          "passwordActual",
+          "passwordNueva"
+        ],
+        "type": "object",
+        "properties": {
+          "passwordActual": {
+            "type": "string"
+          },
+          "passwordNueva": {
+            "type": "string"
+          }
+        }
       },
       "SolicitudAltaCuenta": {
         "required": [
@@ -35855,7 +36725,7 @@
       },
       "SiMaVeh.Domain.Models.Telefono": {
         "value": {
-          "Numero": 0,
+          "Numero": "string",
           "Id": 0,
           "TipoTelefono": {
             "@odata.type": "SiMaVeh.Domain.Models.TipoTelefono"

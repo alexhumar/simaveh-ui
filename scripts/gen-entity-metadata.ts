@@ -97,6 +97,12 @@ function fieldOf(name: string, schema: Json) {
     field.kind = schema.format === 'date-time' ? 'datetime' : 'string';
     if (field.kind === 'string' && schema.minLength !== undefined) field.minLength = schema.minLength;
     if (field.kind === 'string' && schema.maxLength !== undefined) field.maxLength = schema.maxLength;
+    // Formato (Matches del validador) con el mensaje de la API, y si la API guarda el valor en mayusculas.
+    if (field.kind === 'string' && schema.pattern !== undefined) {
+      field.pattern = schema.pattern;
+      field.mensajePatron = schema['x-simaveh-mensaje-patron'] ?? 'Formato inválido.';
+    }
+    if (field.kind === 'string' && schema['x-simaveh-mayusculas'] === true) field.mayusculas = true;
   } else if (schema.type === 'number' || schema.type === 'integer') {
     field.kind =
       schema.format === 'decimal' || schema.format === 'double' || schema.format === 'float' ? 'decimal' : 'integer';
@@ -161,9 +167,11 @@ for (const { set, type, entityPath } of sets) {
 
   // Roles por operacion (extension x-simaveh-roles de la matriz de acceso de la API):
   // alta = POST /Set, modificacion = PATCH /Set(k) (tambien vale para $ref), baja = DELETE /Set(k).
+  // Una lista vacia es una operacion que ningun rol puede hacer (catalogos de solo lectura, API 0.19.0); que falte la
+  // extension es un error del contrato.
   const roles = (op: Json | undefined, operacion: string): string[] => {
     const r = op?.['x-simaveh-roles'];
-    if (!r?.length) throw new Error(`${set}: el contrato no declara x-simaveh-roles en ${operacion}`);
+    if (!Array.isArray(r)) throw new Error(`${set}: el contrato no declara x-simaveh-roles en ${operacion}`);
     return r;
   };
   const rolesAlta = roles(spec.paths[`${API_ROOT}${set}`]?.post, 'el POST');

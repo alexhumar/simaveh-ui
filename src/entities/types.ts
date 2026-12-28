@@ -18,6 +18,11 @@ export interface FieldMeta {
   maxExclusive?: boolean;
   minLength?: number;
   maxLength?: number;
+  /** Formato del texto (pattern del contrato), con el mensaje de la API (x-simaveh-mensaje-patron). */
+  pattern?: string;
+  mensajePatron?: string;
+  /** La API guarda el texto en mayúsculas (x-simaveh-mayusculas): el formato se valida sobre el valor en mayúsculas. */
+  mayusculas?: boolean;
   /** Reglas que comparan el campo con otro de la entidad (x-simaveh-comparaciones). */
   comparaciones?: Comparacion[];
 }

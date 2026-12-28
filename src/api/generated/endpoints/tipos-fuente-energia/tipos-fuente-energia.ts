@@ -431,7 +431,10 @@ export const deleteTipoFuenteEnergia = (
 
 export const getDeleteTipoFuenteEnergiaMutationKey = () => ['deleteTipoFuenteEnergia'] as const;
 
-export const getDeleteTipoFuenteEnergiaMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteTipoFuenteEnergiaMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -469,11 +472,14 @@ export const getDeleteTipoFuenteEnergiaMutationOptions = <TError = void | ErrorR
 
 export type DeleteTipoFuenteEnergiaMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTipoFuenteEnergia>>>;
 
-export type DeleteTipoFuenteEnergiaMutationError = void | ErrorResponse;
+export type DeleteTipoFuenteEnergiaMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteTipoFuenteEnergiaMutationVariables = { id: number };
 
 /** @summary Delete entity from TiposFuenteEnergia */
-export const injectDeleteTipoFuenteEnergia = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteTipoFuenteEnergia = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteTipoFuenteEnergia>>,
     TError,

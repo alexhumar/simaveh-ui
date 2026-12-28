@@ -26,6 +26,7 @@ import type {
   ListModeloVehiculoParams,
   ModeloVehiculo,
   ModeloVehiculoCollectionResponseResponse,
+  ModeloVehiculoEscritura,
   ModelosVehiculoGetAirbagsParams,
   ModelosVehiculoGetGrupoModeloParams,
   ModelosVehiculoGetTipoFuenteEnergiaParams,
@@ -185,7 +186,7 @@ export function injectListModeloVehiculo<
 }
 
 export const createModeloVehiculo = (
-  modeloVehiculo: ModeloVehiculo,
+  modeloVehiculoEscritura: ModeloVehiculoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -194,7 +195,7 @@ export const createModeloVehiculo = (
       url: `/simaveh/ModelosVehiculo`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: modeloVehiculo,
+      data: modeloVehiculoEscritura,
       signal,
     },
     options,
@@ -243,9 +244,9 @@ export const getCreateModeloVehiculoMutationOptions = <
 };
 
 export type CreateModeloVehiculoMutationResult = NonNullable<Awaited<ReturnType<typeof createModeloVehiculo>>>;
-export type CreateModeloVehiculoMutationBody = ModeloVehiculo;
+export type CreateModeloVehiculoMutationBody = ModeloVehiculoEscritura;
 export type CreateModeloVehiculoMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateModeloVehiculoMutationVariables = { data: ModeloVehiculo };
+export type CreateModeloVehiculoMutationVariables = { data: ModeloVehiculoEscritura };
 
 /** @summary Add new entity to ModelosVehiculo */
 export const injectCreateModeloVehiculo = <
@@ -353,7 +354,7 @@ export function injectGetModeloVehiculo<
 
 export const replaceModeloVehiculo = (
   id: number,
-  modeloVehiculo: ModeloVehiculo,
+  modeloVehiculoEscritura: ModeloVehiculoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -362,7 +363,7 @@ export const replaceModeloVehiculo = (
       url: `/simaveh/ModelosVehiculo(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: modeloVehiculo,
+      data: modeloVehiculoEscritura,
       signal,
     },
     options,
@@ -408,9 +409,9 @@ export const getReplaceModeloVehiculoMutationOptions = <TError = ErroresValidaci
 };
 
 export type ReplaceModeloVehiculoMutationResult = NonNullable<Awaited<ReturnType<typeof replaceModeloVehiculo>>>;
-export type ReplaceModeloVehiculoMutationBody = ModeloVehiculo;
+export type ReplaceModeloVehiculoMutationBody = ModeloVehiculoEscritura;
 export type ReplaceModeloVehiculoMutationError = ErroresValidacion | void;
-export type ReplaceModeloVehiculoMutationVariables = { id: number; data: ModeloVehiculo };
+export type ReplaceModeloVehiculoMutationVariables = { id: number; data: ModeloVehiculoEscritura };
 
 /** @summary Reemplaza un/a ModeloVehiculo existente (todas sus propiedades). */
 export const injectReplaceModeloVehiculo = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -442,7 +443,10 @@ export const deleteModeloVehiculo = (
 
 export const getDeleteModeloVehiculoMutationKey = () => ['deleteModeloVehiculo'] as const;
 
-export const getDeleteModeloVehiculoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteModeloVehiculoMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -480,11 +484,14 @@ export const getDeleteModeloVehiculoMutationOptions = <TError = void | ErrorResp
 
 export type DeleteModeloVehiculoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteModeloVehiculo>>>;
 
-export type DeleteModeloVehiculoMutationError = void | ErrorResponse;
+export type DeleteModeloVehiculoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteModeloVehiculoMutationVariables = { id: number };
 
 /** @summary Delete entity from ModelosVehiculo */
-export const injectDeleteModeloVehiculo = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteModeloVehiculo = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteModeloVehiculo>>,
     TError,
@@ -505,7 +512,7 @@ export const injectDeleteModeloVehiculo = <TError = void | ErrorResponse, TConte
 };
 export const updateModeloVehiculo = (
   id: number,
-  modeloVehiculo: ModeloVehiculo,
+  modeloVehiculoEscritura: ModeloVehiculoEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -514,7 +521,7 @@ export const updateModeloVehiculo = (
       url: `/simaveh/ModelosVehiculo(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: modeloVehiculo,
+      data: modeloVehiculoEscritura,
       signal,
     },
     options,
@@ -563,9 +570,9 @@ export const getUpdateModeloVehiculoMutationOptions = <
 };
 
 export type UpdateModeloVehiculoMutationResult = NonNullable<Awaited<ReturnType<typeof updateModeloVehiculo>>>;
-export type UpdateModeloVehiculoMutationBody = ModeloVehiculo;
+export type UpdateModeloVehiculoMutationBody = ModeloVehiculoEscritura;
 export type UpdateModeloVehiculoMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateModeloVehiculoMutationVariables = { id: number; data: ModeloVehiculo };
+export type UpdateModeloVehiculoMutationVariables = { id: number; data: ModeloVehiculoEscritura };
 
 /** @summary Update entity in ModelosVehiculo */
 export const injectUpdateModeloVehiculo = <

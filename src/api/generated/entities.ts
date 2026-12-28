@@ -111,7 +111,10 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
         "name": "Patente",
         "nullable": false,
         "kind": "string",
-        "minLength": 1
+        "minLength": 1,
+        "pattern": "^([A-Z]{3}[0-9]{3}|[A-Z]{2}[0-9]{3}[A-Z]{2}|[A-Z]{3}[0-9]{4})$",
+        "mensajePatron": "La patente tiene que tener el formato AAA123, AA123BB o ABC1234.",
+        "mayusculas": true
       },
       {
         "name": "NumeroChasis",
@@ -421,15 +424,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     ],
     "alMenosUno": [],
     "navigations": [],
-    "rolesAlta": [
-      "Administrador"
-    ],
-    "rolesModificacion": [
-      "Administrador"
-    ],
-    "rolesBaja": [
-      "Administrador"
-    ],
+    "rolesAlta": [],
+    "rolesModificacion": [],
+    "rolesBaja": [],
     "altasDesdePadre": []
   },
   "Fluidos": {
@@ -659,9 +656,11 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       },
       {
         "name": "CPA",
-        "nullable": false,
+        "nullable": true,
         "kind": "string",
-        "minLength": 1
+        "pattern": "^([A-Z][0-9]{4}[A-Z]{3}|[0-9]{4,5})?$",
+        "mensajePatron": "El código postal tiene que ser un CPA (A1234ABC) o tener 4 o 5 dígitos.",
+        "mayusculas": true
       },
       {
         "name": "Id",
@@ -967,7 +966,11 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       {
         "name": "Id",
         "nullable": false,
-        "kind": "string"
+        "kind": "string",
+        "minLength": 1,
+        "pattern": "^[A-Z]{3}$",
+        "mensajePatron": "El código de la moneda tiene que tener tres letras (código ISO 4217, por ejemplo ARS).",
+        "mayusculas": true
       }
     ],
     "alMenosUno": [],
@@ -1758,10 +1761,11 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
       {
         "name": "Numero",
         "nullable": false,
-        "kind": "integer",
-        "min": 0,
-        "minExclusive": true,
-        "max": 2147483647
+        "kind": "string",
+        "minLength": 1,
+        "maxLength": 20,
+        "pattern": "^\\+?[0-9]+([ -][0-9]+)*$",
+        "mensajePatron": "El teléfono solo puede tener dígitos, un + al principio y espacios o guiones entre los números."
       },
       {
         "name": "Id",
@@ -2062,15 +2066,9 @@ export const ENTITY_METADATA: Record<EntitySet, EntityMeta> = {
     ],
     "alMenosUno": [],
     "navigations": [],
-    "rolesAlta": [
-      "Administrador"
-    ],
-    "rolesModificacion": [
-      "Administrador"
-    ],
-    "rolesBaja": [
-      "Administrador"
-    ],
+    "rolesAlta": [],
+    "rolesModificacion": [],
+    "rolesBaja": [],
     "altasDesdePadre": []
   },
   "Usuarios": {

@@ -33,13 +33,13 @@ Antes de generar, el contrato se ajusta, sin modificar el archivo:
 
 Además del cliente, se genera la metadata con la que se arman las pantallas genéricas:
 
-| Dato                                                                                                           | Uso en la interfaz                                    |
-| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Entity sets y tipos                                                                                            | Menú, rutas, títulos                                  |
-| Campos, con tipo, si aceptan nulos, mínimo, máximo y valores de enum                                           | Columnas, formato, inputs y validación del formulario |
-| Clave (nombre y si es numérica o de texto)                                                                     | URLs y formulario                                     |
-| Navegaciones, con sus sets destino (varios para los tipos abstractos) y si se pueden asignar, agregar o quitar | Selectores, links, colecciones del detalle            |
-| Roles por operación y altas desde el padre (`x-simaveh-roles`)                                                 | Permisos ([04](04-permisos-en-la-ui.md))              |
+| Dato                                                                                                                       | Uso en la interfaz                                    |
+| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Entity sets y tipos                                                                                                        | Menú, rutas, títulos                                  |
+| Campos, con tipo, si aceptan nulos, mínimo, máximo, largos, formato (`pattern` y su mensaje), mayúsculas y valores de enum | Columnas, formato, inputs y validación del formulario |
+| Clave (nombre y si es numérica o de texto)                                                                                 | URLs y formulario                                     |
+| Navegaciones, con sus sets destino (varios para los tipos abstractos) y si se pueden asignar, agregar o quitar             | Selectores, links, colecciones del detalle            |
+| Roles por operación y altas desde el padre (`x-simaveh-roles`)                                                             | Permisos ([04](04-permisos-en-la-ui.md))              |
 
 ## Reglas
 
@@ -54,4 +54,5 @@ Además del cliente, se genera la metadata con la que se arman las pantallas gen
 
 - **Desarrollo**: el servidor de desarrollo de Angular (`ng serve`, `http://localhost:5173`) hace de proxy de `/simaveh`, `/version`, `/auth` y `/mantenimientos-proximos` hacia la API (`API_PROXY_TARGET` en `.env`, por defecto `https://localhost:44340`; ver `proxy.conf.mjs`). Así se evitan los problemas de CORS y del certificado autofirmado.
 - **Producción**: `apiBaseUrl` en `src/environments/environment.production.ts` indica la URL de la API (vacía: mismo origen que el front). **Sin definir**: dónde y cómo se publica el front, y la configuración de CORS de la API ([pendientes](pendientes.md)).
-- Las relaciones (`$ref`) necesitan la URL absoluta de la entidad relacionada. Se arma con la raíz del servicio que informa la propia API, no con la del proxy.
+- Las relaciones (los enlaces `@odata.bind` del guardado y los `$ref` de las colecciones) necesitan la URL absoluta de la entidad relacionada. Se arma con la raíz del servicio que informa la propia API, no con la del proxy.
+- El cuerpo del alta y la edición es el tipo generado `<Entidad>Escritura` (la entidad más un `"<Relación>@odata.bind"` opcional por relación simple), que viene del contrato.

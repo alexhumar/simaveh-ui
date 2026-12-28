@@ -21,6 +21,7 @@ import type {
   GetKitParams,
   Kit,
   KitCollectionResponseResponse,
+  KitEscritura,
   KitsRepuestosGetMarcaParams,
   KitsRepuestosListRepuestosParams,
   ListKitParams,
@@ -169,13 +170,17 @@ export function injectListKit<
   return query;
 }
 
-export const createKit = (kit: Kit, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
+export const createKit = (
+  kitEscritura: KitEscritura,
+  options?: SecondParameter<typeof httpClient>,
+  signal?: AbortSignal,
+) => {
   return httpClient<Kit>(
     {
       url: `/simaveh/KitsRepuestos`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: kit,
+      data: kitEscritura,
       signal,
     },
     options,
@@ -213,9 +218,9 @@ export const getCreateKitMutationOptions = <TError = ErroresValidacion | void | 
 };
 
 export type CreateKitMutationResult = NonNullable<Awaited<ReturnType<typeof createKit>>>;
-export type CreateKitMutationBody = Kit;
+export type CreateKitMutationBody = KitEscritura;
 export type CreateKitMutationError = ErroresValidacion | void | ErrorResponse;
-export type CreateKitMutationVariables = { data: Kit };
+export type CreateKitMutationVariables = { data: KitEscritura };
 
 /** @summary Add new entity to KitsRepuestos */
 export const injectCreateKit = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {
@@ -309,7 +314,7 @@ export function injectGetKit<
 
 export const replaceKit = (
   id: number,
-  kit: Kit,
+  kitEscritura: KitEscritura,
   options?: SecondParameter<typeof httpClient>,
   signal?: AbortSignal,
 ) => {
@@ -318,7 +323,7 @@ export const replaceKit = (
       url: `/simaveh/KitsRepuestos(${id})`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: kit,
+      data: kitEscritura,
       signal,
     },
     options,
@@ -356,9 +361,9 @@ export const getReplaceKitMutationOptions = <TError = ErroresValidacion | void, 
 };
 
 export type ReplaceKitMutationResult = NonNullable<Awaited<ReturnType<typeof replaceKit>>>;
-export type ReplaceKitMutationBody = Kit;
+export type ReplaceKitMutationBody = KitEscritura;
 export type ReplaceKitMutationError = ErroresValidacion | void;
-export type ReplaceKitMutationVariables = { id: number; data: Kit };
+export type ReplaceKitMutationVariables = { id: number; data: KitEscritura };
 
 /** @summary Reemplaza un/a Kit existente (todas sus propiedades). */
 export const injectReplaceKit = <TError = ErroresValidacion | void, TContext = unknown>(options?: {
@@ -381,7 +386,7 @@ export const deleteKit = (id: number, options?: SecondParameter<typeof httpClien
 
 export const getDeleteKitMutationKey = () => ['deleteKit'] as const;
 
-export const getDeleteKitMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteKitMutationOptions = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -411,11 +416,11 @@ export const getDeleteKitMutationOptions = <TError = void | ErrorResponse, TCont
 
 export type DeleteKitMutationResult = NonNullable<Awaited<ReturnType<typeof deleteKit>>>;
 
-export type DeleteKitMutationError = void | ErrorResponse;
+export type DeleteKitMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteKitMutationVariables = { id: number };
 
 /** @summary Delete entity from KitsRepuestos */
-export const injectDeleteKit = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteKit = <TError = void | ErroresValidacion | ErrorResponse, TContext = unknown>(options?: {
   mutation?: CreateMutationOptions<Awaited<ReturnType<typeof deleteKit>>, TError, DeleteKitMutationVariables, TContext>;
   request?: SecondParameter<typeof httpClient>;
 }): CreateMutationResult<Awaited<ReturnType<typeof deleteKit>>, TError, DeleteKitMutationVariables, TContext> => {
@@ -424,13 +429,18 @@ export const injectDeleteKit = <TError = void | ErrorResponse, TContext = unknow
 
   return injectMutation(() => deleteKitMutationOptions);
 };
-export const updateKit = (id: number, kit: Kit, options?: SecondParameter<typeof httpClient>, signal?: AbortSignal) => {
+export const updateKit = (
+  id: number,
+  kitEscritura: KitEscritura,
+  options?: SecondParameter<typeof httpClient>,
+  signal?: AbortSignal,
+) => {
   return httpClient<void>(
     {
       url: `/simaveh/KitsRepuestos(${id})`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      data: kit,
+      data: kitEscritura,
       signal,
     },
     options,
@@ -468,9 +478,9 @@ export const getUpdateKitMutationOptions = <TError = ErroresValidacion | void | 
 };
 
 export type UpdateKitMutationResult = NonNullable<Awaited<ReturnType<typeof updateKit>>>;
-export type UpdateKitMutationBody = Kit;
+export type UpdateKitMutationBody = KitEscritura;
 export type UpdateKitMutationError = ErroresValidacion | void | ErrorResponse;
-export type UpdateKitMutationVariables = { id: number; data: Kit };
+export type UpdateKitMutationVariables = { id: number; data: KitEscritura };
 
 /** @summary Update entity in KitsRepuestos */
 export const injectUpdateKit = <TError = ErroresValidacion | void | ErrorResponse, TContext = unknown>(options?: {

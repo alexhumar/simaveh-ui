@@ -78,11 +78,6 @@
         </div>
       }
 
-      @if (fallidas()) {
-        <app-alert color="yellow" title="Relaciones sin asignar">
-          Los datos se guardaron, pero no se pudo asignar: {{ fallidas() }}. Revisá y volvé a guardar.
-        </app-alert>
-      }
       @if (saveError() != null) {
         <app-api-error-alert [error]="saveError()" title="No se pudo guardar" />
       }

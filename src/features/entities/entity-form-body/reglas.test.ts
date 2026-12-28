@@ -41,6 +41,39 @@ describe('reglas del contrato en cada campo', () => {
     expect(error(kilometraje, -1)).toBe('Mínimo 0.');
   });
 
+  it('un formato del contrato se valida sobre el valor recortado y, si corresponde, en mayúsculas', () => {
+    const patente = campo('Automoviles', 'Patente');
+    expect(patente.mayusculas).toBe(true);
+    expect(fieldSchema(patente, false).parse(' ab123cd ')).toBe('AB123CD');
+    expect(error(patente, 'ABC1234')).toBeUndefined();
+    expect(error(patente, 'AB 12')).toBe(patente.mensajePatron);
+    expect(patente.mensajePatron).toBe('La patente tiene que tener el formato AAA123, AA123BB o ABC1234.');
+  });
+
+  it('un código opcional con formato: vacío es null y, si se completa, tiene que cumplirlo', () => {
+    const cpa = campo('Localidades', 'CPA');
+    expect(cpa.nullable).toBe(true);
+    expect(fieldSchema(cpa, false).parse('')).toBeNull();
+    expect(fieldSchema(cpa, false).parse('b1876abc')).toBe('B1876ABC');
+    expect(error(cpa, '1876')).toBeUndefined();
+    expect(error(cpa, '187')).toBe(cpa.mensajePatron);
+  });
+
+  it('el teléfono es texto con prefijo y separadores, sin pasar a mayúsculas', () => {
+    const numero = campo('Telefonos', 'Numero');
+    expect(numero.kind).toBe('string');
+    expect(numero.mayusculas).toBeUndefined();
+    expect(error(numero, '+54 11 4444-5555')).toBeUndefined();
+    expect(error(numero, '4444-ABCD')).toBe(numero.mensajePatron);
+    expect(error(numero, '1'.repeat(21))).toBe('Máximo 20 caracteres.');
+  });
+
+  it('la clave de texto de la moneda: tres letras, en mayúsculas', () => {
+    const id = ENTITIES.Monedas.fields.find((f) => f.name === 'Id')!;
+    expect(fieldSchema(id, true).parse('usd')).toBe('USD');
+    expect(fieldSchema(id, true).safeParse('US').error?.issues[0]?.message).toBe(id.mensajePatron);
+  });
+
   it('un plazo opcional acepta vacío, pero no cero', () => {
     const dias = campo('PeriodicidadesMantenimiento', 'Dias');
     expect(error(dias, null)).toBeUndefined();

@@ -422,7 +422,10 @@ export const deleteTipoTelefono = (id: number, options?: SecondParameter<typeof 
 
 export const getDeleteTipoTelefonoMutationKey = () => ['deleteTipoTelefono'] as const;
 
-export const getDeleteTipoTelefonoMutationOptions = <TError = void | ErrorResponse, TContext = unknown>(
+export const getDeleteTipoTelefonoMutationOptions = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(
   http: HttpClient,
   options?: {
     mutation?: CreateMutationOptions<
@@ -460,11 +463,14 @@ export const getDeleteTipoTelefonoMutationOptions = <TError = void | ErrorRespon
 
 export type DeleteTipoTelefonoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTipoTelefono>>>;
 
-export type DeleteTipoTelefonoMutationError = void | ErrorResponse;
+export type DeleteTipoTelefonoMutationError = void | ErroresValidacion | ErrorResponse;
 export type DeleteTipoTelefonoMutationVariables = { id: number };
 
 /** @summary Delete entity from TiposTelefono */
-export const injectDeleteTipoTelefono = <TError = void | ErrorResponse, TContext = unknown>(options?: {
+export const injectDeleteTipoTelefono = <
+  TError = void | ErroresValidacion | ErrorResponse,
+  TContext = unknown,
+>(options?: {
   mutation?: CreateMutationOptions<
     Awaited<ReturnType<typeof deleteTipoTelefono>>,
     TError,
