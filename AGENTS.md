@@ -25,7 +25,7 @@ Idioma: la UI, los mensajes y los comentarios estan en **espanol**. Los nombres 
 | `npm run api:sync`  | Descarga el contrato desde la API (requiere la API levantada)        |
 | `npm run api:gen`   | Genera `src/api/generated/` (orval + metadata de entidades)          |
 
-**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, busqueda del listado, odata, http, estado del listado, fechas, numeros, patente); todavia no hay tests de componentes. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
+**Para validar un cambio**: `npm run typecheck && npm run lint && npm run test && npm run build`. Los tests cubren la logica pura (registry, busqueda del listado, odata, http, estado del listado, fechas, numeros, patente); todavia no hay tests de componentes. Las pantallas y las escrituras se prueban con la suite `simaveh-e2e` (repositorio hermano; `npm test` levanta su propia base, API y front, sin tocar los de desarrollo): alta, edicion y baja desde la interfaz en las 31 entidades que se pueden escribir y en las cuentas. Ademas, revisar que las specs reflejen el cambio (seccion siguiente).
 
 ## Specs
 
@@ -266,5 +266,4 @@ Los skills viven en `.agents/skills/<nombre>/`, compartidos con cualquier agente
 
 La lista completa esta en [specs/pendientes.md](specs/pendientes.md). Los que mas afectan al trabajo con el codigo:
 
-- Las escrituras del CRUD generico se prueban con la suite `simaveh-e2e` (repositorio hermano; `npm test` levanta su propia base, API y front, sin tocar los de desarrollo). Guarda en 9 de las 33 entidades y en las cuentas; en las demas solo abre y cancela los formularios.
 - Tests: hay de la logica pura (Vitest via `ng test`); faltan los de componentes (`TestBed`).
